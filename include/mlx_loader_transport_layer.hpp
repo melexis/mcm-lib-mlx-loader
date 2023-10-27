@@ -1,0 +1,127 @@
+/**
+ * @file
+ * @brief Melexis loader transport layer class
+ * @internal
+ *
+ * @copyright (C) 2023-2024 Melexis N.V.
+ *
+ * Melexis N.V. is supplying this code for use with Melexis N.V. processor based microcontrollers only.
+ *
+ * THIS SOFTWARE IS PROVIDED "AS IS".  NO WARRANTIES, WHETHER EXPRESS, IMPLIED OR STATUTORY,
+ * INCLUDING, BUT NOT LIMITED TO, IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+ * A PARTICULAR PURPOSE APPLY TO THIS SOFTWARE.  MELEXIS N.V. SHALL NOT IN ANY CIRCUMSTANCES,
+ * BE LIABLE FOR SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, FOR ANY REASON WHATSOEVER.
+ *
+ * @endinternal
+ *
+ * @ingroup library
+ *
+ * @details declarations of the Melexis loader transport layer class.
+ */
+
+#ifndef MLX_LOADER_TRANSPORT_LAYER_HPP_
+#define MLX_LOADER_TRANSPORT_LAYER_HPP_
+
+#include <stdbool.h>
+#include <cstdint>
+#include <memory>
+#include "fast_protocol.hpp"
+#include "lin_protocol.hpp"
+
+class CMlxLoaderTransportLayer {
+ public:
+    typedef enum loader_pl_e {
+        lin,
+        fast
+    } loader_pl_t;
+
+    /** constructor */
+    CMlxLoaderTransportLayer(std::unique_ptr < CLinProtocol > *lin_obj, std::unique_ptr < CFastProtocol > *fast_obj);
+    explicit CMlxLoaderTransportLayer(std::unique_ptr < CLinProtocol > *lin_obj) : CMlxLoaderTransportLayer(lin_obj,
+                                                                                                            nullptr) { }
+
+    /** destructor */
+    ~CMlxLoaderTransportLayer() = default;
+
+    /** set lin baudrate
+     *
+     * @param[in]  value  new baudrate to configure.
+     * @retval   0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int set_lin_baudrate(uint16_t value);
+
+    /** set fast baudrate
+     *
+     * @param[in]  value  new baudrate to configure.
+     * @retval   0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int set_fast_baudrate(uint32_t value);
+
+    /** switch the currently used physical layer
+     *
+     * @param[in]  new_pl  new physical layer to enable.
+     * @retval   0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int switch_physical_layer(loader_pl_t new_pl);
+
+    /** send a master diagnostic request frame to a slave
+     *
+     * The call packs the information specified by data into one or multiple diagnostic
+     * frames. The frames are transmitted to the slave node with the address NAD.
+     *
+     * The value of the service identifier (SID) shall be the first byte in the data area.
+     * Length of data must be in the range of 1 to 4095 bytes. The length shall also include
+     * the SID value, i.e. message length plus one.
+     *
+     * @param[in]  nad              lin slave node address to send the message to.
+     * @param[in]  data             data to be transferred (1..4095 bytes).
+     * @param[in]  data_length      length of the data buffer.
+     * @param[in]  expect_response  whether or not a response is expected from the slave.
+     * @retval   0  operation was successful.
+     * @retval  <0  otherwise.
+     */
+    int ld_send_message(uint8_t nad, uint8_t * data, size_t data_length, bool expect_response);
+
+    /** receive a diagnostic slave response frame from the slave
+     *
+     * Receive a slave response frame from a slave node.
+     * RSID will be the first byte in the data area.
+     * Length will be in the range of 1 to 4095 bytes. RSID is included in the length.
+     *
+     * @param[in]   nad        lin slave node address to send the message to.
+     * @param[out]  resp_data  the received data bytes.
+     * @retval  >=0  operation was successful, value is resp_data length.
+     * @retval  <0   otherwise.
+     */
+    int ld_receive_message(uint8_t nad, uint8_t ** resp_data);
+
+    /** getter for the FAST physical layer object
+     *
+     * @returns currently used FAST physical layer object.
+     */
+    CFastProtocol * fast_phy(void) const {
+        return this->fast_prot_obj->get();
+    }
+
+    /** getter for the LIN physical layer object
+     *
+     * @returns currently used LIN physical layer object.
+     */
+    CLinProtocol * lin_phy(void) const {
+        return this->lin_prot_obj->get();
+    }
+
+ private:
+    std::unique_ptr < CFastProtocol > *fast_prot_obj {};
+    std::unique_ptr < CLinProtocol > *lin_prot_obj {};
+
+    uint16_t lin_baud {};
+    uint16_t lin_delay_seg {};
+
+    loader_pl_t current_pl {};
+};
+
+#endif  // MLX_LOADER_TRANSPORT_LAYER_HPP_

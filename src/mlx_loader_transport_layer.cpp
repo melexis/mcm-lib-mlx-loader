@@ -1,0 +1,139 @@
+/**
+ * @file
+ * @brief Melexis loader transport layer class
+ * @internal
+ *
+ * @copyright (C) 2023-2024 Melexis N.V.
+ *
+ * Melexis N.V. is supplying this code for use with Melexis N.V. processor based microcontrollers only.
+ *
+ * THIS SOFTWARE IS PROVIDED "AS IS".  NO WARRANTIES, WHETHER EXPRESS, IMPLIED OR STATUTORY,
+ * INCLUDING, BUT NOT LIMITED TO, IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+ * A PARTICULAR PURPOSE APPLY TO THIS SOFTWARE.  MELEXIS N.V. SHALL NOT IN ANY CIRCUMSTANCES,
+ * BE LIABLE FOR SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, FOR ANY REASON WHATSOEVER.
+ *
+ * @endinternal
+ *
+ * @ingroup library
+ *
+ * @details implementations of the Melexis loader transport layer class.
+ */
+#include <string.h>
+#include <cstdint>
+#include <memory>
+
+#include "./error_handler.h"
+
+#include "mlx_loader_transport_layer.hpp"
+
+
+CMlxLoaderTransportLayer::CMlxLoaderTransportLayer(std::unique_ptr < CLinProtocol > *lin_obj,
+                                                   std::unique_ptr < CFastProtocol > *fast_obj) :
+    fast_prot_obj(fast_obj), lin_prot_obj(lin_obj) {
+    this->lin_baud = 9600u;
+    this->lin_delay_seg = 0u;
+    this->current_pl = CMlxLoaderTransportLayer::lin;
+}
+
+int CMlxLoaderTransportLayer::set_lin_baudrate(uint16_t value) {
+    int retval = -1;
+    if ((value > 1000) && (value <= 20000)) {
+        this->lin_baud = value;
+        retval = 0;
+    } else {
+        set_last_error(ERR_VALUE_OUT_OF_RANGE);
+    }
+    return retval;
+}
+
+int CMlxLoaderTransportLayer::set_fast_baudrate(uint32_t value) {
+    int retval = -1;
+    if (this->fast_phy() != nullptr) {
+        retval = this->fast_phy()->set_baudrate(value);
+    } else {
+        set_last_error(ERR_BTL_PHY_UNKNOWN);
+    }
+    return retval;
+}
+
+int CMlxLoaderTransportLayer::switch_physical_layer(loader_pl_t new_pl) {
+    int retval = -1;
+
+    switch (new_pl) {
+        case CMlxLoaderTransportLayer::lin:
+            this->current_pl = CMlxLoaderTransportLayer::lin;
+            this->lin_phy()->setup();
+            retval = 0;
+            break;
+        case CMlxLoaderTransportLayer::fast:
+            if (this->fast_phy() != nullptr) {
+                this->current_pl = CMlxLoaderTransportLayer::fast;
+                this->fast_phy()->setup();
+                retval = 0;
+            } else {
+                set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
+            }
+            break;
+        default:
+            set_last_error(ERR_BTL_PHY_UNKNOWN);
+            break;
+    }
+
+    return retval;
+}
+
+int CMlxLoaderTransportLayer::ld_send_message(uint8_t nad, uint8_t * data, size_t data_length, bool expect_response) {
+    int retval = -1;
+
+    if (this->current_pl == CMlxLoaderTransportLayer::lin) {
+        retval = this->lin_phy()->send_diagnostic_request(nad, this->lin_baud, this->lin_delay_seg, data, data_length);
+    } else if ((this->current_pl == CMlxLoaderTransportLayer::fast) && (this->fast_phy() != nullptr)) {
+        retval = this->fast_phy()->send_message(false, expect_response, data, data_length);
+    } else {
+        set_last_error(ERR_BTL_PHY_UNKNOWN);
+    }
+
+    return retval;
+}
+
+int CMlxLoaderTransportLayer::ld_receive_message(uint8_t nad, uint8_t ** resp_data) {
+    int retval = -1;
+
+    if (this->current_pl == CMlxLoaderTransportLayer::lin) {
+        uint8_t nad_copy = nad;
+        retval = this->lin_phy()->receive_diagnostic_response(&nad_copy,
+                                                              this->lin_baud,
+                                                              this->lin_delay_seg,
+                                                              resp_data);
+    } else if ((this->current_pl == CMlxLoaderTransportLayer::fast) && (this->fast_phy() != nullptr)) {
+        uint8_t * response = nullptr;
+        retval = this->fast_phy()->receive_message(&response);
+        if (response != nullptr) {
+            if ((retval >= 0) && (resp_data != nullptr)) {
+                uint8_t * message = nullptr;
+                message = new(std::nothrow) uint8_t[retval + 1];
+                if (message != nullptr) {
+                    if ((retval == 2) && ((response[0] & 0x80) != 0)) {
+                        /* an error is being reported */
+                        message[0] = 0x7F;
+                    } else {
+                        /* a normal response */
+                        message[0] = 0xF4;
+                    }
+                    memcpy(&message[1], response, retval);
+                    *resp_data = message;
+                    retval += 1;
+                } else {
+                    retval = -1;
+                    set_last_error(ERR_BUFF_ALLOC_FAILED);
+                }
+            }
+            delete[] response;
+        }
+    } else {
+        set_last_error(ERR_BTL_PHY_UNKNOWN);
+    }
+
+    return retval;
+}
+
