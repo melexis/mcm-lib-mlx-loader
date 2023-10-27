@@ -1,0 +1,249 @@
+/**
+ * @file
+ * @brief Melexis loader command class
+ * @internal
+ *
+ * @copyright (C) 2023-2024 Melexis N.V.
+ *
+ * Melexis N.V. is supplying this code for use with Melexis N.V. processor based microcontrollers only.
+ *
+ * THIS SOFTWARE IS PROVIDED "AS IS".  NO WARRANTIES, WHETHER EXPRESS, IMPLIED OR STATUTORY,
+ * INCLUDING, BUT NOT LIMITED TO, IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+ * A PARTICULAR PURPOSE APPLY TO THIS SOFTWARE.  MELEXIS N.V. SHALL NOT IN ANY CIRCUMSTANCES,
+ * BE LIABLE FOR SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, FOR ANY REASON WHATSOEVER.
+ *
+ * @endinternal
+ *
+ * @ingroup library
+ *
+ * @details implementations of the Melexis loader command class.
+ */
+#include <string.h>
+#include <chrono>
+#include <cstdint>
+#include <memory>
+#include <thread>
+
+#include "./error_handler.h"
+
+#include "mlx_loader_command.hpp"
+
+CMlxLoaderCommand::CMlxLoaderCommand(std::unique_ptr < CMlxLoaderTransportLayer > *transport_obj) :
+    tl_obj(transport_obj) {
+    this->has_write_data_lin_direct_response = false;
+    this->has_write_data_fast_direct_response = false;
+}
+
+int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
+                                       uint16_t delay,
+                                       bool skip_response,
+                                       loader_platform_t * platform,
+                                       uint8_t ** extra) {
+    int retval = -1;
+    uint8_t epm_data[6];
+    epm_data[0] = SID_READ_BY_ID;
+    epm_data[1] = 0x33;
+    epm_data[2] = 0x13;
+    epm_data[3] = 0x00;
+    epm_data[4] = 0xFE;
+    epm_data[5] = 0xCA;
+
+    retval = this->transport_layer()->ld_send_message(nad, epm_data, sizeof(epm_data), true);
+
+    if (retval >= 0) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(delay));
+
+        if (skip_response) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            if (platform != nullptr) {
+                *platform = CMlxLoaderCommand::unknown;
+            }
+            retval = 0;
+        } else {
+            uint8_t * epm_response = nullptr;
+
+            retval = this->transport_layer()->ld_receive_message(nad, &epm_response);
+
+            if (retval >= 0) {
+                size_t epm_resp_len = retval;
+                retval = this->check_for_error_resp(SID_DATA_DUMP, epm_response, epm_resp_len);
+
+                if (retval >= 0) {
+                    if (epm_resp_len == 6) {
+                        /* Incorrect enter programming mode response length */
+                        set_last_error(ERR_MLX_LOADER_INV_RESP_LEN);
+                        retval = -1;
+                    }
+                }
+            }
+
+            if (retval >= 0) {
+                uint8_t loader_state = epm_response[5];
+
+                if (platform != nullptr) {
+                    *platform = CMlxLoaderCommand::unknown;
+                    if (loader_state < 4) {
+                        /* mulan1/2/melexcm report platform version, assume mulan2 when verion is `>=v4.x.x` */
+                        if (epm_response[1] >= 4) {
+                            *platform = CMlxLoaderCommand::mulan2;
+                        }
+                    } else if (loader_state == 4) {
+                        *platform = CMlxLoaderCommand::mulan3;
+                    } else if (loader_state == 5) {
+                        *platform = CMlxLoaderCommand::camcu;
+                    } else if (loader_state == 6) {
+                        *platform = CMlxLoaderCommand::mlx812xy;
+                    } else {
+                        /* empty */
+                    }
+                }
+
+                if (extra != nullptr) {
+                    uint8_t * message = nullptr;
+                    message = new(std::nothrow) uint8_t[retval - 1];
+                    if (message != nullptr) {
+                        memcpy(&message[0], &epm_response[1], retval - 1);
+                        *extra = message;
+                    }
+                }
+
+                retval = loader_state;
+            }
+
+            if (epm_response != nullptr) {
+                delete[] epm_response;
+            }
+        }
+    }
+
+    return retval;
+}
+
+int CMlxLoaderCommand::restart(uint8_t nad, uint8_t new_state) {
+    int retval = -1;
+    uint8_t restart_data[3];
+    restart_data[0] = SID_DATA_DUMP;
+    restart_data[1] = CMD_RESTART;
+    restart_data[2] = new_state;
+
+    retval = this->transport_layer()->ld_send_message(nad, restart_data, sizeof(restart_data), false);
+
+    if (retval >= 0) {
+        retval = this->transport_layer()->switch_physical_layer(CMlxLoaderTransportLayer::lin);
+    }
+
+    return retval;
+}
+
+int CMlxLoaderCommand::exit_prog_mode(uint8_t nad, uint16_t delay) {
+    int retval = -1;
+    uint8_t exit_data[2];
+    uint8_t * exit_response = nullptr;
+    exit_data[0] = SID_DATA_DUMP;
+    exit_data[1] = CMD_EXIT;
+
+    retval = this->transport_layer()->ld_send_message(nad, exit_data, sizeof(exit_data), false);
+
+    if (retval >= 0) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(delay));
+        retval = this->transport_layer()->ld_receive_message(nad, &exit_response);
+    }
+
+    if (retval >= 0) {
+        uint8_t loader_state = 0;
+        size_t exit_resp_len = retval;
+        retval = this->check_for_error_resp(SID_DATA_DUMP, exit_response, exit_resp_len);
+
+        if (retval >= 0) {
+            retval = this->parse_status_response(exit_response, exit_resp_len, &loader_state, nullptr, nullptr);
+        }
+
+        if (retval >= 0) {
+            retval = loader_state;
+        }
+    }
+
+    if (exit_response != nullptr) {
+        delete[] exit_response;
+    }
+
+    return retval;
+}
+
+int CMlxLoaderCommand::check_for_error_resp(uint8_t sid, uint8_t * data, size_t data_length) {
+    int retval = -1;
+
+    if (data != nullptr) {
+        if (data[0] == RSID_ERROR) {
+            /* slave reported an error, find out which one and report */
+            retval = this->parse_status_response(data, data_length, nullptr, nullptr, nullptr);
+        } else if (data[0] == (sid + 0x40)) {
+            retval = 0;
+        } else {
+            set_last_error(ERR_MLX_LOADER_INV_RSID);
+        }
+    } else {
+        set_last_error(ERR_INV_POINTER);
+    }
+
+    return retval;
+}
+
+int CMlxLoaderCommand::parse_status_response(uint8_t * data,
+                                             size_t data_length,
+                                             uint8_t * loader_state,
+                                             uint16_t * size,
+                                             uint16_t * time) {
+    int retval = -1;
+
+    if (data != nullptr) {
+        switch (data_length) {
+            case 2:
+                if (loader_state != nullptr) {
+                    *loader_state = data[1];
+                }
+                retval = 0;
+                break;
+            case 3:
+                /* loader state consists of 3 bits for MULAN3 devices
+                 * loader state consists of 2 bits for MULAN2 and MelexCM devices
+                 */
+                if (loader_state != nullptr) {
+                    *loader_state = data[1] & 0x7;
+                }
+                if ((data[1] & 0x80) != 0) {
+                    set_last_error_mlx_loader_mlx16((data[2] >> 4) & 0xF);
+                    set_last_error_mlx_loader_mlx4(data[2] & 0xF);
+                } else {
+                    retval = 0;
+                }
+                break;
+            case 6:
+                if (loader_state != nullptr) {
+                    *loader_state = data[1];
+                }
+                if (size != nullptr) {
+                    *size = *reinterpret_cast < uint16_t * > (&data[2]);
+                }
+                if (time != nullptr) {
+                    *time = *reinterpret_cast < uint16_t * > (&data[4]);
+                }
+                retval = 0;
+                break;
+            default:
+                /* Incorrect status response length */
+                set_last_error(ERR_MLX_LOADER_INV_RESP_LEN);
+                break;
+        }
+    } else {
+        set_last_error(ERR_INV_POINTER);
+    }
+
+    return retval;
+}
+
+uint8_t CMlxLoaderCommand::add_command_parity(uint8_t command) {
+    uint8_t parity_0 = 1 & ((command >> 0) ^ (command >> 1) ^ (command >> 2) ^ (command >> 4));
+    uint8_t parity_1 = 1 & ((command >> 1) ^ (command >> 3) ^ (command >> 4) ^ (command >> 5) ^ 1);
+    return command | (parity_0 << 6) | (parity_1 << 7);
+}
