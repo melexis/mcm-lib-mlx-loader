@@ -51,7 +51,7 @@ int CMlxLoaderTransportLayer::set_fast_baudrate(uint32_t value) {
     if (this->fast_phy() != nullptr) {
         retval = this->fast_phy()->set_baudrate(value);
     } else {
-        set_last_error(ERR_BTL_PHY_UNKNOWN);
+        set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
     }
     return retval;
 }
@@ -90,7 +90,7 @@ int CMlxLoaderTransportLayer::ld_send_message(uint8_t nad, uint8_t * data, size_
     } else if ((this->current_pl == CMlxLoaderTransportLayer::fast) && (this->fast_phy() != nullptr)) {
         retval = this->fast_phy()->send_message(false, expect_response, data, data_length);
     } else {
-        set_last_error(ERR_BTL_PHY_UNKNOWN);
+        set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
     }
 
     return retval;
@@ -131,7 +131,7 @@ int CMlxLoaderTransportLayer::ld_receive_message(uint8_t nad, uint8_t ** resp_da
             delete[] response;
         }
     } else {
-        set_last_error(ERR_BTL_PHY_UNKNOWN);
+        set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
     }
 
     return retval;
