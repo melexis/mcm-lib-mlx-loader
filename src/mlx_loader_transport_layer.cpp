@@ -111,7 +111,7 @@ int CMlxLoaderTransportLayer::ld_receive_message(uint8_t nad, uint8_t ** resp_da
         if (response != nullptr) {
             if ((retval >= 0) && (resp_data != nullptr)) {
                 uint8_t * message = nullptr;
-                message = new(std::nothrow) uint8_t[retval + 1];
+                message = new(std::nothrow) uint8_t[retval + 1] {};
                 if (message != nullptr) {
                     if ((retval == 2) && ((response[0] & 0x80) != 0)) {
                         /* an error is being reported */
