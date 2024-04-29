@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief Melexis loader base class
+ * @brief Melexis loader camcu class
  * @internal
  *
  * @copyright (C) 2024 Melexis N.V.
@@ -16,7 +16,7 @@
  *
  * @ingroup library
  *
- * @details implementations of the Melexis loader base class.
+ * @details implementations of the Melexis loader camcu class.
  */
 #include <cstdint>
 #include <utility>
