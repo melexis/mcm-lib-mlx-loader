@@ -124,37 +124,37 @@ class CMlxLoaderCommand {
      */
     uint8_t add_command_parity(uint8_t command);
 
-    static constexpr uint8_t SID_READ_BY_ID = 0xB2;
-    static constexpr uint8_t SID_DATA_DUMP = 0xB4;
-    static constexpr uint8_t RSID_ERROR = 0x7F;
+    static constexpr uint8_t SID_READ_BY_ID = 0xB2u;
+    static constexpr uint8_t SID_DATA_DUMP = 0xB4u;
+    static constexpr uint8_t RSID_ERROR = 0x7Fu;
 
     /* normal commands */
-    static constexpr uint8_t CMD_RESTART = 0xC1;
-    static constexpr uint8_t CMD_EXIT = 0x42;
-    static constexpr uint8_t CMD_STATUS = 0x80;
-    static constexpr uint8_t CMD_SET_KEY = 0x14;
-    static constexpr uint8_t CMD_FAST_PROT = 0x03;
-    static constexpr uint8_t CMD_SLOW_PROT = 0xC4;
-    static constexpr uint8_t CMD_ERASE_FLASH = 0x55;
-    static constexpr uint8_t CMD_PROT_EXT = 0xD6;
-    static constexpr uint8_t CMD_WRITE_FLASH = 0x20;
-    static constexpr uint8_t CMD_WRITE_EEPROM = 0x47;
-    static constexpr uint8_t CMD_READ_EEPROM = 0x08;
-    static constexpr uint8_t CMD_ERASE_EEPROM = 0x49;
+    static constexpr uint8_t CMD_RESTART = 0xC1u;
+    static constexpr uint8_t CMD_EXIT = 0x42u;
+    static constexpr uint8_t CMD_STATUS = 0x80u;
+    static constexpr uint8_t CMD_SET_KEY = 0x14u;
+    static constexpr uint8_t CMD_FAST_PROT = 0x03u;
+    static constexpr uint8_t CMD_SLOW_PROT = 0xC4u;
+    static constexpr uint8_t CMD_ERASE_FLASH = 0x55u;
+    static constexpr uint8_t CMD_PROT_EXT = 0xD6u;
+    static constexpr uint8_t CMD_WRITE_FLASH = 0x20u;
+    static constexpr uint8_t CMD_WRITE_EEPROM = 0x47u;
+    static constexpr uint8_t CMD_READ_EEPROM = 0x08u;
+    static constexpr uint8_t CMD_ERASE_EEPROM = 0x49u;
 
-    static constexpr uint8_t CMD_WRITE_RAM = 0x0D;
-    static constexpr uint8_t CMD_READ_RAM = 0x8E;
-    static constexpr uint8_t CMD_EXECUTE_RAM = 0xCF;
-    static constexpr uint8_t CMD_EXIST_TABLE = 0x50;
-    static constexpr uint8_t CMD_WRITE_TABLE = 0x11;
-    static constexpr uint8_t CMD_READ_TABLE = 0x92;
+    static constexpr uint8_t CMD_WRITE_RAM = 0x0Du;
+    static constexpr uint8_t CMD_READ_RAM = 0x8Eu;
+    static constexpr uint8_t CMD_EXECUTE_RAM = 0xCFu;
+    static constexpr uint8_t CMD_EXIST_TABLE = 0x50u;
+    static constexpr uint8_t CMD_WRITE_TABLE = 0x11u;
+    static constexpr uint8_t CMD_READ_TABLE = 0x92u;
 
-    static constexpr uint8_t CMD_WRITE_DATA = 0xD3;
-    static constexpr uint8_t CMD_READ_FLASH_OR_CRC = 0x30;
+    static constexpr uint8_t CMD_WRITE_DATA = 0xD3u;
+    static constexpr uint8_t CMD_READ_FLASH_OR_CRC = 0x30u;
 
     /* protocol extension commands */
-    static constexpr uint8_t PROT_EXT_CMD_READ_FLASH_OR_CRC = 0x00;
-    static constexpr uint8_t PROT_EXT_CMD_ERASE_ENTIRE_FLASH = 0xF0;
+    static constexpr uint8_t PROT_EXT_CMD_READ_FLASH_OR_CRC = 0x00u;
+    static constexpr uint8_t PROT_EXT_CMD_ERASE_ENTIRE_FLASH = 0xF0u;
 };
 
 #endif  // MLX_LOADER_COMMAND_HPP_
