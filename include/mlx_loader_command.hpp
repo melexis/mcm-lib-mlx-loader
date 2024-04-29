@@ -38,7 +38,7 @@ class CMlxLoaderCommand {
     } loader_platform_t;
 
     /** constructor */
-    explicit CMlxLoaderCommand(std::unique_ptr < CMlxLoaderTransportLayer > *transport_obj);
+    explicit CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer > transport_obj);
 
     /** destructor */
     ~CMlxLoaderCommand() {}
@@ -82,11 +82,11 @@ class CMlxLoaderCommand {
      * @returns currently used loader transport layer object.
      */
     CMlxLoaderTransportLayer * transport_layer(void) const {
-        return this->tl_obj->get();
+        return this->tl_obj.get();
     }
 
  private:
-    std::unique_ptr < CMlxLoaderTransportLayer > *tl_obj {};
+    std::shared_ptr < CMlxLoaderTransportLayer > tl_obj {};
 
     bool has_write_data_lin_direct_response {};
     bool has_write_data_fast_direct_response {};
