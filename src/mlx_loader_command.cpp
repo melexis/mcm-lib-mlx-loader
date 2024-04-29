@@ -100,7 +100,7 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
 
                 if (extra != nullptr) {
                     uint8_t * message = nullptr;
-                    message = new(std::nothrow) uint8_t[retval - 1];
+                    message = new(std::nothrow) uint8_t[retval - 1] {};
                     if (message != nullptr) {
                         memcpy(&message[0], &epm_response[1], retval - 1);
                         *extra = message;
