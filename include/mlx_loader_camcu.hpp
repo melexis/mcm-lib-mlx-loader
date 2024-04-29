@@ -31,7 +31,11 @@
 class CMlxLoaderCamcu: public CMlxLoaderBase {
  public:
     /** constructor */
-    explicit CMlxLoaderCamcu(std::shared_ptr < CMlxLoaderCommand > command_obj);
+    explicit CMlxLoaderCamcu(std::shared_ptr < CMlxLoaderCommand > command_obj) :
+        CMlxLoaderBase(command_obj),
+        mlxchip(nullptr),
+        has_write_data_lin_direct_response(false),
+        has_write_data_fast_direct_response(false) { }
 
     /** setup the bootloader
      *

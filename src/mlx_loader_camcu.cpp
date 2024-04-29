@@ -26,13 +26,6 @@
 
 #include "mlx_loader_camcu.hpp"
 
-CMlxLoaderCamcu::CMlxLoaderCamcu(std::shared_ptr < CMlxLoaderCommand > command_obj) :
-    CMlxLoaderBase(command_obj) {
-    this->mlxchip = nullptr;
-    this->has_write_data_lin_direct_response = false;
-    this->has_write_data_fast_direct_response = false;
-}
-
 int CMlxLoaderCamcu::setup(uint8_t nad,
                            uint8_t * enter_prog_resp,
                            size_t enter_prog_resp_len,
