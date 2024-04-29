@@ -39,8 +39,7 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
                                        bool skip_response,
                                        loader_platform_t * platform,
                                        uint8_t ** extra) {
-    int retval = -1;
-    uint8_t epm_data[6];
+    uint8_t epm_data[6] = {};
     epm_data[0] = SID_READ_BY_ID;
     epm_data[1] = 0x33;
     epm_data[2] = 0x13;
@@ -48,7 +47,7 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
     epm_data[4] = 0xFE;
     epm_data[5] = 0xCA;
 
-    retval = this->transport_layer()->ld_send_message(nad, epm_data, sizeof(epm_data), true);
+    int retval = this->transport_layer()->ld_send_message(nad, epm_data, sizeof(epm_data), true);
 
     if (retval >= 0) {
         std::this_thread::sleep_for(std::chrono::milliseconds(delay));
@@ -120,13 +119,12 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
 }
 
 int CMlxLoaderCommand::restart(uint8_t nad, uint8_t new_state) {
-    int retval = -1;
-    uint8_t restart_data[3];
+    uint8_t restart_data[3] = {};
     restart_data[0] = SID_DATA_DUMP;
     restart_data[1] = CMD_RESTART;
     restart_data[2] = new_state;
 
-    retval = this->transport_layer()->ld_send_message(nad, restart_data, sizeof(restart_data), false);
+    int retval = this->transport_layer()->ld_send_message(nad, restart_data, sizeof(restart_data), false);
 
     if (retval >= 0) {
         retval = this->transport_layer()->switch_physical_layer(CMlxLoaderTransportLayer::lin);
@@ -136,13 +134,12 @@ int CMlxLoaderCommand::restart(uint8_t nad, uint8_t new_state) {
 }
 
 int CMlxLoaderCommand::exit_prog_mode(uint8_t nad, uint16_t delay) {
-    int retval = -1;
-    uint8_t exit_data[2];
+    uint8_t exit_data[2] = {};
     uint8_t * exit_response = nullptr;
     exit_data[0] = SID_DATA_DUMP;
     exit_data[1] = CMD_EXIT;
 
-    retval = this->transport_layer()->ld_send_message(nad, exit_data, sizeof(exit_data), false);
+    int retval = this->transport_layer()->ld_send_message(nad, exit_data, sizeof(exit_data), false);
 
     if (retval >= 0) {
         std::this_thread::sleep_for(std::chrono::milliseconds(delay));
