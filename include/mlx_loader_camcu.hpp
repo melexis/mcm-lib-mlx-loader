@@ -1,0 +1,58 @@
+/**
+ * @file
+ * @brief Melexis loader camcu class
+ * @internal
+ *
+ * @copyright (C) 2024 Melexis N.V.
+ *
+ * Melexis N.V. is supplying this code for use with Melexis N.V. processor based microcontrollers only.
+ *
+ * THIS SOFTWARE IS PROVIDED "AS IS".  NO WARRANTIES, WHETHER EXPRESS, IMPLIED OR STATUTORY,
+ * INCLUDING, BUT NOT LIMITED TO, IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+ * A PARTICULAR PURPOSE APPLY TO THIS SOFTWARE.  MELEXIS N.V. SHALL NOT IN ANY CIRCUMSTANCES,
+ * BE LIABLE FOR SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, FOR ANY REASON WHATSOEVER.
+ *
+ * @endinternal
+ *
+ * @ingroup library
+ *
+ * @details declarations of the Melexis loader camcu class.
+ */
+
+#ifndef MLX_LOADER_CAMCU_HPP_
+#define MLX_LOADER_CAMCU_HPP_
+
+#include <stdbool.h>
+#include <cstdint>
+#include <memory>
+#include "mlx_loader_base.hpp"
+#include "mlx_chips.hpp"
+
+class CMlxLoaderCamcu: public CMlxLoaderBase {
+ public:
+    /** constructor */
+    explicit CMlxLoaderCamcu(std::shared_ptr < CMlxLoaderCommand > command_obj);
+
+    /** setup the bootloader
+     *
+     * @param[in]  nad                  slave node address to setup the bootloader for.
+     * @param[in]  enter_prog_resp      enter programming mode extra info received from slave.
+     * @param[in]  enter_prog_resp_len  length of the `enter_prog_resp`.
+     * @param[in]  prot_key             value of the protection key to be used. Nullptr if no key to be used.
+     * @param[in]  prot_key_len         length of the `prot_key`.
+     * @retval  0   operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int setup(uint8_t nad,
+              uint8_t * enter_prog_resp,
+              size_t enter_prog_resp_len,
+              std::shared_ptr < uint32_t * > prot_keys,
+              size_t prot_keys_len);
+
+ private:
+    const MlxChip * mlxchip {};
+    bool has_write_data_lin_direct_response {};
+    bool has_write_data_fast_direct_response {};
+};
+
+#endif  // MLX_LOADER_CAMCU_HPP_
