@@ -1,0 +1,160 @@
+/**
+ * @file
+ * @brief Melexis loader command class
+ * @internal
+ *
+ * @copyright (C) 2023-2024 Melexis N.V.
+ *
+ * Melexis N.V. is supplying this code for use with Melexis N.V. processor based microcontrollers only.
+ *
+ * THIS SOFTWARE IS PROVIDED "AS IS".  NO WARRANTIES, WHETHER EXPRESS, IMPLIED OR STATUTORY,
+ * INCLUDING, BUT NOT LIMITED TO, IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+ * A PARTICULAR PURPOSE APPLY TO THIS SOFTWARE.  MELEXIS N.V. SHALL NOT IN ANY CIRCUMSTANCES,
+ * BE LIABLE FOR SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, FOR ANY REASON WHATSOEVER.
+ *
+ * @endinternal
+ *
+ * @ingroup library
+ *
+ * @details declarations of the Melexis loader command class.
+ */
+
+#ifndef MLX_LOADER_COMMAND_HPP_
+#define MLX_LOADER_COMMAND_HPP_
+
+#include <stdbool.h>
+#include <cstdint>
+#include <memory>
+#include "mlx_loader_transport_layer.hpp"
+
+class CMlxLoaderCommand {
+ public:
+    typedef enum loader_platform_e {
+        unknown,
+        mulan2,
+        mulan3,
+        mlx812xy,
+        camcu,
+    } loader_platform_t;
+
+    /** constructor */
+    explicit CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer > transport_obj);
+
+    /** destructor */
+    ~CMlxLoaderCommand() {}
+
+    /** request the chip to enter into programming mode
+     *
+     * @param[in]   nad            slave node address.
+     * @param[in]   delay          delay to wait for operation to finish (in msec).
+     * @param[in]   skip_response  skip enter programming mode response.
+     * @param[out]  platform       type of platform used by the slave.
+     * @param[out]  extra          extra platform specific information provided by IC.
+     * @retval   0  operation was successful, value is current slave loader state.
+     * @retval  -1  otherwise.
+     */
+    int enter_prog_mode(uint8_t nad,
+                        uint16_t delay,
+                        bool skip_response,
+                        loader_platform_t * platform,
+                        uint8_t ** extra);
+
+    /** request the chip to restart
+     *
+     * @param[in]  nad        slave node address.
+     * @param[in]  new_state  the loader state expected after restart.
+     * @retval   0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int restart(uint8_t nad, uint8_t new_state);
+
+    /** request the chip to restart
+     *
+     * @param[in]  nad    slave node address.
+     * @param[in]  delay  delay to wait for operation to finish (in msec).
+     * @retval  >=0  operation was successful, value is current slave loader state.
+     * @retval  -1   otherwise.
+     */
+    int exit_prog_mode(uint8_t nad, uint16_t delay);
+
+    /** getter for the loader transport layer object
+     *
+     * @returns currently used loader transport layer object.
+     */
+    CMlxLoaderTransportLayer * transport_layer(void) const {
+        return this->tl_obj.get();
+    }
+
+ private:
+    std::shared_ptr < CMlxLoaderTransportLayer > tl_obj {};
+
+    bool has_write_data_lin_direct_response {};
+    bool has_write_data_fast_direct_response {};
+
+    /** check if the correct rsid is received
+     *
+     * @param[in]  sid          transmitted sid.
+     * @param[in]  data         data received from slave.
+     * @param[in]  data_length  length of the data buffer.
+     * @retval  0   operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int check_for_error_resp(uint8_t sid, uint8_t * data, size_t data_length);
+
+    /** parse a status response message
+     *
+     * @param[in]   data          received status message bytes.
+     * @param[in]   data_length   length of the data buffer.
+     * @param[out]  loader_state  current slave loader state.
+     * @param[out]  size          size of the next block allowed (in # bytes).
+     * @param[out]  time          time in ms which is needed to complete this operation.
+     * @retval   0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int parse_status_response(uint8_t * data,
+                              size_t data_length,
+                              uint8_t * loader_state,
+                              uint16_t * size,
+                              uint16_t * time);
+
+    /** add parity bits to the loader command
+     *
+     * @param[in]  command  command to add parity bits too.
+     * @returns  command including parity bits.
+     */
+    uint8_t add_command_parity(uint8_t command);
+
+    static constexpr uint8_t SID_READ_BY_ID = 0xB2u;
+    static constexpr uint8_t SID_DATA_DUMP = 0xB4u;
+    static constexpr uint8_t RSID_ERROR = 0x7Fu;
+
+    /* normal commands */
+    static constexpr uint8_t CMD_RESTART = 0xC1u;
+    static constexpr uint8_t CMD_EXIT = 0x42u;
+    static constexpr uint8_t CMD_STATUS = 0x80u;
+    static constexpr uint8_t CMD_SET_KEY = 0x14u;
+    static constexpr uint8_t CMD_FAST_PROT = 0x03u;
+    static constexpr uint8_t CMD_SLOW_PROT = 0xC4u;
+    static constexpr uint8_t CMD_ERASE_FLASH = 0x55u;
+    static constexpr uint8_t CMD_PROT_EXT = 0xD6u;
+    static constexpr uint8_t CMD_WRITE_FLASH = 0x20u;
+    static constexpr uint8_t CMD_WRITE_EEPROM = 0x47u;
+    static constexpr uint8_t CMD_READ_EEPROM = 0x08u;
+    static constexpr uint8_t CMD_ERASE_EEPROM = 0x49u;
+
+    static constexpr uint8_t CMD_WRITE_RAM = 0x0Du;
+    static constexpr uint8_t CMD_READ_RAM = 0x8Eu;
+    static constexpr uint8_t CMD_EXECUTE_RAM = 0xCFu;
+    static constexpr uint8_t CMD_EXIST_TABLE = 0x50u;
+    static constexpr uint8_t CMD_WRITE_TABLE = 0x11u;
+    static constexpr uint8_t CMD_READ_TABLE = 0x92u;
+
+    static constexpr uint8_t CMD_WRITE_DATA = 0xD3u;
+    static constexpr uint8_t CMD_READ_FLASH_OR_CRC = 0x30u;
+
+    /* protocol extension commands */
+    static constexpr uint8_t PROT_EXT_CMD_READ_FLASH_OR_CRC = 0x00u;
+    static constexpr uint8_t PROT_EXT_CMD_ERASE_ENTIRE_FLASH = 0xF0u;
+};
+
+#endif  // MLX_LOADER_COMMAND_HPP_
