@@ -36,13 +36,19 @@ class CMlxLoaderBase {
 
     /** setup the bootloader
      *
-     * @param[in]  nad              slave node address to setup the bootloader for.
-     * @param[in]  enter_prog_resp  enter programming mode extra info received from slave.
-     * @param[in]  prot_key         value of the protection key to be used. Nullptr if no key to be used.
+     * @param[in]  nad                  slave node address to setup the bootloader for.
+     * @param[in]  enter_prog_resp      enter programming mode extra info received from slave.
+     * @param[in]  enter_prog_resp_len  length of the `enter_prog_resp`.
+     * @param[in]  prot_key             value of the protection key to be used. Nullptr if no key to be used.
+     * @param[in]  prot_key_len         length of the `prot_key`.
      * @retval  0   operation was successful.
      * @retval  -1  otherwise.
      */
-    virtual int setup(uint8_t nad, uint8_t * enter_prog_resp, uint32_t * prot_key) = 0;
+    virtual int setup(uint8_t nad,
+                      uint8_t * enter_prog_resp,
+                      size_t enter_prog_resp_len,
+                      uint32_t * prot_key,
+                      size_t prot_key_len) = 0;
 
     /** teardown the bootloader
      *
@@ -50,7 +56,7 @@ class CMlxLoaderBase {
      * @retval  0   operation was successful.
      * @retval  -1  otherwise.
      */
-    virtual int teardown(uint8_t nad) = 0;
+    virtual int teardown(uint8_t nad);
 
     /** getter for the loader command object
      *
@@ -62,6 +68,8 @@ class CMlxLoaderBase {
 
  private:
     std::shared_ptr < CMlxLoaderCommand > cmd_obj {};
+
+    uint32_t * prot_keys {};
 };
 
 #endif  // MLX_LOADER_BASE_HPP_

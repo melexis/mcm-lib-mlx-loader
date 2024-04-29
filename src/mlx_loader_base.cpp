@@ -18,6 +18,7 @@
  *
  * @details implementations of the Melexis loader base class.
  */
+#include <cstdint>
 #include <utility>
 
 #include "./error_handler.h"
@@ -25,4 +26,17 @@
 #include "mlx_loader_base.hpp"
 
 CMlxLoaderBase::CMlxLoaderBase(std::shared_ptr < CMlxLoaderCommand > command_obj) :
-    cmd_obj(std::move(command_obj)) { }
+    cmd_obj(std::move(command_obj)) {
+    prot_keys = nullptr;
+}
+
+int CMlxLoaderBase::teardown(uint8_t nad) {
+    int retval = 0;
+
+    if (prot_keys != nullptr) {
+        /* this->command()->set_key(nad, 0x00); */
+        prot_keys = nullptr;
+    }
+
+    return retval;
+}
