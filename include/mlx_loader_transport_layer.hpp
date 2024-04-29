@@ -36,8 +36,8 @@ class CMlxLoaderTransportLayer {
     } loader_pl_t;
 
     /** constructor */
-    CMlxLoaderTransportLayer(std::unique_ptr < CLinProtocol > *lin_obj, std::unique_ptr < CFastProtocol > *fast_obj);
-    explicit CMlxLoaderTransportLayer(std::unique_ptr < CLinProtocol > *lin_obj) : CMlxLoaderTransportLayer(lin_obj,
+    CMlxLoaderTransportLayer(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr < CFastProtocol > fast_obj);
+    explicit CMlxLoaderTransportLayer(std::shared_ptr < CLinProtocol > lin_obj) : CMlxLoaderTransportLayer(lin_obj,
                                                                                                             nullptr) { }
 
     /** destructor */
@@ -103,7 +103,7 @@ class CMlxLoaderTransportLayer {
      * @returns currently used FAST physical layer object.
      */
     CFastProtocol * fast_phy(void) const {
-        return this->fast_prot_obj->get();
+        return this->fast_prot_obj.get();
     }
 
     /** getter for the LIN physical layer object
@@ -111,12 +111,12 @@ class CMlxLoaderTransportLayer {
      * @returns currently used LIN physical layer object.
      */
     CLinProtocol * lin_phy(void) const {
-        return this->lin_prot_obj->get();
+        return this->lin_prot_obj.get();
     }
 
  private:
-    std::unique_ptr < CFastProtocol > *fast_prot_obj {};
-    std::unique_ptr < CLinProtocol > *lin_prot_obj {};
+    std::shared_ptr < CFastProtocol > fast_prot_obj {};
+    std::shared_ptr < CLinProtocol > lin_prot_obj {};
 
     uint16_t lin_baud {};
     uint16_t lin_delay_seg {};

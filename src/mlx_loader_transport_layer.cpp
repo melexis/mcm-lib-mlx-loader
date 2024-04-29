@@ -27,8 +27,8 @@
 #include "mlx_loader_transport_layer.hpp"
 
 
-CMlxLoaderTransportLayer::CMlxLoaderTransportLayer(std::unique_ptr < CLinProtocol > *lin_obj,
-                                                   std::unique_ptr < CFastProtocol > *fast_obj) :
+CMlxLoaderTransportLayer::CMlxLoaderTransportLayer(std::shared_ptr < CLinProtocol > lin_obj,
+                                                   std::shared_ptr < CFastProtocol > fast_obj) :
     fast_prot_obj(fast_obj), lin_prot_obj(lin_obj) {
     this->lin_baud = 9600u;
     this->lin_delay_seg = 0u;
