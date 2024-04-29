@@ -37,8 +37,8 @@ class CMlxLoaderTransportLayer {
 
     /** constructor */
     CMlxLoaderTransportLayer(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr < CFastProtocol > fast_obj);
-    explicit CMlxLoaderTransportLayer(std::shared_ptr < CLinProtocol > lin_obj) : CMlxLoaderTransportLayer(lin_obj,
-                                                                                                           nullptr) { }
+    explicit CMlxLoaderTransportLayer(std::shared_ptr < CLinProtocol > (lin_obj)) :
+        CMlxLoaderTransportLayer(std::move(lin_obj), nullptr) { }
 
     /** destructor */
     ~CMlxLoaderTransportLayer() = default;
