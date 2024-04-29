@@ -25,6 +25,7 @@
 #include <stdbool.h>
 #include <cstdint>
 #include <memory>
+#include <utility>
 #include "fast_protocol.hpp"
 #include "lin_protocol.hpp"
 
