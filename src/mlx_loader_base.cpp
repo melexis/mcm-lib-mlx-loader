@@ -28,7 +28,7 @@ int CMlxLoaderBase::teardown(uint8_t nad) {
     int retval = 0;
 
     if (prot_keys) {
-        /* this->command()->set_key(nad, 0x00); */
+        /* retval = this->command()->set_key(nad, 0x00); */
         prot_keys.reset();
     }
 
