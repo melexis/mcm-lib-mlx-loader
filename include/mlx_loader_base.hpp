@@ -24,12 +24,14 @@
 
 #include <cstdint>
 #include <memory>
+#include <utility>
 #include "mlx_loader_command.hpp"
 
 class CMlxLoaderBase {
  public:
     /** constructor */
-    explicit CMlxLoaderBase(std::shared_ptr < CMlxLoaderCommand > command_obj);
+    explicit CMlxLoaderBase(std::shared_ptr < CMlxLoaderCommand > command_obj) :
+        prot_keys(nullptr), prot_keys_len(0), cmd_obj(std::move(command_obj)) { }
 
     /** destructor */
     ~CMlxLoaderBase() {}
@@ -47,8 +49,8 @@ class CMlxLoaderBase {
     virtual int setup(uint8_t nad,
                       uint8_t * enter_prog_resp,
                       size_t enter_prog_resp_len,
-                      uint32_t * prot_key,
-                      size_t prot_key_len) = 0;
+                      std::shared_ptr < uint32_t * > prot_keys,
+                      size_t prot_keys_len) = 0;
 
     /** teardown the bootloader
      *
@@ -66,10 +68,12 @@ class CMlxLoaderBase {
         return this->cmd_obj.get();
     }
 
+ protected:
+    std::shared_ptr < uint32_t * > prot_keys {};
+    size_t prot_keys_len {};
+
  private:
     std::shared_ptr < CMlxLoaderCommand > cmd_obj {};
-
-    uint32_t * prot_keys {};
 };
 
 #endif  // MLX_LOADER_BASE_HPP_
