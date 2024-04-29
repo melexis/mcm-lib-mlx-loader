@@ -29,7 +29,7 @@
 #include "mlx_loader_command.hpp"
 
 CMlxLoaderCommand::CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer > transport_obj) :
-    tl_obj(transport_obj) {
+    tl_obj(std::move(transport_obj)) {
     this->has_write_data_lin_direct_response = false;
     this->has_write_data_fast_direct_response = false;
 }
