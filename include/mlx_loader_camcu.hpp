@@ -25,6 +25,7 @@
 #include <stdbool.h>
 #include <cstdint>
 #include <memory>
+#include <utility>
 #include "mlx_loader_base.hpp"
 #include "mlx_chips.hpp"
 
