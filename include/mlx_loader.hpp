@@ -1,0 +1,74 @@
+/**
+ * @file
+ * @brief Melexis loader class
+ * @internal
+ *
+ * @copyright (C) 2024 Melexis N.V.
+ *
+ * Melexis N.V. is supplying this code for use with Melexis N.V. processor based microcontrollers only.
+ *
+ * THIS SOFTWARE IS PROVIDED "AS IS".  NO WARRANTIES, WHETHER EXPRESS, IMPLIED OR STATUTORY,
+ * INCLUDING, BUT NOT LIMITED TO, IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+ * A PARTICULAR PURPOSE APPLY TO THIS SOFTWARE.  MELEXIS N.V. SHALL NOT IN ANY CIRCUMSTANCES,
+ * BE LIABLE FOR SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, FOR ANY REASON WHATSOEVER.
+ *
+ * @endinternal
+ *
+ * @ingroup library
+ *
+ * @details declarations of the Melexis loader class.
+ */
+
+#ifndef MLX_LOADER_HPP_
+#define MLX_LOADER_HPP_
+
+#include <cstdint>
+#include <memory>
+#include <utility>
+#include "fast_protocol.hpp"
+#include "lin_protocol.hpp"
+#include "mlx_loader_transport_layer.hpp"
+#include "mlx_loader_command.hpp"
+#include "mlx_loader_camcu.hpp"
+
+class CMlxLoader {
+ public:
+    /** constructor */
+    CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr < CFastProtocol > fast_obj);
+    explicit CMlxLoader(std::shared_ptr < CLinProtocol > (lin_obj)) :
+        CMlxLoader(std::move(lin_obj), nullptr) { }
+
+    /** destructor */
+    ~CMlxLoader() = default;
+
+    /** getter for the loader transport layer object
+     *
+     * @returns currently used loader transport layer object.
+     */
+    CMlxLoaderTransportLayer * transport_layer(void) const {
+        return this->tl_obj.get();
+    }
+
+    /** getter for the loader command object
+     *
+     * @returns currently used loader command object.
+     */
+    CMlxLoaderCommand * command(void) const {
+        return this->cmd_obj.get();
+    }
+
+    /** getter for the loader camcu object
+     *
+     * @returns currently used loader camcu object.
+     */
+    CMlxLoaderCamcu * loader_camcu(void) const {
+        return this->ldr_camcu_obj.get();
+    }
+
+ private:
+    std::shared_ptr < CMlxLoaderTransportLayer > tl_obj {};
+    std::shared_ptr < CMlxLoaderCommand > cmd_obj {};
+    std::shared_ptr < CMlxLoaderCamcu > ldr_camcu_obj {};
+};
+
+#endif  // MLX_LOADER_HPP_
