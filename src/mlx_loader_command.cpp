@@ -170,11 +170,10 @@ int CMlxLoaderCommand::exit_prog_mode(uint8_t nad, uint16_t delay) {
     return retval;
 }
 
-int CMlxLoaderCommand::status(uint8_t nad, uint8_t* loader_state, uint16_t* block_size, uint16_t* opp_time)
-{
+int CMlxLoaderCommand::status(uint8_t nad, uint8_t* loader_state, uint16_t* block_size, uint16_t* opp_time) {
     static constexpr uint8_t STATUS_REQ_LENGTH = 2;
 
-    std::array<uint8_t, STATUS_REQ_LENGTH> status_req_data = {SID_DATA_DUMP, CMD_STATUS};
+    std::array < uint8_t, STATUS_REQ_LENGTH > status_req_data = {SID_DATA_DUMP, CMD_STATUS};
     int retval = this->transport_layer()->ld_send_message(nad, status_req_data.data(), status_req_data.size(), true);
     if (retval == FAILURE) {
         return FAILURE;
@@ -198,8 +197,7 @@ int CMlxLoaderCommand::status(uint8_t nad, uint8_t* loader_state, uint16_t* bloc
     return retval;
 }
 
-int CMlxLoaderCommand::set_key(uint8_t nad, const std::vector<uint8_t>& unlock_key)
-{
+int CMlxLoaderCommand::set_key(uint8_t nad, const std::vector < uint8_t >& unlock_key) {
     static constexpr uint8_t UNLOCK_KEY_LENGTH = 8U;
     static constexpr uint8_t UNLOCK_REQ_LENGTH = 10U;
 
@@ -207,7 +205,7 @@ int CMlxLoaderCommand::set_key(uint8_t nad, const std::vector<uint8_t>& unlock_k
         return FAILURE;
     }
 
-    std::array<uint8_t, UNLOCK_REQ_LENGTH> setkey_req_data = {SID_DATA_DUMP, CMD_SET_KEY};
+    std::array < uint8_t, UNLOCK_REQ_LENGTH > setkey_req_data = {SID_DATA_DUMP, CMD_SET_KEY};
 
     std::copy(unlock_key.begin(), unlock_key.end(), setkey_req_data.begin() + 2);
 
@@ -215,8 +213,7 @@ int CMlxLoaderCommand::set_key(uint8_t nad, const std::vector<uint8_t>& unlock_k
     return retval;
 }
 
-int CMlxLoaderCommand::switch_to_fast_protocol( uint8_t nad, uint32_t& fast_baud, uint8_t& status)
-{
+int CMlxLoaderCommand::switch_to_fast_protocol( uint8_t nad, uint32_t& fast_baud, uint8_t& status) {
     static constexpr uint8_t FST_PRT_REQ_LENGTH = 3;
     static constexpr uint8_t FST_PRT_RSP_LENGTH = 3;
 
@@ -225,10 +222,11 @@ int CMlxLoaderCommand::switch_to_fast_protocol( uint8_t nad, uint32_t& fast_baud
     static constexpr uint8_t FST_PRT_RSP_IDX_STATUS   = 1;
     static constexpr uint8_t FST_PRT_RSP_IDX_BAUDRATE = 2;
 
-    uint8_t baud = static_cast<uint8_t>(fast_baud/1000);
-    std::array<uint8_t, FST_PRT_REQ_LENGTH> fastprot_req_data = {SID_DATA_DUMP, CMD_FAST_PROT, baud};
+    uint8_t baud = static_cast < uint8_t > (fast_baud / 1000);
+    std::array < uint8_t, FST_PRT_REQ_LENGTH > fastprot_req_data = {SID_DATA_DUMP, CMD_FAST_PROT, baud};
 
-    int retval = this->transport_layer()->ld_send_message(nad, fastprot_req_data.data(), fastprot_req_data.size(), true);
+    int retval =
+        this->transport_layer()->ld_send_message(nad, fastprot_req_data.data(), fastprot_req_data.size(), true);
     if (retval < 0) {
         return FAILURE;
     }
@@ -243,7 +241,7 @@ int CMlxLoaderCommand::switch_to_fast_protocol( uint8_t nad, uint32_t& fast_baud
 
     if ( len != FST_PRT_RSP_LENGTH ) {
         if (fast_response != nullptr) {
-           delete[] fast_response;
+            delete[] fast_response;
         }
         return FAILURE;
     }

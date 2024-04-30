@@ -96,7 +96,7 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int set_key(uint8_t nad, const std::vector<uint8_t>& unlock_key);
+    int set_key(uint8_t nad, const std::vector < uint8_t >& unlock_key);
 
     /** Request the chip to switch to the melexis fast protocol
      *
