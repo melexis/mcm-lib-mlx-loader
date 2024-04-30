@@ -110,6 +110,16 @@ class CMlxLoaderCommand {
      */
     int switch_to_fast_protocol(uint8_t nad, uint32_t& fast_baud, uint8_t& status);  // NOLINT(runtime/references)
 
+    /** Request the chip to switch to the standard lin protocol
+     *
+     * @param[in]      nad    slave node address.
+     * @param[in]      slow_baud  lin baudrate to be requested (in bps).
+     * status
+     * @retval  >=0  operation was successful
+     * @retval  -1   otherwise.
+     */
+    int switch_to_slow_protocol(uint8_t nad, uint32_t slow_baud);
+
     /** getter for the loader transport layer object
      *
      * @returns currently used loader transport layer object.

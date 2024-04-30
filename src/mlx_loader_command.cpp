@@ -259,6 +259,23 @@ int CMlxLoaderCommand::switch_to_fast_protocol(uint8_t nad, uint32_t& fast_baud,
     return SUCCESS;
 }
 
+int CMlxLoaderCommand::switch_to_slow_protocol(uint8_t nad, uint32_t slow_baud) {
+    static constexpr uint8_t SLOW_PRT_REQ_LENGTH = 3;
+
+    uint8_t baud = static_cast < uint8_t > (slow_baud / 1000);
+    std::array < uint8_t, SLOW_PRT_REQ_LENGTH > slowprot_req_data = {SID_DATA_DUMP, CMD_SLOW_PROT, baud};
+
+    int retval =
+        this->transport_layer()->ld_send_message(nad, slowprot_req_data.data(), slowprot_req_data.size(), true);
+    if (retval < 0) {
+        return FAILURE;
+    }
+
+    tl_obj->switch_physical_layer(CMlxLoaderTransportLayer::lin);
+    tl_obj->set_lin_baudrate(slow_baud);
+
+    return SUCCESS;
+}
 
 int CMlxLoaderCommand::check_for_error_resp(uint8_t sid, uint8_t * data, size_t data_length) {
     int retval = -1;
