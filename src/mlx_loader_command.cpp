@@ -277,6 +277,62 @@ int CMlxLoaderCommand::switch_to_slow_protocol(uint8_t nad, uint32_t slow_baud) 
     return SUCCESS;
 }
 
+int CMlxLoaderCommand::erase_flash(uint8_t nad,
+                                   uint32_t address,
+                                   uint16_t length,
+                                   uint16_t delay,
+                                   uint8_t * loader_state) {
+    static constexpr uint8_t ERASE_FLASH_PRT_REQ_LENGTH = 6;
+
+    static constexpr uint8_t ERASE_FLASH_PRT_REQ_IDX_ADR0 = 2;
+    static constexpr uint8_t ERASE_FLASH_PRT_REQ_IDX_ADR1 = 3;
+    static constexpr uint8_t ERASE_FLASH_PRT_REQ_IDX_LEN0 = 4;
+    static constexpr uint8_t ERASE_FLASH_PRT_REQ_IDX_LEN1 = 5;
+
+    if(address > 0xFFFFF) {
+        set_last_error(ERR_MLX_ADDR_INCORRECT);
+    }
+
+    if(length > 0xFFF) {
+        set_last_error(ERR_MLX_LENGTH_INCORRECT);
+    }
+
+    std::array < uint8_t, ERASE_FLASH_PRT_REQ_LENGTH > eraseflash_req_data = {SID_DATA_DUMP, CMD_ERASE_FLASH};
+
+    eraseflash_req_data[ERASE_FLASH_PRT_REQ_IDX_ADR0] = static_cast < uint8_t > ((address >> 8) & 0xFF);
+    eraseflash_req_data[ERASE_FLASH_PRT_REQ_IDX_ADR1] = static_cast < uint8_t > (address & 0xFF);
+
+    eraseflash_req_data[ERASE_FLASH_PRT_REQ_IDX_LEN0] = static_cast < uint8_t > ((length >> 8) & 0xFF);
+    eraseflash_req_data[ERASE_FLASH_PRT_REQ_IDX_LEN1] = static_cast < uint8_t > (length & 0xFF);
+
+    eraseflash_req_data[ERASE_FLASH_PRT_REQ_IDX_LEN0] |= (address >> 12) & 0xF0;
+
+    int retval =
+        this->transport_layer()->ld_send_message(nad, eraseflash_req_data.data(), eraseflash_req_data.size(), true);
+    if (retval < 0) {
+        return FAILURE;
+    }
+
+    std::this_thread::sleep_for(std::chrono::milliseconds(delay));
+
+    uint8_t * eraseflash_response = nullptr;
+    int len = this->transport_layer()->ld_receive_message(nad, &eraseflash_response);
+    if (len < 0) {
+        return FAILURE;
+    }
+
+    retval = this->check_for_error_resp(SID_DATA_DUMP, eraseflash_response, len);
+    if (retval == SUCCESS) {
+        retval = this->parse_status_response(eraseflash_response, len, loader_state, nullptr, nullptr);
+    }
+
+    if (eraseflash_response != nullptr) {
+        delete[] eraseflash_response;
+    }
+
+    return SUCCESS;
+}
+
 int CMlxLoaderCommand::check_for_error_resp(uint8_t sid, uint8_t * data, size_t data_length) {
     int retval = -1;
 

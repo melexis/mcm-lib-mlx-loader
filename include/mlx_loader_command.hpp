@@ -120,6 +120,20 @@ class CMlxLoaderCommand {
      */
     int switch_to_slow_protocol(uint8_t nad, uint32_t slow_baud);
 
+
+    /** Request the chip to erase a part of the flash
+     *
+     * @param[in]      nad  slave node address.
+     * @param[in]      address  address to start erasing from (should be aligned on flash page/sector boundary which is
+     *                          depending on the target device) (20-bits) [0x00000 .. 0xFFFFF].
+     * @param[in]      length  length of the memory to be erased (12-bits) [0x000 .. 0xFFF].
+     * @param[in]      delay  delay to wait for operation to finish (in msec).
+     * @param[out]     loader_state  current slave loader state.
+     * status
+     * @retval  >=0  operation was successful
+     * @retval  -1   otherwise.
+     */
+    int erase_flash(uint8_t nad, uint32_t address, uint16_t length, uint16_t delay, uint8_t * loader_state);
     /** getter for the loader transport layer object
      *
      * @returns currently used loader transport layer object.
