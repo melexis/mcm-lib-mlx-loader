@@ -26,6 +26,7 @@
 #include <utility>
 #include <array>
 #include <vector>
+#include <algorithm>
 
 #include "./error_handler.h"
 
