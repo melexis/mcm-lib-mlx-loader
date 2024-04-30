@@ -25,6 +25,7 @@
 #include <stdbool.h>
 #include <cstdint>
 #include <memory>
+#include <vector>
 #include "mlx_loader_transport_layer.hpp"
 
 class CMlxLoaderCommand {
@@ -41,7 +42,7 @@ class CMlxLoaderCommand {
     explicit CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer > transport_obj);
 
     /** destructor */
-    ~CMlxLoaderCommand() {}
+    ~CMlxLoaderCommand() = default;
 
     /** request the chip to enter into programming mode
      *
@@ -76,6 +77,38 @@ class CMlxLoaderCommand {
      * @retval  -1   otherwise.
      */
     int exit_prog_mode(uint8_t nad, uint16_t delay);
+
+    /** request the current status of the device in programming mode
+     *
+     * @param[in]   nad    slave node address.
+     * @param[out]  uint8_t* loader_state
+     * @param[out]  uint16_t* block_size
+     * @param[out]  uint16_t* opp_time
+     * @retval  >=0  operation was successful
+     * @retval  -1   otherwise.
+     */
+    int status(uint8_t nad, uint8_t* loader_state, uint16_t* block_size, uint16_t* opp_time);
+
+    /** request to send an unlocking key to the device which enables some programming functions
+     *
+     * @param[in]   nad    slave node address.
+     * @param[in]   unlock_key  the unlocking key to be send
+     * @retval  >=0  operation was successful
+     * @retval  -1   otherwise.
+     */
+    int set_key(uint8_t nad, const std::vector<uint8_t>& unlock_key);
+
+    /** Request the chip to switch to the melexis fast protocol
+     *
+     * @param[in]      nad    slave node address.
+     * @param[in,out]  fast_baud  the fast baudrate to be requested /
+     *                           real fast baudrate applied by the device (in bps) (in bps)
+     * @param[out]     status current slave loader state.
+     * status
+     * @retval  >=0  operation was successful
+     * @retval  -1   otherwise.
+     */
+    int switch_to_fast_protocol( uint8_t nad, uint32_t& fast_baud, uint8_t& status);
 
     /** getter for the loader transport layer object
      *
@@ -155,6 +188,10 @@ class CMlxLoaderCommand {
     /* protocol extension commands */
     static constexpr uint8_t PROT_EXT_CMD_READ_FLASH_OR_CRC = 0x00u;
     static constexpr uint8_t PROT_EXT_CMD_ERASE_ENTIRE_FLASH = 0xF0u;
+
+    static constexpr auto FAILURE = -1;
+    static constexpr auto SUCCESS = 0;
+
 };
 
 #endif  // MLX_LOADER_COMMAND_HPP_
