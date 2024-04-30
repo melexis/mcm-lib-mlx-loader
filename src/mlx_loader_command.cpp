@@ -214,7 +214,7 @@ int CMlxLoaderCommand::set_key(uint8_t nad, const std::vector < uint8_t >& unloc
     return retval;
 }
 
-int CMlxLoaderCommand::switch_to_fast_protocol( uint8_t nad, uint32_t& fast_baud, uint8_t& status) {
+int CMlxLoaderCommand::switch_to_fast_protocol(uint8_t nad, uint32_t& fast_baud, uint8_t& status) {
     static constexpr uint8_t FST_PRT_REQ_LENGTH = 3;
     static constexpr uint8_t FST_PRT_RSP_LENGTH = 3;
 

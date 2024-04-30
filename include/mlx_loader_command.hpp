@@ -108,7 +108,7 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int switch_to_fast_protocol(uint8_t nad, uint32_t& fast_baud, uint8_t& status); // NOLINT(runtime/references)
+    int switch_to_fast_protocol(uint8_t nad, uint32_t& fast_baud, uint8_t& status);  // NOLINT(runtime/references)
 
     /** getter for the loader transport layer object
      *
