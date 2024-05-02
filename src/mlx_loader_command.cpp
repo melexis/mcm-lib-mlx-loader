@@ -387,7 +387,7 @@ int CMlxLoaderCommand::write_flash(uint8_t nad,
             block_size = block;
         }
         std::vector < uint8_t > cmd_data;
-        cmd_data.push_back(SID_DATA_DUMP);
+        cmd_data.push_back(CMlxLoaderCommand::SID_DATA_DUMP);
         cmd_data.push_back(add_command_parity(CMD_WRITE_FLASH) | ((current_address >> 16) & 0xF));
         cmd_data.push_back((current_address >> 8) & 0xFF);
         cmd_data.push_back(current_address & 0xFF);
@@ -520,7 +520,7 @@ int CMlxLoaderCommand::read_flash(uint8_t nad,
     delete[] read_response;
 
     read_data.clear();
-    read_data.push_back(SID_DATA_DUMP);
+    read_data.push_back(CMlxLoaderCommand::SID_DATA_DUMP);
     read_data.push_back(add_command_parity(CMD_READ_FLASH_OR_CRC | ((address >> 16) & 0xF)));
     read_data.push_back((address >> 8) & 0xFF);
     read_data.push_back(address & 0xFF);
