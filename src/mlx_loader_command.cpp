@@ -295,10 +295,10 @@ int CMlxLoaderCommand::erase_flash(uint8_t nad,
 
     std::vector < uint8_t > eraseflash_req_data = {SID_DATA_DUMP, CMD_ERASE_FLASH};
 
-    eraseflash_req_data.push_back( static_cast < uint8_t > (( address >> 8 ) & 0xFF) );
-    eraseflash_req_data.push_back( static_cast < uint8_t > ( address & 0xFF ) );
+    eraseflash_req_data.push_back(static_cast < uint8_t > ((address >> 8) & 0xFF) );
+    eraseflash_req_data.push_back(static_cast < uint8_t > (address & 0xFF) );
 
-    eraseflash_req_data.push_back( static_cast < uint8_t > ((( length >> 8 ) & 0x0F) | (( address >> 12 ) & 0xF0)) );
+    eraseflash_req_data.push_back(static_cast < uint8_t > (((length >> 8) & 0x0F) | ((address >> 12) & 0xF0)) );
     eraseflash_req_data.push_back(static_cast < uint8_t > (length & 0xFF) );
 
     int retval =
