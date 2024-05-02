@@ -295,11 +295,11 @@ int CMlxLoaderCommand::erase_flash(uint8_t nad,
 
     std::vector < uint8_t > eraseflash_req_data = {SID_DATA_DUMP, CMD_ERASE_FLASH};
 
-    eraseflash_req_data.push_back( static_cast < uint8_t > ((address >> 8) & 0xFF));
-    eraseflash_req_data.push_back( static_cast < uint8_t > (address & 0xFF));
+    eraseflash_req_data.push_back( static_cast < uint8_t > ((address >> 8) & 0xFF) );
+    eraseflash_req_data.push_back( static_cast < uint8_t > (address & 0xFF) );
 
-    eraseflash_req_data.push_back( static_cast < uint8_t > (((length >> 8) & 0x0F) | ((address >> 12) & 0xF0)));
-    eraseflash_req_data.push_back(static_cast < uint8_t > (length & 0xFF));
+    eraseflash_req_data.push_back( static_cast < uint8_t > (((length >> 8) & 0x0F) | ((address >> 12) & 0xF0)) );
+    eraseflash_req_data.push_back(static_cast < uint8_t > (length & 0xFF) );
 
     int retval =
         this->transport_layer()->ld_send_message(nad, eraseflash_req_data.data(), eraseflash_req_data.size(), true);
@@ -430,7 +430,7 @@ int CMlxLoaderCommand::write_flash(uint8_t nad,
 
 int CMlxLoaderCommand::write_data(uint8_t nad, const std::vector < uint8_t >& data, uint16_t delay) {
     bool direct_response = false;
-    if( ((has_write_data_lin_direct_response) &&
+    if (((has_write_data_lin_direct_response) &&
          (this->transport_layer()->get_current_physical_layer() == CMlxLoaderTransportLayer::lin)) ||
         ((has_write_data_fast_direct_response) &&
          (this->transport_layer()->get_current_physical_layer() == CMlxLoaderTransportLayer::fast))) {
