@@ -362,7 +362,7 @@ int CMlxLoaderCommand::write_flash(uint8_t nad,
                                    const std::vector < uint8_t >& data,
                                    uint32_t block,
                                    uint16_t delay) {
-    if(address > 0xFFFFF) {
+    if (address > 0xFFFFF) {
         set_last_error(ERR_MLX_ADDR_INCORRECT);
     }
 
@@ -431,9 +431,9 @@ int CMlxLoaderCommand::write_flash(uint8_t nad,
 int CMlxLoaderCommand::write_data(uint8_t nad, const std::vector < uint8_t >& data, uint16_t delay) {
     bool direct_response = false;
     if( ((has_write_data_lin_direct_response) &&
-             (this->transport_layer()->get_current_physical_layer() == CMlxLoaderTransportLayer::lin)) ||
-            ((has_write_data_fast_direct_response) &&
-                (this->transport_layer()->get_current_physical_layer() == CMlxLoaderTransportLayer::fast))) {
+         (this->transport_layer()->get_current_physical_layer() == CMlxLoaderTransportLayer::lin)) ||
+        ((has_write_data_fast_direct_response) &&
+         (this->transport_layer()->get_current_physical_layer() == CMlxLoaderTransportLayer::fast))) {
         direct_response = true;
     }
 
@@ -448,7 +448,7 @@ int CMlxLoaderCommand::write_data(uint8_t nad, const std::vector < uint8_t >& da
 
     std::this_thread::sleep_for(std::chrono::milliseconds(delay));
 
-    if(direct_response) {
+    if (direct_response) {
         uint8_t * wr_resp_data = nullptr;
         int len = this->transport_layer()->ld_receive_message(nad, &wr_resp_data);
         if (len < 0) {

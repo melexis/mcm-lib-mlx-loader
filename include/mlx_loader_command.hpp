@@ -129,7 +129,7 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int erase_flash(uint8_t nad, uint32_t address, uint16_t length, uint16_t delay, uint8_t& loader_state); // NOLINT(runtime/references)
+    int erase_flash(uint8_t nad, uint32_t address, uint16_t length, uint16_t delay, uint8_t& loader_state);  // NOLINT(runtime/references)
 
     /** Request the chip to erase the entire flash
      *
@@ -139,7 +139,7 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int erase_entire_flash(uint8_t nad, uint16_t delay, uint8_t& loader_state); // NOLINT(runtime/references)
+    int erase_entire_flash(uint8_t nad, uint16_t delay, uint8_t& loader_state);  // NOLINT(runtime/references)
 
     /** Request the chip to write a certain area of the flash
      *
