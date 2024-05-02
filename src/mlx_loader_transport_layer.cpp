@@ -138,3 +138,6 @@ int CMlxLoaderTransportLayer::ld_receive_message(uint8_t nad, uint8_t ** resp_da
     return retval;
 }
 
+CMlxLoaderTransportLayer::loader_pl_t CMlxLoaderTransportLayer::get_current_physical_layer() const {
+    return current_pl;
+}

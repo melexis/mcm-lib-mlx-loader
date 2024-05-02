@@ -104,7 +104,6 @@ class CMlxLoaderCommand {
      * @param[in,out]  fast_baud  the fast baudrate to be requested /
      *                           real fast baudrate applied by the device (in bps) (in bps)
      * @param[out]     status current slave loader state.
-     * status
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
@@ -114,12 +113,10 @@ class CMlxLoaderCommand {
      *
      * @param[in]      nad    slave node address.
      * @param[in]      slow_baud  lin baudrate to be requested (in bps).
-     * status
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
     int switch_to_slow_protocol(uint8_t nad, uint32_t slow_baud);
-
 
     /** Request the chip to erase a part of the flash
      *
@@ -129,11 +126,42 @@ class CMlxLoaderCommand {
      * @param[in]      length  length of the memory to be erased (12-bits) [0x000 .. 0xFFF].
      * @param[in]      delay  delay to wait for operation to finish (in msec).
      * @param[out]     loader_state  current slave loader state.
-     * status
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int erase_flash(uint8_t nad, uint32_t address, uint16_t length, uint16_t delay, uint8_t * loader_state);
+    int erase_flash(uint8_t nad, uint32_t address, uint16_t length, uint16_t delay, uint8_t& loader_state);
+
+    /** Request the chip to erase the entire flash
+     *
+     * @param[in]      nad  slave node address.
+     * @param[in]      delay  delay to wait for operation to finish (in msec).
+     * @param[out]     loader_state  current slave loader state.
+     * @retval  >=0  operation was successful
+     * @retval  -1   otherwise.
+     */
+    int erase_entire_flash(uint8_t nad, uint16_t delay, uint8_t& loader_state);
+
+    /** Request the chip to write a certain area of the flash
+     *
+     * @param[in]      nad  slave node address.
+     * @param[in]      address address to start writing from (20-bits) [0x00000 .. 0xFFFFF].
+     * @param[in]      data data to be written.
+     * @param[in]      delay  delay to wait for operation to finish (in msec).
+     * @retval  >=0  operation was successful
+     * @retval  -1   otherwise.
+     */
+    int write_flash(uint8_t nad, uint32_t address, const std::vector < uint8_t >& data, uint32_t block, uint16_t delay);
+
+    /** Write data to the chip
+     *
+     * @param[in]      nad  slave node address.
+     * @param[in]      data data to be written to the chip.
+     * @param[in]      delay  delay to wait for operation to finish (in msec).
+     * @retval  >=0  operation was successful
+     * @retval  -1   otherwise.
+     */
+    int write_data(uint8_t nad, const std::vector < uint8_t >& data, uint16_t delay);
+
     /** getter for the loader transport layer object
      *
      * @returns currently used loader transport layer object.

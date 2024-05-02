@@ -99,6 +99,8 @@ class CMlxLoaderTransportLayer {
      */
     int ld_receive_message(uint8_t nad, uint8_t ** resp_data);
 
+    loader_pl_t get_current_physical_layer() const;
+
     /** getter for the FAST physical layer object
      *
      * @returns currently used FAST physical layer object.

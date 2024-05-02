@@ -34,7 +34,7 @@ class CMlxLoaderBase {
         prot_keys(nullptr), prot_keys_len(0), cmd_obj(std::move(command_obj)) { }
 
     /** destructor */
-    ~CMlxLoaderBase() {}
+    ~CMlxLoaderBase() = default;
 
     /** setup the bootloader
      *
