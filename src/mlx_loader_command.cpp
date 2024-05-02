@@ -83,7 +83,7 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
             }
 
             if (retval >= 0) {
-                uint8_t loader_state = epm_response[5];  //@nio code smell, was really 6 bytes received?
+                uint8_t loader_state = epm_response[5];  // @nio code smell, was really 6 bytes received?
 
                 if (platform != nullptr) {
                     *platform = CMlxLoaderCommand::unknown;
@@ -107,7 +107,7 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
                     uint8_t * message = nullptr;
                     message = new(std::nothrow) uint8_t[retval - 1] {};
                     if (message != nullptr) {
-                        memcpy(&message[0], &epm_response[1], retval - 1); //@nio code smell, what if retval == 0
+                        memcpy(&message[0], &epm_response[1], retval - 1);  // @nio code smell, what if retval == 0
                         *extra = message;
                     }
                 }
@@ -475,7 +475,11 @@ int CMlxLoaderCommand::write_data(uint8_t nad, const std::vector < uint8_t >& da
     return SUCCESS;
 }
 
-int CMlxLoaderCommand::read_flash(uint8_t nad, uint32_t address, uint16_t length, std::vector < uint8_t >& resp) {
+int CMlxLoaderCommand::read_flash(uint8_t nad,
+                                  uint32_t address,
+                                  uint16_t length,
+                                  uint8_t& loader_state,
+                                  std::vector < uint8_t >& resp) {
     std::cout << "Request flash read at 0x" << std::setw(5) << std::setfill('0') << std::hex << std::uppercase <<
         address << "length: " << length << std::endl;
 
@@ -547,7 +551,8 @@ int CMlxLoaderCommand::read_flash(uint8_t nad, uint32_t address, uint16_t length
         set_last_error(ERR_MLX_LOADER_ADDR_INCORRECT);
     }
 
-    resp.assign(read_response, read_response + len);
+    loader_state = read_response[1];
+    resp.assign(&read_response[2], read_response + len);
 
     delete[] read_response;
 

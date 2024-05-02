@@ -151,8 +151,8 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int write_flash(uint8_t nad, uint32_t address, const std::vector < uint8_t >& data, uint32_t block,   // NOLINT(runtime/references)
-                    uint16_t delay);
+    int write_flash(uint8_t nad, uint32_t address, const std::vector < uint8_t >& data,  // NOLINT(runtime/references)
+                    uint32_t block, uint16_t delay);
 
     /** Write data to the chip
      *
@@ -164,7 +164,19 @@ class CMlxLoaderCommand {
      */
     int write_data(uint8_t nad, const std::vector < uint8_t >& data, uint16_t delay);
 
-    int read_flash(uint8_t nad, uint32_t address, uint16_t length, std::vector < uint8_t >& resp);
+    /** Request the chip to read a certain area of the flash
+     *
+     * @param[in]      nad  slave node address.
+     * @param[in]      address address to start reading from (20-bits) [0x00000 .. 0xFFFFF].
+     * @param[in]      length  length of the memory to be read (in # bytes) (16-bits) [0 .. 4093].
+     * @param[out]     loader_state the current loader state.
+     * @param[out]     resp the read data.
+     * @retval  >=0  operation was successful
+     * @retval  -1   otherwise.
+     */
+    int read_flash(uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state,
+                   std::vector < uint8_t >& resp);
+
     /** getter for the loader transport layer object
      *
      * @returns currently used loader transport layer object.
