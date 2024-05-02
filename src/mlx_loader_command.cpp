@@ -286,11 +286,13 @@ int CMlxLoaderCommand::erase_flash(uint8_t nad,
                                    uint16_t delay,
                                    uint8_t& loader_state) {
     if (address > 0xFFFFF) {
-        set_last_error(ERR_MLX_ADDR_INCORRECT);
+        set_last_error(ERR_MLX_LOADER_ADDR_INCORRECT);
+        return FAILURE;
     }
 
     if (length > 0xFFF) {
-        set_last_error(ERR_MLX_LENGTH_INCORRECT);
+        set_last_error(ERR_MLX_LOADER_LENGTH_INCORRECT);
+        return FAILURE;
     }
 
     std::vector < uint8_t > eraseflash_req_data = {SID_DATA_DUMP, CMD_ERASE_FLASH};
@@ -363,13 +365,14 @@ int CMlxLoaderCommand::write_flash(uint8_t nad,
                                    uint32_t block,
                                    uint16_t delay) {
     if (address > 0xFFFFF) {
-        set_last_error(ERR_MLX_ADDR_INCORRECT);
+        set_last_error(ERR_MLX_LOADER_ADDR_INCORRECT);
     }
 
     auto end_address = address + data.size();
 
     std::cout << "Request flash write from 0x" << std::setw(5) << std::setfill('0') << std::hex << std::uppercase <<
-        address << "0x" << std::setw(5) << std::setfill('0') << std::hex << std::uppercase << end_address << std::endl;
+        address << "to 0x" << std::setw(5) << std::setfill('0') << std::hex << std::uppercase << end_address <<
+    std::endl;
 
     auto current_address = address;
     auto current_array_pos = 0;
@@ -462,6 +465,87 @@ int CMlxLoaderCommand::write_data(uint8_t nad, const std::vector < uint8_t >& da
     } else {
         uint8_t loader_state {};
         this->status(nad, &loader_state, nullptr, nullptr);
+    }
+
+    return SUCCESS;
+}
+
+int CMlxLoaderCommand::read_flash(uint8_t nad, uint32_t address, uint16_t length, std::vector < uint8_t >& resp) {
+    std::cout << "Request flash read at 0x" << std::setw(5) << std::setfill('0') << std::hex << std::uppercase <<
+        address << "length: " << length << std::endl;
+    
+    static constexpr uint8_t EXPECTED_RESP_LENGTH = 3;
+
+    if (address > 0xFFFFF) {
+        set_last_error(ERR_MLX_LOADER_ADDR_INCORRECT);
+        return FAILURE;
+    }
+
+    if (length > 0xFFF) {
+        set_last_error(ERR_MLX_LOADER_LENGTH_INCORRECT);
+        return FAILURE;
+    }
+
+    std::vector < uint8_t > read_data = {SID_DATA_DUMP, CMD_PROT_EXT, PROT_EXT_CMD_READ_FLASH_OR_CRC, 0x00};
+
+    auto retval = this->transport_layer()->ld_send_message(nad, read_data.data(), read_data.size(), true);
+    if (retval < 0) {
+        return FAILURE;
+    }
+
+    uint8_t * read_response = nullptr;
+    int len = this->transport_layer()->ld_receive_message(nad, &read_response);
+    if (len < 0) {
+        return FAILURE;
+    }
+
+    retval = this->check_for_error_resp(SID_DATA_DUMP, read_response, len);
+    if(retval == FAILURE) {
+        if (read_response != nullptr) {
+            delete[] read_response;
+        }
+        return FAILURE;
+    }
+
+    if (read_response != nullptr) {
+        delete[] read_response;
+    }
+
+    read_data.clear();
+    read_data.push_back(SID_DATA_DUMP);
+    read_data.push_back(add_command_parity(CMD_READ_FLASH_OR_CRC | ((address >> 16) & 0xF)));
+    read_data.push_back((address >> 8) & 0xFF);
+    read_data.push_back(address & 0xFF);
+    read_data.push_back((length >> 8) & 0xFF);
+    read_data.push_back(length & 0xFF);
+
+    retval = this->transport_layer()->ld_send_message(nad, read_data.data(), read_data.size(), true);
+    if (retval < 0) {
+        return FAILURE;
+    }
+
+    read_response = nullptr;
+    len = this->transport_layer()->ld_receive_message(nad, &read_response);
+    if (len < 0) {
+        return FAILURE;
+    }
+
+    retval = this->check_for_error_resp(SID_DATA_DUMP, read_response, len);
+    if(retval == FAILURE) {
+        if (read_response != nullptr) {
+            delete[] read_response;
+        }
+        return FAILURE;
+    }
+
+    if(len < EXPECTED_RESP_LENGTH) {
+        set_last_error(ERR_MLX_LOADER_ADDR_INCORRECT);
+    }
+
+    resp.assign(read_response, read_response + len);
+
+    if (read_response != nullptr) {
+        delete[] read_response;
     }
 
     return SUCCESS;

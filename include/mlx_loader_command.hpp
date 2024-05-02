@@ -163,6 +163,7 @@ class CMlxLoaderCommand {
      */
     int write_data(uint8_t nad, const std::vector < uint8_t >& data, uint16_t delay);
 
+    int read_flash(uint8_t nad, uint32_t address, uint16_t length, std::vector < uint8_t >& resp);
     /** getter for the loader transport layer object
      *
      * @returns currently used loader transport layer object.
