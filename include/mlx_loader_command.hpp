@@ -178,6 +178,17 @@ class CMlxLoaderCommand {
     int read_flash(uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state,  // NOLINT(runtime/references)
                    std::vector < uint8_t >& resp);  // NOLINT(runtime/references)
 
+    /** Request the chip to calculate and send back the crc for a certain area of the flash
+     *
+     * @param[in]      nad  slave node address.
+     * @param[in]      address  address to start calculating from (20-bits) [0x00000 .. 0xFFFFF].
+     * @param[in]      length  length of the memory to be used (in # bytes) (16-bits) [0x0000 .. 0xFFFF].
+     * @param[out]     delay   delay to wait for operation to finish (in msec).
+     * @param[out]     resp the read data.
+     * @retval  >=0  operation was successful
+     * @retval  -1   otherwise.
+     */
+    int read_flash_crc(uint8_t nad, uint32_t address, uint16_t length, uint16_t delay);
     /** getter for the loader transport layer object
      *
      * @returns currently used loader transport layer object.
@@ -226,7 +237,7 @@ class CMlxLoaderCommand {
     uint8_t add_command_parity(uint8_t command);
 
     static constexpr uint8_t SID_READ_BY_ID = 0xB2u;
-    static constexpr uint8_t SID_DATA_DUMP = 0xB4u;
+    uint8_t SID_DATA_DUMP = 0xB4u;
     static constexpr uint8_t RSID_ERROR = 0x7Fu;
 
     /* normal commands */
