@@ -147,6 +147,7 @@ class CMlxLoaderCommand {
      * @param[in]      nad  slave node address.
      * @param[in]      address address to start writing from (20-bits) [0x00000 .. 0xFFFFF].
      * @param[in]      data data to be written.
+     * @param[in]      block size to respect when writing data (in nr of bytes).
      * @param[in]      delay  delay to wait for operation to finish (in msec).
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
@@ -174,8 +175,8 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int read_flash(uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state,
-                   std::vector < uint8_t >& resp);
+    int read_flash(uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state, // NOLINT(runtime/references)
+                   std::vector < uint8_t >& resp);  // NOLINT(runtime/references)
 
     /** getter for the loader transport layer object
      *
