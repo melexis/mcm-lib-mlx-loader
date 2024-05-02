@@ -186,8 +186,8 @@ int CMlxLoaderCommand::status(uint8_t nad, uint8_t* loader_state, uint16_t* bloc
     int len = this->transport_layer()->ld_receive_message(nad, &status_response);
     if ((len == FAILURE) || (status_response == nullptr)) {
         if (status_response != nullptr) {
-           delete[] status_response;
-    }
+            delete[] status_response;
+        }
         return FAILURE;
     }
 
@@ -403,7 +403,7 @@ int CMlxLoaderCommand::write_flash(uint8_t nad,
         auto len = this->transport_layer()->ld_receive_message(nad, &writeflash_response);
         if ((len < 0) || (writeflash_response == nullptr)) {
             if (writeflash_response != nullptr) {
-               delete[] writeflash_response;
+                delete[] writeflash_response;
             }
             return FAILURE;
         }
@@ -508,7 +508,7 @@ int CMlxLoaderCommand::read_flash(uint8_t nad, uint32_t address, uint16_t length
     }
 
     retval = this->check_for_error_resp(SID_DATA_DUMP, read_response, len);
-    if(retval == FAILURE) {
+    if (retval == FAILURE) {
         delete[] read_response;
         return FAILURE;
     }
@@ -538,12 +538,12 @@ int CMlxLoaderCommand::read_flash(uint8_t nad, uint32_t address, uint16_t length
     }
 
     retval = this->check_for_error_resp(SID_DATA_DUMP, read_response, len);
-    if(retval == FAILURE) {
+    if (retval == FAILURE) {
         delete[] read_response;
         return FAILURE;
     }
 
-    if(len < EXPECTED_RESP_LENGTH) {
+    if (len < EXPECTED_RESP_LENGTH) {
         set_last_error(ERR_MLX_LOADER_ADDR_INCORRECT);
     }
 

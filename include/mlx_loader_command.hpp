@@ -151,7 +151,8 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int write_flash(uint8_t nad, uint32_t address, const std::vector < uint8_t >& data, uint32_t block, uint16_t delay);
+    int write_flash(uint8_t nad, uint32_t address, const std::vector < uint8_t >& data, uint32_t block,   // NOLINT(runtime/references)
+                    uint16_t delay);
 
     /** Write data to the chip
      *
