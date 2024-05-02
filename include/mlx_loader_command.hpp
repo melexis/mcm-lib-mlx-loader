@@ -175,7 +175,7 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int read_flash(uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state, // NOLINT(runtime/references)
+    int read_flash(uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state,  // NOLINT(runtime/references)
                    std::vector < uint8_t >& resp);  // NOLINT(runtime/references)
 
     /** getter for the loader transport layer object
