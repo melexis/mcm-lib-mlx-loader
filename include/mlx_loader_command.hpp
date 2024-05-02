@@ -237,7 +237,7 @@ class CMlxLoaderCommand {
     uint8_t add_command_parity(uint8_t command);
 
     static constexpr uint8_t SID_READ_BY_ID = 0xB2u;
-    uint8_t SID_DATA_DUMP = 0xB4u;
+    static constexpr uint8_t SID_DATA_DUMP = 0xB4u;
     static constexpr uint8_t RSID_ERROR = 0x7Fu;
 
     /* normal commands */
