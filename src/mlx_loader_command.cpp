@@ -285,11 +285,11 @@ int CMlxLoaderCommand::erase_flash(uint8_t nad,
                                    uint16_t length,
                                    uint16_t delay,
                                    uint8_t& loader_state) {
-    if(address > 0xFFFFF) {
+    if (address > 0xFFFFF) {
         set_last_error(ERR_MLX_ADDR_INCORRECT);
     }
 
-    if(length > 0xFFF) {
+    if (length > 0xFFF) {
         set_last_error(ERR_MLX_LENGTH_INCORRECT);
     }
 
@@ -328,7 +328,6 @@ int CMlxLoaderCommand::erase_flash(uint8_t nad,
 }
 
 int CMlxLoaderCommand::erase_entire_flash(uint8_t nad, uint16_t delay, uint8_t& loader_state) {
-
     std::vector < uint8_t > eraseflash_req_data =
     {SID_DATA_DUMP, CMD_PROT_EXT, PROT_EXT_CMD_ERASE_ENTIRE_FLASH, 0x00};
     int retval = this->transport_layer()->ld_send_message(nad,
@@ -430,11 +429,10 @@ int CMlxLoaderCommand::write_flash(uint8_t nad,
 }
 
 int CMlxLoaderCommand::write_data(uint8_t nad, const std::vector < uint8_t >& data, uint16_t delay) {
-
     bool direct_response = false;
-    if( ((has_write_data_lin_direct_response) and
-             (this->transport_layer()->get_current_physical_layer() == CMlxLoaderTransportLayer::lin))or
-            ((has_write_data_fast_direct_response) and
+    if( ((has_write_data_lin_direct_response) &&
+             (this->transport_layer()->get_current_physical_layer() == CMlxLoaderTransportLayer::lin)) ||
+            ((has_write_data_fast_direct_response) &&
                 (this->transport_layer()->get_current_physical_layer() == CMlxLoaderTransportLayer::fast))) {
         direct_response = true;
     }
