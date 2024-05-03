@@ -83,7 +83,10 @@ int CMlxLoaderTransportLayer::switch_physical_layer(loader_pl_t new_pl) {
     return retval;
 }
 
-int CMlxLoaderTransportLayer::ld_send_message(uint8_t nad, uint8_t * data, size_t data_length, bool expect_response) {
+int CMlxLoaderTransportLayer::ld_send_message(uint8_t nad,
+                                              const uint8_t * data,
+                                              size_t data_length,
+                                              bool expect_response) {
     int retval = -1;
 
     if (this->current_pl == CMlxLoaderTransportLayer::lin) {

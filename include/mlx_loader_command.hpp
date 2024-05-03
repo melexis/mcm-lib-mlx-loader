@@ -38,6 +38,10 @@ class CMlxLoaderCommand {
         camcu,
     } loader_platform_t;
 
+    enum class MemoryType {
+        Flash,
+        Eeprom
+    };
     /** constructor */
     explicit CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer > transport_obj);
 
@@ -80,7 +84,7 @@ class CMlxLoaderCommand {
 
     /** request the current status of the device in programming mode
      *
-     * @param[in]   nad    slave node address.
+     * @param[in]   nad  slave node address.
      * @param[out]  uint8_t* loader_state
      * @param[out]  uint16_t* block_size
      * @param[out]  uint16_t* opp_time
@@ -91,7 +95,7 @@ class CMlxLoaderCommand {
 
     /** request to send an unlocking key to the device which enables some programming functions
      *
-     * @param[in]   nad    slave node address.
+     * @param[in]   nad  slave node address.
      * @param[in]   unlock_key  the unlocking key to be send
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
@@ -100,7 +104,7 @@ class CMlxLoaderCommand {
 
     /** Request the chip to switch to the melexis fast protocol
      *
-     * @param[in]      nad    slave node address.
+     * @param[in]      nad  slave node address.
      * @param[in,out]  fast_baud  the fast baudrate to be requested /
      *                           real fast baudrate applied by the device (in bps) (in bps)
      * @param[out]     status current slave loader state.
@@ -111,7 +115,7 @@ class CMlxLoaderCommand {
 
     /** Request the chip to switch to the standard lin protocol
      *
-     * @param[in]      nad    slave node address.
+     * @param[in]      nad  slave node address.
      * @param[in]      slow_baud  lin baudrate to be requested (in bps).
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
@@ -145,9 +149,9 @@ class CMlxLoaderCommand {
     /** Request the chip to write a certain area of the flash
      *
      * @param[in]      nad  slave node address.
-     * @param[in]      address address to start writing from (20-bits) [0x00000 .. 0xFFFFF].
-     * @param[in]      data data to be written.
-     * @param[in]      block size to respect when writing data (in nr of bytes).
+     * @param[in]      address  address to start writing from (20-bits) [0x00000 .. 0xFFFFF].
+     * @param[in]      data  data to be written.
+     * @param[in]      block  size to respect when writing data (in nr of bytes).
      * @param[in]      delay  delay to wait for operation to finish (in msec).
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
@@ -158,7 +162,7 @@ class CMlxLoaderCommand {
     /** Write data to the chip
      *
      * @param[in]      nad  slave node address.
-     * @param[in]      data data to be written to the chip.
+     * @param[in]      data  data to be written to the chip.
      * @param[in]      delay  delay to wait for operation to finish (in msec).
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
@@ -168,14 +172,14 @@ class CMlxLoaderCommand {
     /** Request the chip to read a certain area of the flash
      *
      * @param[in]      nad  slave node address.
-     * @param[in]      address address to start reading from (20-bits) [0x00000 .. 0xFFFFF].
+     * @param[in]      address  address to start reading from (20-bits) [0x00000 .. 0xFFFFF].
      * @param[in]      length  length of the memory to be read (in # bytes) (16-bits) [0 .. 4093].
-     * @param[out]     loader_state the current loader state.
-     * @param[out]     resp the read data.
+     * @param[out]     loader_state  the current loader state.
+     * @param[out]     resp  the read data.
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int read_flash(uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state,  // NOLINT(runtime/references)
+    int read_flash(const uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state,  // NOLINT(runtime/references)
                    std::vector < uint8_t >& resp);  // NOLINT(runtime/references)
 
     /** Request the chip to calculate and send back the crc for a certain area of the flash
@@ -183,12 +187,39 @@ class CMlxLoaderCommand {
      * @param[in]      nad  slave node address.
      * @param[in]      address  address to start calculating from (20-bits) [0x00000 .. 0xFFFFF].
      * @param[in]      length  length of the memory to be used (in # bytes) (16-bits) [0x0000 .. 0xFFFF].
-     * @param[out]     delay   delay to wait for operation to finish (in msec).
-     * @param[out]     resp the read data.
+     * @param[in]      delay  delay to wait for operation to finish (in msec).
+     * @param[out]     crc_value  the crc for a certain area of the flash.
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int read_flash_crc(uint8_t nad, uint32_t address, uint16_t length, uint16_t delay);
+    int read_flash_crc(uint8_t nad, uint32_t address, uint16_t length, uint16_t delay, uint16_t& crc_value);
+
+    /** Request the chip to write a certain area of the eeprom/nvram
+     *
+     * @param[in]      nad  slave node address.
+     * @param[in]      address  address to start writing from (16-bits) [0x0000 .. 0xFFFF].
+     * @param[in]      data  data to be written.
+     * @param[in]      block  size to respect when writing data (in nr of bytes).
+     * @param[in]      delay  delay to wait for operation to finish (in msec).
+     * @retval  >=0  operation was successful
+     * @retval  -1   otherwise.
+     */
+    int write_eeprom(uint8_t nad, uint32_t address, const std::vector < uint8_t >& data, uint32_t block,
+                     uint16_t delay);
+
+    /** equest the chip to read a certain area of the eeprom/nvram
+     *
+     * @param[in]      nad  slave node address.
+     * @param[in]      address  address to start reading from (16-bits) [0x0000 .. 0xFFFF].
+     * @param[in]      length  length of the memory to be read (in # bytes) (16-bits) [0 .. 4093].
+     * @param[out]     loader_state  the current loader state.
+     * @param[out]     resp  the read data.
+     * @retval  >=0  operation was successful
+     * @retval  -1   otherwise.
+     */
+    int read_eeprom( uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state,
+                     std::vector < uint8_t >& resp);
+
     /** getter for the loader transport layer object
      *
      * @returns currently used loader transport layer object.
@@ -198,6 +229,8 @@ class CMlxLoaderCommand {
     }
 
  private:
+    int send_and_verify(const uint8_t nad, const std::vector < uint8_t >& data,  std::vector < uint8_t > rcv);
+    int check_address_range(uint32_t address, uint16_t length, MemoryType memory );
     std::shared_ptr < CMlxLoaderTransportLayer > tl_obj {};
 
     bool has_write_data_lin_direct_response {};
@@ -211,8 +244,8 @@ class CMlxLoaderCommand {
      * @retval  0   operation was successful.
      * @retval  -1  otherwise.
      */
+    int check_for_error_resp(uint8_t sid, std::vector < uint8_t >& data);
     int check_for_error_resp(uint8_t sid, uint8_t * data, size_t data_length);
-
     /** parse a status response message
      *
      * @param[in]   data          received status message bytes.
@@ -223,6 +256,10 @@ class CMlxLoaderCommand {
      * @retval   0  operation was successful.
      * @retval  -1  otherwise.
      */
+    int parse_status_response(std::vector < uint8_t >& data,
+                              uint8_t * loader_state,
+                              uint16_t * size,
+                              uint16_t * time);
     int parse_status_response(uint8_t * data,
                               size_t data_length,
                               uint8_t * loader_state,
