@@ -498,7 +498,7 @@ int CMlxLoaderCommand::read_flash(const uint8_t nad,
 
     static constexpr uint8_t EXPECTED_RESP_LENGTH = 3;
     if (rcv.size() < EXPECTED_RESP_LENGTH) {
-        set_last_error(ERR_MLX_LOADER_RESPONSE_LENGTH_INCORECT);
+        set_last_error(ERR_MLX_LOADER_RESPONSE_LENGTH_INCORRECT);
     }
 
     static constexpr uint8_t IDX_STATUS_BYTE = 1;
@@ -546,7 +546,7 @@ int CMlxLoaderCommand::read_flash_crc(uint8_t nad,
 
     static constexpr uint8_t EXPECTED_RESP_LENGTH = 6;
     if (rcv.size() != EXPECTED_RESP_LENGTH) {
-        set_last_error(ERR_MLX_LOADER_RESPONSE_LENGTH_INCORECT);
+        set_last_error(ERR_MLX_LOADER_RESPONSE_LENGTH_INCORRECT);
         return FAILURE;
     }
 
@@ -643,7 +643,7 @@ int CMlxLoaderCommand::read_eeprom( uint8_t nad, uint32_t address, uint16_t leng
 
     static constexpr uint8_t EXPECTED_RESP_LENGTH = 3;
     if (rcv.size() < EXPECTED_RESP_LENGTH) {
-        set_last_error(ERR_MLX_LOADER_RESPONSE_LENGTH_INCORECT);
+        set_last_error(ERR_MLX_LOADER_RESPONSE_LENGTH_INCORRECT);
     }
 
     static constexpr uint8_t IDX_STATUS_BYTE = 1;
