@@ -220,7 +220,7 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int read_eeprom(uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state, // NOLINT(runtime/references)
+    int read_eeprom(uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state,  // NOLINT(runtime/references)
                     std::vector < uint8_t >& resp);  // NOLINT(runtime/references)
 
     /** getter for the loader transport layer object
@@ -257,7 +257,8 @@ class CMlxLoaderCommand {
      * @param[in]  address  16 bit address Value to be appended to the send data
      * @param[in]  size     length to be appended to the send data
      */
-    void set_adr_length(std::vector < uint8_t >& snd, uint16_t address, uint16_t size) const;  // NOLINT(runtime/references)
+    void set_adr_length(std::vector < uint8_t >& snd, uint16_t address
+                        , uint16_t size) const;  // NOLINT(runtime/references)
 
     /** returns the CMlxLoaderTransportLayer object
      *      @retval  std::shared_ptr < CMlxLoaderTransportLayer >
