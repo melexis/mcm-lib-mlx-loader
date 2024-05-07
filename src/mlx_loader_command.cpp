@@ -198,7 +198,7 @@ int CMlxLoaderCommand::switch_to_slow_protocol(uint8_t nad, uint32_t slow_baud) 
     std::vector < uint8_t > slowprot_req_data = {SID_DATA_DUMP, CMD_SLOW_PROT, baud};
 
     if (this->transport_layer()->ld_send_message(nad, slowprot_req_data.data(), slowprot_req_data.size(),
-                                                  true) < 0) {
+                                                 true) < 0) {
         return FAILURE;
     }
 
@@ -328,7 +328,7 @@ int CMlxLoaderCommand::read_flash(const uint8_t nad,
 
     static constexpr uint8_t SUB_CMD_READ_FLASH = 0x00U;
 
-    if (check_address_range(address, length, MemoryType::Flash ) == FAILURE) {
+    if (check_address_range(address, length, MemoryType::Flash) == FAILURE) {
         return FAILURE;
     }
 
@@ -375,7 +375,7 @@ int CMlxLoaderCommand::read_flash_crc(uint8_t nad,
     static constexpr uint8_t IDX_CRC_VALUE = 2U;
     static constexpr uint8_t IDX_CRC_LENGTH = 4U;
 
-    if (check_address_range(address, length, MemoryType::Flash ) == FAILURE) {
+    if (check_address_range(address, length, MemoryType::Flash) == FAILURE) {
         return FAILURE;
     }
 
@@ -429,7 +429,7 @@ int CMlxLoaderCommand::write_eeprom(uint8_t nad,
     std::cout << "Request eeprom write at 0x" << std::setw(5U) << std::setfill('0') << std::hex << std::uppercase <<
         address << " length: " << data.size() << std::endl;
 
-    if (check_address_range(address, ZERO, MemoryType::Eeprom ) == FAILURE) {
+    if (check_address_range(address, ZERO, MemoryType::Eeprom) == FAILURE) {
         return FAILURE;
     }
 
@@ -475,9 +475,9 @@ int CMlxLoaderCommand::write_eeprom(uint8_t nad,
     return SUCCESS;
 }
 
-int CMlxLoaderCommand::read_eeprom( uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state,
+int CMlxLoaderCommand::read_eeprom(uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state,
                                     std::vector < uint8_t >& resp) {
-    if (check_address_range(address, length, MemoryType::Eeprom ) == FAILURE) {
+    if (check_address_range(address, length, MemoryType::Eeprom) == FAILURE) {
         return FAILURE;
     }
 
@@ -518,7 +518,6 @@ int CMlxLoaderCommand::send_and_verify(const uint8_t nad
                                        , std::vector < uint8_t >& rcv
                                        , uint16_t delay
                                        , bool direct_response ) {
-
     if (this->transport_layer()->ld_send_message(nad, data.data(), data.size(), direct_response) < 0) {
         return FAILURE;
     }
