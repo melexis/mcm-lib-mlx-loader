@@ -445,9 +445,9 @@ int CMlxLoaderCommand::write_memory(uint8_t nad
             snd.push_back(static_cast < uint8_t >
                           (add_command_parity(CMD_WRITE_FLASH) | ((current_address >> 16U) & MASK_0X0F)));
         } else if (memorytyp == MemoryType::Eeprom) {
-            snd.push_back(CMD_WRITE_EEPROM);
+            std::back_inserter(snd) = CMD_WRITE_EEPROM;
         } else if (memorytyp == MemoryType::Ram) {
-            snd.push_back(CMD_WRITE_RAM);
+            std::back_inserter(snd) = CMD_WRITE_RAM;
         } else {
             return FAILURE;
         }
