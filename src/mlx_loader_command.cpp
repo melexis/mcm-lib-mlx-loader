@@ -249,50 +249,8 @@ int CMlxLoaderCommand::write_flash(uint8_t nad
                                    , const std::vector < uint8_t >& data
                                    , uint32_t block
                                    , uint16_t delay) const {
-    if (check_address_range(address, 0U, MemoryType::Flash) == FAILURE) {
-        return FAILURE;
-    }
-    auto end_address = address + data.size();
 
-    std::cout << "Request flash write from 0x" << std::setw(5U) << std::setfill('0') << std::hex << std::uppercase <<
-        address << "to 0x" << std::setw(5) << std::setfill('0') << std::hex << std::uppercase << end_address <<
-        std::endl;
-
-    auto current_address = address;
-    auto current_array_pos = ZERO;
-
-    while (current_address < end_address) {
-        auto block_size = end_address - current_address;
-        if ((block > ZERO) && (block_size > block)) {
-            block_size = block;
-        }
-        std::vector < uint8_t > snd = {SID_DATA_DUMP};
-        snd.push_back(static_cast < uint8_t >
-                      (add_command_parity(CMD_WRITE_FLASH) | ((current_address >> 16U) & MASK_0X0F)));
-        set_adr_length(snd, current_address, block_size);
-
-        std::vector < uint8_t > rcv;
-        if ( send_and_verify(nad, snd, rcv) == FAILURE ) {
-            return FAILURE;
-        }
-
-        uint16_t received_block_size {}, opp_time {};
-        this->parse_status_response(rcv, nullptr, &received_block_size, &opp_time);
-
-        if (opp_time == ZERO) {
-            opp_time = delay;
-        }
-
-        this->write_data(nad,
-                         std::vector < uint8_t >
-                         (data.begin() + current_array_pos, data.begin() + current_array_pos + received_block_size),
-                         opp_time);
-
-        current_address += received_block_size;
-        current_array_pos += received_block_size;
-    }
-
-    return SUCCESS;
+    return write_memory(nad, address, data, block, delay, MemoryType::Flash);
 }
 
 int CMlxLoaderCommand::write_data(uint8_t nad, const std::vector < uint8_t >& data, uint16_t delay) const {
@@ -368,7 +326,7 @@ int CMlxLoaderCommand::read_flash_crc(uint8_t nad
                                       , uint32_t address
                                       , uint16_t length
                                       , uint16_t delay
-                                      , uint16_t& crc_value ) const {
+                                      , uint16_t& crc_value) const {
     std::cout << "Request flash crc read at 0x" << std::setw(5) << std::setfill('0') << std::hex << std::uppercase <<
         address << " length: " << length << std::endl;
 
@@ -427,53 +385,8 @@ int CMlxLoaderCommand::write_eeprom(uint8_t nad
                                     , const std::vector < uint8_t >& data
                                     , uint32_t block
                                     , uint16_t delay) const {
-    std::cout << "Request eeprom write at 0x" << std::setw(5U) << std::setfill('0') << std::hex << std::uppercase <<
-        address << " length: " << data.size() << std::endl;
 
-    if (check_address_range(address, ZERO, MemoryType::Eeprom) == FAILURE) {
-        return FAILURE;
-    }
-
-    auto end_address = address + data.size();
-    auto current_address = address;
-    uint32_t current_array_pos = ZERO;
-
-    while (current_address < end_address) {
-        auto block_size = end_address - current_address;
-        if ((block > ZERO) && (block_size > block)) {
-            block_size = block;
-        }
-        std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_WRITE_EEPROM};
-        set_adr_length(snd, current_address, block_size);
-
-        std::vector < uint8_t > rcv;
-        if (send_and_verify(nad, snd, rcv) == FAILURE) {
-            return FAILURE;
-        }
-
-        uint16_t received_block_size {}, opp_time {};
-        if (this->parse_status_response(rcv, nullptr, &received_block_size, &opp_time) == FAILURE) {
-            return FAILURE;
-        }
-
-        if (opp_time == ZERO) {
-            opp_time = delay;
-        }
-
-        if (current_array_pos + received_block_size <= data.size()) {
-            this->write_data(nad,
-                             std::vector < uint8_t >
-                             (data.begin() + current_array_pos, data.begin() + current_array_pos + received_block_size),
-                             opp_time);
-        } else {
-            return FAILURE;
-        }
-
-        current_address += received_block_size;
-        current_array_pos += received_block_size;
-    }
-
-    return SUCCESS;
+    return write_memory(nad, address, data, block, delay, MemoryType::Eeprom);
 }
 
 int CMlxLoaderCommand::read_eeprom(uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state,
@@ -505,9 +418,78 @@ int CMlxLoaderCommand::read_eeprom(uint8_t nad, uint32_t address, uint16_t lengt
     return SUCCESS;
 }
 
-int CMlxLoaderCommand::write_ram(uint8_t nad, uint32_t address, uint16_t delay) {
+int CMlxLoaderCommand::write_memory(uint8_t nad
+                                    , uint32_t address
+                                    , const std::vector < uint8_t >& data
+                                    , uint32_t block
+                                    , uint16_t delay
+                                    , MemoryType memorytyp) const {
+    if (check_address_range(address, 0U, memorytyp) == FAILURE) {
+        return FAILURE;
+    }
 
+    auto end_address = address + data.size();
+
+    std::cout << "Request write memory from 0x" << std::setw(5U) << std::setfill('0') << std::hex << std::uppercase <<
+        address << "to 0x" << std::setw(5) << std::setfill('0') << std::hex << std::uppercase << end_address <<
+        std::endl;
+
+    auto current_address = address;
+    auto current_array_pos = ZERO;
+
+    while (current_address < end_address) {
+        auto block_size = end_address - current_address;
+        if ((block > ZERO) && (block_size > block)) {
+            block_size = block;
+        }
+        std::vector < uint8_t > snd = {SID_DATA_DUMP};
+        if (memorytyp == MemoryType::Flash) {
+            snd.push_back(static_cast < uint8_t >
+                          (add_command_parity(CMD_WRITE_FLASH) | ((current_address >> 16U) & MASK_0X0F)));
+        } else if (memorytyp == MemoryType::Eeprom) {
+            snd.push_back(CMD_WRITE_EEPROM);
+        } else if (memorytyp == MemoryType::Ram) {
+            snd.push_back(CMD_WRITE_RAM);
+        } else {
+            return FAILURE;
+        }
+
+        set_adr_length(snd, current_address, block_size);
+
+        std::vector < uint8_t > rcv;
+        if ( send_and_verify(nad, snd, rcv) == FAILURE ) {
+            return FAILURE;
+        }
+
+        uint16_t rcv_block_size, opp_time {};
+        if (this->parse_status_response(rcv, nullptr, &rcv_block_size, &opp_time) == FAILURE) {
+            return FAILURE;
+        }
+
+        if (opp_time == ZERO) {
+            opp_time = delay;
+        }
+
+        if (current_array_pos + rcv_block_size <= data.size()) {
+            if (this->write_data(nad,
+                                 std::vector < uint8_t >
+                                 (data.begin() + current_array_pos, data.begin() + current_array_pos + rcv_block_size),
+                                 opp_time) < 0) {
+                return FAILURE;
+            }
+        } else {
+            return FAILURE;
+        }
+
+        current_address += rcv_block_size;
+        current_array_pos += rcv_block_size;
+    }
     return SUCCESS;
+}
+
+int CMlxLoaderCommand::write_ram(uint8_t nad, uint32_t address
+                                 , const std::vector < uint8_t >& data, uint32_t block, uint16_t delay) const {
+    return write_memory(nad, address, data, block, delay, MemoryType::Ram);
 }
 
 void CMlxLoaderCommand::set_adr_length(std::vector < uint8_t > &snd,
@@ -523,7 +505,7 @@ int CMlxLoaderCommand::send_and_verify(const uint8_t nad
                                        , const std::vector < uint8_t >& data
                                        , std::vector < uint8_t >& rcv
                                        , uint16_t delay
-                                       , bool direct_response ) const {
+                                       , bool direct_response) const {
     if (this->transport_layer()->ld_send_message(nad, data.data(), data.size(), direct_response) < 0) {
         return FAILURE;
     }
@@ -560,7 +542,11 @@ int CMlxLoaderCommand::check_address_range(uint32_t address, uint16_t length, Me
     } else if (memory == MemoryType::Eeprom) {
         MAX_ADDR = 0xFFFF;
         MAX_LENGTH = 0xFFD;
+    } else if (memory == MemoryType::Ram) {
+        MAX_ADDR = 0xFFFF;
+        MAX_LENGTH = 0xFFD;
     }
+
 
     if (address > MAX_ADDR) {
         set_last_error(ERR_MLX_LOADER_ADDR_INCORRECT);

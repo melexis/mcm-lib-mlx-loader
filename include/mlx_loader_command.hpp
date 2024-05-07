@@ -40,7 +40,8 @@ class CMlxLoaderCommand {
 
     enum class MemoryType {
         Flash,
-        Eeprom
+        Eeprom,
+        Ram
     };
     /** constructor */
     explicit CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer > transport_obj);
@@ -210,7 +211,7 @@ class CMlxLoaderCommand {
                      , uint32_t block  // NOLINT(runtime/references)
                      , uint16_t delay) const;
 
-    /** equest the chip to read a certain area of the eeprom/nvram
+    /** Request the chip to read a certain area of the eeprom/nvram
      *
      * @param[in]      nad  slave node address.
      * @param[in]      address  address to start reading from (16-bits) [0x0000 .. 0xFFFF].
@@ -224,8 +225,21 @@ class CMlxLoaderCommand {
                     , uint8_t& loader_state  // NOLINT(runtime/references)
                     , std::vector < uint8_t >& resp) const;  // NOLINT(runtime/references)
 
-
-    int write_ram(uint8_t nad, uint32_t address, uint16_t delay);
+    /** Request the chip to write a certain area of the ram
+     *
+     * @param[in]      nad  slave node address.
+     * @param[in]      address  address to start writing from (16-bits) [0x0000 .. 0xFFFF].
+     * @param[in]      data  data to be written.
+     * @param[in]      block  size to respect when writing data (in nr of bytes).
+     * @param[in]      delay  delay to wait for operation to finish (in msec).
+     * @retval  >=0  operation was successful
+     * @retval  -1   otherwise.
+     */
+    int write_ram(uint8_t nad
+                  , uint32_t address
+                  , const std::vector < uint8_t >& data
+                  , uint32_t block
+                  , uint16_t delay) const;
 
     /** getter for the loader transport layer object
      *
@@ -236,6 +250,24 @@ class CMlxLoaderCommand {
     }
 
  private:
+    /** Request the chip to write a certain area of the ram
+     *
+     * @param[in]      nad  slave node address.
+     * @param[in]      address  address to start writing from (16-bits) [0x0000 .. 0xFFFF].
+     * @param[in]      data  data to be written.
+     * @param[in]      block  size to respect when writing data (in nr of bytes).
+     * @param[in]      delay  delay to wait for operation to finish (in msec).
+     * @param[in]      memorytyp memory typ flash eeprom or ram
+     * @retval  >=0  operation was successful
+     * @retval  -1   otherwise.
+     */
+    int write_memory(uint8_t nad
+                     , uint32_t address
+                     , const std::vector < uint8_t >& data
+                     , uint32_t block
+                     , uint16_t delay
+                     , MemoryType memorytyp) const;
+
     /** checks whether the specified address and length are valid for the memory type
      * @param[in]  nad    slave node address.
      * @param[in]  data   data to be sent
