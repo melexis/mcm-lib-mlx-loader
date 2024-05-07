@@ -80,7 +80,7 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful, value is current slave loader state.
      * @retval  -1   otherwise.
      */
-    int exit_prog_mode(uint8_t nad, uint16_t delay);
+    int exit_prog_mode(uint8_t nad, uint16_t delay, uint8_t& loader_state);
 
     /** request the current status of the device in programming mode
      *
@@ -229,8 +229,36 @@ class CMlxLoaderCommand {
     }
 
  private:
-    int send_and_verify(const uint8_t nad, const std::vector < uint8_t >& data,  std::vector < uint8_t > rcv);
-    int check_address_range(uint32_t address, uint16_t length, MemoryType memory );
+    /** checks whether the specified address and length are valid for the memory type
+     * @param[in]  nad    slave node address.
+     * @param[in]  data   data to be sent
+     * @param[in]  rcv    Buffer for data to be received
+     * @param[in]  delay  delay to wait for operation to finish (in msec).
+     * @param[in]  direct_response  direct response expected
+     */
+    int send_and_verify(const uint8_t nad
+                        , const std::vector < uint8_t >& data
+                        , std::vector < uint8_t >& rcv
+                        , uint16_t delay = 0
+                        , bool direct_response = true );
+
+    /** checks whether the specified address and length are valid for the memory type
+     * @param[in]  address  the address that must be in the valid memory area
+     * @param[in]  length   the length, which must not be greater than the available memory area
+     * @param[in]  memory   typ of the memory (eeprom or flash)
+     */
+    int check_address_range(uint32_t address, uint16_t length, MemoryType memory ) const;
+
+    /** Inserts the address and the length into the send data.
+     * @param[in out]  snd  send data.
+     * @param[in]  address  16 bit address Value to be appended to the send data
+     * @param[in]  size     length to be appended to the send data
+     */
+    void set_adr_length(std::vector < uint8_t > &snd, uint16_t address, uint16_t size) const;
+
+    /** returns the CMlxLoaderTransportLayer object
+     *      @retval  std::shared_ptr < CMlxLoaderTransportLayer >
+     */
     std::shared_ptr < CMlxLoaderTransportLayer > tl_obj {};
 
     bool has_write_data_lin_direct_response {};
@@ -307,6 +335,17 @@ class CMlxLoaderCommand {
 
     static constexpr auto FAILURE = -1;
     static constexpr auto SUCCESS = 0;
+
+    static constexpr uint8_t IDX_RSID = 0;
+
+    static constexpr uint8_t ZERO = 0U;
+    static constexpr uint8_t ONE  = 1U;
+    static constexpr uint8_t TWO = 2U;
+    static constexpr uint8_t THREE = 3U;
+
+    static constexpr uint8_t MASK_0XFF = 0xFFU;
+    static constexpr uint8_t MASK_0X0F = 0x0FU;
+    static constexpr uint8_t MASK_0XF0 = 0xF0U;
 };
 
 #endif  // MLX_LOADER_COMMAND_HPP_
