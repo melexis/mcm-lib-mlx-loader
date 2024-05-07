@@ -249,7 +249,6 @@ int CMlxLoaderCommand::write_flash(uint8_t nad
                                    , const std::vector < uint8_t >& data
                                    , uint32_t block
                                    , uint16_t delay) const {
-
     return write_memory(nad, address, data, block, delay, MemoryType::Flash);
 }
 
@@ -385,7 +384,6 @@ int CMlxLoaderCommand::write_eeprom(uint8_t nad
                                     , const std::vector < uint8_t >& data
                                     , uint32_t block
                                     , uint16_t delay) const {
-
     return write_memory(nad, address, data, block, delay, MemoryType::Eeprom);
 }
 
