@@ -505,18 +505,18 @@ int CMlxLoaderCommand::set_adr_length(std::vector < uint8_t > &snd
                                       , uint16_t address
                                       , uint16_t length
                                       , MemoryType memorytype) const {
-    if(memorytype == MemoryType::Flash) {
-        if(length == ZERO) {
+    if (memorytype == MemoryType::Flash) {
+        if (length == ZERO) {
             return FAILURE;
         }
     }
     std::back_inserter(snd) = static_cast < uint8_t > ((address >> 8U) & MASK_0XFF);
     std::back_inserter(snd) = static_cast < uint8_t > (address & MASK_0XFF);
-    if(memorytype == MemoryType::Flash) {
+    if (memorytype == MemoryType::Flash) {
         std::back_inserter(snd) =  (((length >> 8U) & MASK_0X0F) | ((address >> 12U) & MASK_0XF0));
         std::back_inserter(snd) = static_cast < uint8_t > (length & MASK_0XFF);
     } else {
-        if(length > ZERO) {
+        if (length > ZERO) {
             std::back_inserter(snd) = static_cast < uint8_t > ((length >> 8U) & MASK_0X0F);
             std::back_inserter(snd) = static_cast < uint8_t > (length & MASK_0XFF);
         }
