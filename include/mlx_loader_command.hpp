@@ -257,6 +257,8 @@ class CMlxLoaderCommand {
                  , uint8_t& loader_state
                  , std::vector < uint8_t >& resp) const;
 
+
+    int execute_ram(uint8_t nad, uint32_t address, uint8_t& loader_state) const;
     /** getter for the loader transport layer object
      *
      * @returns currently used loader transport layer object.
@@ -328,9 +330,10 @@ class CMlxLoaderCommand {
      * @param[in]  address  16 bit address Value to be appended to the send data
      * @param[in]  size     length to be appended to the send data
      */
-    void set_adr_length(std::vector < uint8_t >& snd  // NOLINT(runtime/references)
-                        , uint16_t address
-                        , uint16_t size) const;
+    int set_adr_length(std::vector < uint8_t >& snd  // NOLINT(runtime/references)
+                       , uint16_t address
+                       , uint16_t size
+                       , MemoryType memorytype) const;
 
     /** returns the CMlxLoaderTransportLayer object
      *      @retval  std::shared_ptr < CMlxLoaderTransportLayer >
