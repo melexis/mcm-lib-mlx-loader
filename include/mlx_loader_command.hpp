@@ -286,7 +286,14 @@ class CMlxLoaderCommand {
                  , uint8_t& loader_state
                  , std::vector < uint8_t >& resp) const;  // NOLINT(runtime/references)
 
-
+    /** Request the chip to sets the programm counter to a specific address
+     *
+     * @param[in]      nad  slave node address.
+     * @param[in]      address  set the programm counter address (16-bits) [0x0000 .. 0xFFFF].
+     * @param[out]     loader_state  the current loader state.
+     * @retval  >=0  operation was successful
+     * @retval  -1   otherwise.
+     */
     int execute_ram(uint8_t nad
                     , uint32_t address
                     , uint8_t& loader_state) const;  // NOLINT(runtime/references)

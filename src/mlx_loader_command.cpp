@@ -304,8 +304,11 @@ int CMlxLoaderCommand::read_flash_crc(uint8_t nad
                                       , uint16_t length
                                       , uint16_t delay
                                       , uint16_t& crc_value) const {
+    // Speichere den aktuellen Formatierungszustand
+    std::ios_base::fmtflags original_flags = std::cout.flags();
     std::cout << "Request flash crc read at 0x" << std::setw(5) << std::setfill('0') << std::hex << std::uppercase <<
         address << " length: " << length << std::endl;
+    std::cout.flags(original_flags);
 
     static constexpr uint8_t SUB_CMD_READ_CRC = 1U;
     static constexpr uint8_t IDX_CRC_VALUE = 2U;
