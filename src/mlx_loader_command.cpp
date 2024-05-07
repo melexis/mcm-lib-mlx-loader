@@ -476,7 +476,7 @@ int CMlxLoaderCommand::write_eeprom(uint8_t nad,
 }
 
 int CMlxLoaderCommand::read_eeprom(uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state,
-                                    std::vector < uint8_t >& resp) {
+                                   std::vector < uint8_t >& resp) {
     if (check_address_range(address, length, MemoryType::Eeprom) == FAILURE) {
         return FAILURE;
     }

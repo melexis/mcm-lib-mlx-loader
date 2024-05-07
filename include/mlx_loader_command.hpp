@@ -179,7 +179,8 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int read_flash(const uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state,  // NOLINT(runtime/references)
+    int read_flash(const uint8_t nad, uint32_t address, uint16_t length,
+                   uint8_t& loader_state,  // NOLINT(runtime/references)
                    std::vector < uint8_t >& resp);  // NOLINT(runtime/references)
 
     /** Request the chip to calculate and send back the crc for a certain area of the flash
@@ -192,7 +193,8 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int read_flash_crc(uint8_t nad, uint32_t address, uint16_t length, uint16_t delay, uint16_t& crc_value);  // NOLINT(runtime/references)
+    int read_flash_crc(uint8_t nad, uint32_t address, uint16_t length, uint16_t delay,
+                       uint16_t& crc_value);  // NOLINT(runtime/references)
 
     /** Request the chip to write a certain area of the eeprom/nvram
      *
@@ -204,7 +206,8 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int write_eeprom(uint8_t nad, uint32_t address, const std::vector < uint8_t >& data, uint32_t block,  // NOLINT(runtime/references)
+    int write_eeprom(uint8_t nad, uint32_t address, const std::vector < uint8_t >& data,
+                     uint32_t block,  // NOLINT(runtime/references)
                      uint16_t delay);
 
     /** equest the chip to read a certain area of the eeprom/nvram
@@ -218,7 +221,7 @@ class CMlxLoaderCommand {
      * @retval  -1   otherwise.
      */
     int read_eeprom(uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state, // NOLINT(runtime/references)
-                     std::vector < uint8_t >& resp); // NOLINT(runtime/references)
+                    std::vector < uint8_t >& resp);  // NOLINT(runtime/references)
 
     /** getter for the loader transport layer object
      *
