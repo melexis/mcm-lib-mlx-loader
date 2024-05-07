@@ -80,7 +80,7 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful, value is current slave loader state.
      * @retval  -1   otherwise.
      */
-    int exit_prog_mode(uint8_t nad, uint16_t delay, uint8_t& loader_state);
+    int exit_prog_mode(uint8_t nad, uint16_t delay, uint8_t& loader_state); // NOLINT(runtime/references)
 
     /** request the current status of the device in programming mode
      *
@@ -192,7 +192,7 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int read_flash_crc(uint8_t nad, uint32_t address, uint16_t length, uint16_t delay, uint16_t& crc_value);
+    int read_flash_crc(uint8_t nad, uint32_t address, uint16_t length, uint16_t delay, uint16_t& crc_value); // NOLINT(runtime/references)
 
     /** Request the chip to write a certain area of the eeprom/nvram
      *
@@ -204,7 +204,7 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int write_eeprom(uint8_t nad, uint32_t address, const std::vector < uint8_t >& data, uint32_t block,
+    int write_eeprom(uint8_t nad, uint32_t address, const std::vector < uint8_t >& data, uint32_t block, // NOLINT(runtime/references)
                      uint16_t delay);
 
     /** equest the chip to read a certain area of the eeprom/nvram
@@ -217,8 +217,8 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int read_eeprom( uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state,
-                     std::vector < uint8_t >& resp);
+    int read_eeprom( uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state, // NOLINT(runtime/references)
+                     std::vector < uint8_t >& resp); // NOLINT(runtime/references)
 
     /** getter for the loader transport layer object
      *
@@ -240,14 +240,14 @@ class CMlxLoaderCommand {
                         , const std::vector < uint8_t >& data
                         , std::vector < uint8_t >& rcv
                         , uint16_t delay = 0
-                        , bool direct_response = true );
+                        , bool direct_response = true);
 
     /** checks whether the specified address and length are valid for the memory type
      * @param[in]  address  the address that must be in the valid memory area
      * @param[in]  length   the length, which must not be greater than the available memory area
      * @param[in]  memory   typ of the memory (eeprom or flash)
      */
-    int check_address_range(uint32_t address, uint16_t length, MemoryType memory ) const;
+    int check_address_range(uint32_t address, uint16_t length, MemoryType memory) const;
 
     /** Inserts the address and the length into the send data.
      * @param[in out]  snd  send data.

@@ -532,19 +532,19 @@ int CMlxLoaderCommand::send_and_verify(const uint8_t nad
 
     uint8_t * read_response {};
     int len {};
-    if ((len = this->transport_layer()->ld_receive_message(nad, &read_response)) < 0 ) {
+    if ((len = this->transport_layer()->ld_receive_message(nad, &read_response)) < 0) {
         return FAILURE;
     }
     rcv.assign(read_response, read_response + len);
     delete[] read_response;
 
-    if (this->check_for_error_resp(SID_DATA_DUMP, rcv) == FAILURE ) {
+    if (this->check_for_error_resp(SID_DATA_DUMP, rcv) == FAILURE) {
         return FAILURE;
     }
     return SUCCESS;
 }
 
-int CMlxLoaderCommand::check_address_range(uint32_t address, uint16_t length, MemoryType memory ) const {
+int CMlxLoaderCommand::check_address_range(uint32_t address, uint16_t length, MemoryType memory) const {
     uint32_t MAX_ADDR {};
     uint32_t MAX_LENGTH {};
 
@@ -657,4 +657,4 @@ uint8_t CMlxLoaderCommand::add_command_parity(uint8_t command) {
     return command | (parity_0 << 6) | (parity_1 << 7);
 }
 
-//problem with x86_64-w64-mingw32-g++-posix read_flash_crc.push_back(CMlxLoaderCommand::SID_DATA_DUMP)
+// problem with x86_64-w64-mingw32-g++-posix read_flash_crc.push_back(CMlxLoaderCommand::SID_DATA_DUMP)
