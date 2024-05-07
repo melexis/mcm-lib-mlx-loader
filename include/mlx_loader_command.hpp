@@ -241,6 +241,22 @@ class CMlxLoaderCommand {
                   , uint32_t block
                   , uint16_t delay) const;
 
+    /** Request the chip to read a certain area of the ram
+     *
+     * @param[in]      nad  slave node address.
+     * @param[in]      address  address to start reading from (16-bits) [0x0000 .. 0xFFFF].
+     * @param[in]      length  length of the memory to be read (in # bytes) (16-bits) [0 .. 4093].
+     * @param[out]     loader_state  the current loader state.
+     * @param[out]     resp  the read data.
+     * @retval  >=0  operation was successful
+     * @retval  -1   otherwise.
+     */
+    int read_ram(uint8_t nad
+                 , uint32_t address
+                 , uint16_t length
+                 , uint8_t& loader_state
+                 , std::vector < uint8_t >& resp) const;
+
     /** getter for the loader transport layer object
      *
      * @returns currently used loader transport layer object.
@@ -250,16 +266,35 @@ class CMlxLoaderCommand {
     }
 
  private:
-    /** Request the chip to write a certain area of the ram
+
+    /** Request the chip to read a certain area of the specific memory
+     *
+     * @param[in]      nad  slave node address.
+     * @param[in]      address  address to start reading from (16-bits) [0x0000 .. 0xFFFF].
+     * @param[in]      length  length of the memory to be read (in # bytes) (16-bits) [0 .. 4093].
+     * @param[out]     loader_state  the current loader state.
+     * @param[out]     resp  the read data.
+     * @param[in]      memorytyp memory typ flash, eeprom or ram
+     * @retval  >=0    operation was successful
+     * @retval  -1     otherwise.
+     */
+    int read_memory(uint8_t nad
+                    , uint32_t address
+                    , uint16_t length
+                    , uint8_t& loader_state
+                    , std::vector < uint8_t >& resp
+                    , MemoryType memorytyp) const;
+
+    /** Request the chip to write a certain area of the specific memory
      *
      * @param[in]      nad  slave node address.
      * @param[in]      address  address to start writing from (16-bits) [0x0000 .. 0xFFFF].
      * @param[in]      data  data to be written.
      * @param[in]      block  size to respect when writing data (in nr of bytes).
      * @param[in]      delay  delay to wait for operation to finish (in msec).
-     * @param[in]      memorytyp memory typ flash eeprom or ram
-     * @retval  >=0  operation was successful
-     * @retval  -1   otherwise.
+     * @param[in]      memorytyp memory typ flash, eeprom or ram
+     * @retval  >=0    operation was successful
+     * @retval  -1     otherwise.
      */
     int write_memory(uint8_t nad
                      , uint32_t address

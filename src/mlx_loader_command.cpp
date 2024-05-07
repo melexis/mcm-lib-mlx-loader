@@ -389,31 +389,7 @@ int CMlxLoaderCommand::write_eeprom(uint8_t nad
 
 int CMlxLoaderCommand::read_eeprom(uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state,
                                    std::vector < uint8_t >& resp) const {
-    if (check_address_range(address, length, MemoryType::Eeprom) == FAILURE) {
-        return FAILURE;
-    }
-
-    std::vector < uint8_t >
-    snd = {SID_DATA_DUMP, CMD_READ_EEPROM};
-    set_adr_length(snd, address, length);
-
-    std::vector < uint8_t > rcv;
-    if (send_and_verify(nad, snd, rcv) == FAILURE) {
-        return FAILURE;
-    }
-
-    static constexpr uint8_t EXPECTED_RESP_LENGTH = 3U;
-    if (rcv.size() < EXPECTED_RESP_LENGTH) {
-        set_last_error(ERR_MLX_LOADER_RESPONSE_LENGTH_INCORRECT);
-        return FAILURE;
-    }
-
-    static constexpr uint8_t IDX_STATUS_BYTE = 1U;
-    static constexpr uint8_t IDX_START_DATA = 2U;
-    loader_state = rcv[IDX_STATUS_BYTE];
-    std::copy(rcv.begin() + IDX_START_DATA, rcv.end(), std::back_inserter(resp));
-
-    return SUCCESS;
+    return read_memory(nad, address, length, loader_state, resp, MemoryType::Eeprom);
 }
 
 int CMlxLoaderCommand::write_memory(uint8_t nad
@@ -485,9 +461,52 @@ int CMlxLoaderCommand::write_memory(uint8_t nad
     return SUCCESS;
 }
 
+int CMlxLoaderCommand::read_memory(uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state,
+                                   std::vector < uint8_t >& resp, MemoryType memorytyp) const {
+    if (check_address_range(address, length, memorytyp) == FAILURE) {
+        return FAILURE;
+    }
+
+    std::vector < uint8_t > snd = {SID_DATA_DUMP};
+    if (memorytyp == MemoryType::Flash) {
+        std::back_inserter(snd) = (uint8_t)CMD_READ_EEPROM;
+    } else if (memorytyp == MemoryType::Eeprom) {
+        std::back_inserter(snd) = (uint8_t)CMD_READ_EEPROM;
+    } else if (memorytyp == MemoryType::Ram) {
+        std::back_inserter(snd) = (uint8_t)CMD_READ_RAM;
+    } else {
+        return FAILURE;
+    }
+
+    set_adr_length(snd, address, length);
+
+    std::vector < uint8_t > rcv;
+    if (send_and_verify(nad, snd, rcv) == FAILURE) {
+        return FAILURE;
+    }
+
+    static constexpr uint8_t EXPECTED_RESP_LENGTH = 3U;
+    if (rcv.size() < EXPECTED_RESP_LENGTH) {
+        set_last_error(ERR_MLX_LOADER_RESPONSE_LENGTH_INCORRECT);
+        return FAILURE;
+    }
+
+    static constexpr uint8_t IDX_STATUS_BYTE = 1U;
+    static constexpr uint8_t IDX_START_DATA = 2U;
+    loader_state = rcv[IDX_STATUS_BYTE];
+    std::copy(rcv.begin() + IDX_START_DATA, rcv.end(), std::back_inserter(resp));
+
+    return SUCCESS;
+}
+
 int CMlxLoaderCommand::write_ram(uint8_t nad, uint32_t address
                                  , const std::vector < uint8_t >& data, uint32_t block, uint16_t delay) const {
     return write_memory(nad, address, data, block, delay, MemoryType::Ram);
+}
+
+int CMlxLoaderCommand::read_ram(uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state,
+                                std::vector < uint8_t >& resp) const {
+    return read_memory(nad, address, length, loader_state, resp, MemoryType::Eeprom);
 }
 
 void CMlxLoaderCommand::set_adr_length(std::vector < uint8_t > &snd,
@@ -544,7 +563,6 @@ int CMlxLoaderCommand::check_address_range(uint32_t address, uint16_t length, Me
         MAX_ADDR = 0xFFFF;
         MAX_LENGTH = 0xFFD;
     }
-
 
     if (address > MAX_ADDR) {
         set_last_error(ERR_MLX_LOADER_ADDR_INCORRECT);
