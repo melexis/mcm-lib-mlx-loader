@@ -58,11 +58,11 @@ class CMlxLoaderCommand {
      * @retval   0  operation was successful, value is current slave loader state.
      * @retval  -1  otherwise.
      */
-    int enter_prog_mode(uint8_t nad,
-                        uint16_t delay,
-                        bool skip_response,
-                        loader_platform_t * platform,
-                        uint8_t ** extra);
+    int enter_prog_mode(uint8_t nad
+                        , uint16_t delay
+                        , bool skip_response
+                        , loader_platform_t * platform
+                        , uint8_t ** extra) const;
 
     /** request the chip to restart
      *
@@ -71,7 +71,7 @@ class CMlxLoaderCommand {
      * @retval   0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int restart(uint8_t nad, uint8_t new_state);
+    int restart(uint8_t nad, uint8_t new_state) const;
 
     /** request the chip to restart
      *
@@ -80,7 +80,7 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful, value is current slave loader state.
      * @retval  -1   otherwise.
      */
-    int exit_prog_mode(uint8_t nad, uint16_t delay, uint8_t& loader_state);  // NOLINT(runtime/references)
+    int exit_prog_mode(uint8_t nad, uint16_t delay, uint8_t& loader_state) const;  // NOLINT(runtime/references)
 
     /** request the current status of the device in programming mode
      *
@@ -91,7 +91,7 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int status(uint8_t nad, uint8_t* loader_state, uint16_t* block_size, uint16_t* opp_time);
+    int status(uint8_t nad, uint8_t* loader_state, uint16_t* block_size, uint16_t* opp_time) const;
 
     /** request to send an unlocking key to the device which enables some programming functions
      *
@@ -100,7 +100,7 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int set_key(uint8_t nad, const std::vector < uint8_t >& unlock_key);
+    int set_key(uint8_t nad, const std::vector < uint8_t >& unlock_key) const;
 
     /** Request the chip to switch to the melexis fast protocol
      *
@@ -111,7 +111,7 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int switch_to_fast_protocol(uint8_t nad, uint32_t& fast_baud, uint8_t& status);  // NOLINT(runtime/references)
+    int switch_to_fast_protocol(uint8_t nad, uint32_t& fast_baud, uint8_t& status) const;  // NOLINT(runtime/references)
 
     /** Request the chip to switch to the standard lin protocol
      *
@@ -120,7 +120,7 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int switch_to_slow_protocol(uint8_t nad, uint32_t slow_baud);
+    int switch_to_slow_protocol(uint8_t nad, uint32_t slow_baud) const;
 
     /** Request the chip to erase a part of the flash
      *
@@ -134,7 +134,7 @@ class CMlxLoaderCommand {
      * @retval  -1   otherwise.
      */
     int erase_flash(uint8_t nad, uint32_t address, uint16_t length, uint16_t delay
-                    , uint8_t& loader_state);  // NOLINT(runtime/references)
+                    , uint8_t& loader_state) const;  // NOLINT(runtime/references)
 
     /** Request the chip to erase the entire flash
      *
@@ -144,7 +144,7 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int erase_entire_flash(uint8_t nad, uint16_t delay, uint8_t& loader_state);  // NOLINT(runtime/references)
+    int erase_entire_flash(uint8_t nad, uint16_t delay, uint8_t& loader_state) const;  // NOLINT(runtime/references)
 
     /** Request the chip to write a certain area of the flash
      *
@@ -157,7 +157,7 @@ class CMlxLoaderCommand {
      * @retval  -1   otherwise.
      */
     int write_flash(uint8_t nad, uint32_t address, const std::vector < uint8_t >& data  // NOLINT(runtime/references)
-                    , uint32_t block, uint16_t delay);
+                    , uint32_t block, uint16_t delay) const;
 
     /** Write data to the chip
      *
@@ -167,7 +167,7 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int write_data(uint8_t nad, const std::vector < uint8_t >& data, uint16_t delay);
+    int write_data(uint8_t nad, const std::vector < uint8_t >& data, uint16_t delay) const;
 
     /** Request the chip to read a certain area of the flash
      *
@@ -181,7 +181,7 @@ class CMlxLoaderCommand {
      */
     int read_flash(const uint8_t nad, uint32_t address, uint16_t length
                    , uint8_t& loader_state  // NOLINT(runtime/references)
-                   , std::vector < uint8_t >& resp);  // NOLINT(runtime/references)
+                   , std::vector < uint8_t >& resp) const;  // NOLINT(runtime/references)
 
     /** Request the chip to calculate and send back the crc for a certain area of the flash
      *
@@ -194,7 +194,7 @@ class CMlxLoaderCommand {
      * @retval  -1   otherwise.
      */
     int read_flash_crc(uint8_t nad, uint32_t address, uint16_t length, uint16_t delay
-                       , uint16_t& crc_value);  // NOLINT(runtime/references)
+                       , uint16_t& crc_value) const;  // NOLINT(runtime/references)
 
     /** Request the chip to write a certain area of the eeprom/nvram
      *
@@ -208,7 +208,7 @@ class CMlxLoaderCommand {
      */
     int write_eeprom(uint8_t nad, uint32_t address, const std::vector < uint8_t >& data
                      , uint32_t block  // NOLINT(runtime/references)
-                     , uint16_t delay);
+                     , uint16_t delay) const;
 
     /** equest the chip to read a certain area of the eeprom/nvram
      *
@@ -222,7 +222,10 @@ class CMlxLoaderCommand {
      */
     int read_eeprom(uint8_t nad, uint32_t address, uint16_t length
                     , uint8_t& loader_state  // NOLINT(runtime/references)
-                    , std::vector < uint8_t >& resp);  // NOLINT(runtime/references)
+                    , std::vector < uint8_t >& resp) const;  // NOLINT(runtime/references)
+
+
+    int write_ram(uint8_t nad, uint32_t address, uint16_t delay);
 
     /** getter for the loader transport layer object
      *
@@ -244,7 +247,7 @@ class CMlxLoaderCommand {
                         , const std::vector < uint8_t >& data
                         , std::vector < uint8_t >& rcv
                         , uint16_t delay = 0
-                        , bool direct_response = true);
+                        , bool direct_response = true) const;
 
     /** checks whether the specified address and length are valid for the memory type
      * @param[in]  address  the address that must be in the valid memory area
@@ -278,7 +281,7 @@ class CMlxLoaderCommand {
      * @retval  0   operation was successful.
      * @retval  -1  otherwise.
      */
-    int check_for_error_resp(uint8_t sid, std::vector < uint8_t >& data);  // NOLINT(runtime/references)
+    int check_for_error_resp(uint8_t sid, std::vector < uint8_t >& data) const;  // NOLINT(runtime/references)
 
     /** parse a status response message
      *
@@ -290,17 +293,17 @@ class CMlxLoaderCommand {
      * @retval   0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int parse_status_response(std::vector < uint8_t >& data,  // NOLINT(runtime/references)
-                              uint8_t * loader_state,
-                              uint16_t * size,
-                              uint16_t * time);
+    int parse_status_response(std::vector < uint8_t >& data  // NOLINT(runtime/references)
+                              , uint8_t * loader_state
+                              , uint16_t * size
+                              , uint16_t * time) const;
 
     /** add parity bits to the loader command
      *
      * @param[in]  command  command to add parity bits too.
      * @returns  command including parity bits.
      */
-    uint8_t add_command_parity(uint8_t command);
+    uint8_t add_command_parity(uint8_t command) const;
 
     static constexpr uint8_t SID_READ_BY_ID = 0xB2u;
     static constexpr uint8_t SID_DATA_DUMP = 0xB4u;
