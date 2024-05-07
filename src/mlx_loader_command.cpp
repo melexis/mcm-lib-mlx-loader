@@ -71,7 +71,8 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
 
             if (retval >= 0) {
                 size_t epm_resp_len = retval;
-                retval = this->check_for_error_resp(SID_DATA_DUMP, epm_response, epm_resp_len);
+                std::vector < uint8_t > rcv = {epm_response, epm_response + epm_resp_len};
+                retval = this->check_for_error_resp(SID_DATA_DUMP, rcv);
 
                 if (retval >= 0) {
                     if (epm_resp_len == 6) {
@@ -627,25 +628,6 @@ int CMlxLoaderCommand::parse_status_response(std::vector < uint8_t >& data,
             /* Incorrect status response length */
             set_last_error(ERR_MLX_LOADER_INV_RESP_LEN);
             break;
-    }
-
-    return retval;
-}
-
-int CMlxLoaderCommand::check_for_error_resp(uint8_t sid, uint8_t * data, size_t data_length) {
-    int retval = -1;
-
-    if (data != nullptr) {
-        if (data[IDX_RSID] == RSID_ERROR) {
-            /* slave reported an error, find out which one and report */
-            retval = this->parse_status_response(data, data_length, nullptr, nullptr, nullptr);
-        } else if (data[IDX_RSID] == (sid + 0x40)) {
-            retval = 0;
-        } else {
-            set_last_error(ERR_MLX_LOADER_INV_RSID);
-        }
-    } else {
-        set_last_error(ERR_INV_POINTER);
     }
 
     return retval;
