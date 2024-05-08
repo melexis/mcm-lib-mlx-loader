@@ -500,9 +500,6 @@ class CMlxLoaderCommand {
     static constexpr uint8_t IDX_RSID = 0;
 
     static constexpr uint8_t ZERO = 0U;
-    static constexpr uint8_t ONE  = 1U;
-    static constexpr uint8_t TWO = 2U;
-    static constexpr uint8_t THREE = 3U;
 
     static constexpr uint8_t MASK_0XFF = 0xFFU;
     static constexpr uint8_t MASK_0X0F = 0x0FU;

@@ -764,5 +764,3 @@ uint8_t CMlxLoaderCommand::add_command_parity(uint8_t command) const {
     uint8_t parity_1 = 1 & ((command >> 1) ^ (command >> 3) ^ (command >> 4) ^ (command >> 5) ^ 1);
     return command | (parity_0 << 6) | (parity_1 << 7);
 }
-
-// problem with x86_64-w64-mingw32-g++-posix read_flash_crc.push_back(CMlxLoaderCommand::SID_DATA_DUMP)
