@@ -574,6 +574,42 @@ int CMlxLoaderCommand::write_table(uint8_t nad, uint8_t table, const std::vector
     return this->write_data(nad, data, opp_time);
 }
 
+int CMlxLoaderCommand::read_table(uint8_t nad,
+                                  uint8_t table,
+                                  uint16_t length,
+                                  uint8_t& loader_state,
+                                  std::vector < uint8_t >& resp) const {
+
+    constexpr uint16_t MAX_LENGTH_READ_TABLE = 4093;
+    if (length > MAX_LENGTH_READ_TABLE) {
+        set_last_error(ERR_MLX_LOADER_LENGTH_INCORRECT);
+        return FAILURE;
+    }
+    std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_READ_TABLE};
+    std::back_inserter(snd) = table;
+    std::back_inserter(snd) = 0xFF;
+    std::back_inserter(snd) = static_cast < uint8_t > ((length >> 8U) & MASK_0X0F);
+    std::back_inserter(snd) = static_cast < uint8_t > (length & MASK_0XFF);
+
+    std::vector < uint8_t > rcv;
+    if (send_and_verify(nad, snd, rcv) == FAILURE) {
+        return FAILURE;
+    }
+
+    constexpr uint8_t EXPECTED_RESP_LENGTH = 3U;
+    if (rcv.size() < EXPECTED_RESP_LENGTH) {
+        set_last_error(ERR_MLX_LOADER_RESPONSE_LENGTH_INCORRECT);
+        return FAILURE;
+    }
+
+    constexpr uint8_t IDX_STATUS_BYTE = 1U;
+    constexpr uint8_t IDX_START_DATA = 2U;
+    loader_state = rcv[IDX_STATUS_BYTE];
+    std::copy(rcv.begin() + IDX_START_DATA, rcv.end(), std::back_inserter(resp));
+
+    return SUCCESS;
+}
+
 uint16_t CMlxLoaderCommand::unpack_uint16(const uint8_t* data) const {
     return (static_cast < uint16_t > (data[0]) << 8) | static_cast < uint16_t > (data[1]);
 }
