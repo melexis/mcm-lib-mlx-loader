@@ -310,6 +310,21 @@ class CMlxLoaderCommand {
                     , uint8_t table
                     , uint8_t& loader_state   // NOLINT(runtime/references)
                     , uint16_t& table_length) const;   // NOLINT(runtime/references)
+
+    /** Request the chip to write a table
+     *
+     * @param[in]      nad  slave node address.
+     * @param[in]      table  table number
+     * @param[in]      data  table data to be written.
+     * @param[in]      delay  delay to wait for operation to finish (in msec).
+     * @retval  >=0  operation was successful
+     * @retval  -1   otherwise.
+     */
+    int write_table(uint8_t nad
+                    , uint8_t table
+                    , const std::vector < uint8_t > data
+                    , uint32_t delay = 0) const;
+
     /** getter for the loader transport layer object
      *
      * @returns currently used loader transport layer object.

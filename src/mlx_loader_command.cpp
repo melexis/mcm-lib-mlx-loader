@@ -542,6 +542,38 @@ int CMlxLoaderCommand::exist_table(uint8_t nad, uint8_t table, uint8_t& loader_s
     return SUCCESS;
 }
 
+int CMlxLoaderCommand::write_table(uint8_t nad, uint8_t table, const std::vector < uint8_t > data,
+                                   uint32_t delay) const {
+    std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_WRITE_TABLE};
+    std::back_inserter(snd) = table;
+    std::back_inserter(snd) = 0xFF;
+    std::back_inserter(snd) = static_cast < uint8_t > ((data.size() >> 8U) & MASK_0X0F);
+    std::back_inserter(snd) = static_cast < uint8_t > (data.size() & MASK_0XFF);
+
+    std::vector < uint8_t > rcv;
+    if (send_and_verify(nad, snd, rcv) == FAILURE) {
+        return FAILURE;
+    }
+
+    uint16_t block_size {};
+    uint16_t opp_time {};
+
+    if (this->parse_status_response(rcv, nullptr, &block_size, &opp_time) == FAILURE) {
+        return FAILURE;
+    }
+
+    if (opp_time == 0) {
+        opp_time = delay;
+    }
+
+    if (data.size() > block_size) {
+        set_last_error(ERR_MLX_LOADER_TOO_MUCH_DATA);
+        return FAILURE;
+    }
+
+    return this->write_data(nad, data, opp_time);
+}
+
 uint16_t CMlxLoaderCommand::unpack_uint16(const uint8_t* data) const {
     return (static_cast < uint16_t > (data[0]) << 8) | static_cast < uint16_t > (data[1]);
 }
