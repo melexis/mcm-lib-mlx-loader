@@ -579,7 +579,6 @@ int CMlxLoaderCommand::read_table(uint8_t nad,
                                   uint16_t length,
                                   uint8_t& loader_state,
                                   std::vector < uint8_t >& resp) const {
-
     constexpr uint16_t MAX_LENGTH_READ_TABLE = 4093;
     if (length > MAX_LENGTH_READ_TABLE) {
         set_last_error(ERR_MLX_LOADER_LENGTH_INCORRECT);

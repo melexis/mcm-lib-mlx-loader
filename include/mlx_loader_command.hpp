@@ -338,8 +338,8 @@ class CMlxLoaderCommand {
     int read_table(uint8_t nad
                    , uint8_t table
                    , uint16_t length
-                   , uint8_t& loader_state // NOLINT(runtime/references)
-                   , std::vector < uint8_t >& resp) const;
+                   , uint8_t& loader_state  // NOLINT(runtime/references)
+                   , std::vector < uint8_t >& resp) const;  // NOLINT(runtime/references)
 
     /** getter for the loader transport layer object
      *
