@@ -501,8 +501,11 @@ int CMlxLoaderCommand::execute_ram(uint8_t nad, uint32_t address, uint8_t& loade
     if (check_address_range(address, ZERO, MemoryType::Ram) == FAILURE) {
         return FAILURE;
     }
+
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_EXECUTE_RAM};
-    set_adr_length(snd, address, ZERO, MemoryType::Ram);
+    if (set_adr_length(snd, address, ZERO, MemoryType::Ram) == FAILURE) {
+        return FAILURE;
+    }
 
     std::vector < uint8_t > rcv;
     if (send_and_verify(nad, snd, rcv) == FAILURE) {
