@@ -368,7 +368,7 @@ class CMlxLoaderCommand {
      * @param[in]  size     length to be appended to the send data
      */
     int set_adr_length(std::vector < uint8_t >& snd  // NOLINT(runtime/references)
-                       , uint16_t address
+                       , uint32_t address
                        , uint16_t size
                        , MemoryType memorytype) const;
 

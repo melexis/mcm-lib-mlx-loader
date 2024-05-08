@@ -513,7 +513,7 @@ int CMlxLoaderCommand::execute_ram(uint8_t nad, uint32_t address, uint8_t& loade
 }
 
 int CMlxLoaderCommand::set_adr_length(std::vector < uint8_t > &snd
-                                      , uint16_t address
+                                      , uint32_t address
                                       , uint16_t length
                                       , MemoryType memorytype) const {
     if (memorytype == MemoryType::Flash) {
