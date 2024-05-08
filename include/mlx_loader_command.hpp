@@ -297,6 +297,19 @@ class CMlxLoaderCommand {
     int execute_ram(uint8_t nad
                     , uint32_t address
                     , uint8_t& loader_state) const;  // NOLINT(runtime/references)
+
+    /** This message checks if the table number TAB (8 bits) exists and returns its size.
+     *
+     * @param[in]      nad  slave node address.
+     * @param[in]      table  table number TAB within data byte D2. Please note that only 8 tables are supported.
+     * @param[out]     loader_state  the current loader state.
+     * @retval  >=0  operation was successful
+     * @retval  -1   otherwise.
+     */
+    int exist_table(uint8_t nad
+                    , uint8_t table
+                    , uint8_t& loader_state   // NOLINT(runtime/references)
+                    , uint16_t& table_length) const;   // NOLINT(runtime/references)
     /** getter for the loader transport layer object
      *
      * @returns currently used loader transport layer object.
@@ -306,6 +319,12 @@ class CMlxLoaderCommand {
     }
 
  private:
+    /** converts bigendian to uint16 little endian
+     * @param[in]      data  pointer to rcv data
+     * @retval         little endian uint16_t value
+     */
+    uint16_t unpack_uint16(const uint8_t* data) const;
+
     /** Request the chip to read a certain area of the specific memory
      *
      * @param[in]      nad  slave node address.

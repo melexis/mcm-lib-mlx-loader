@@ -157,7 +157,7 @@ int CMlxLoaderCommand::status(uint8_t nad, uint8_t* loader_state, uint16_t* bloc
 }
 
 int CMlxLoaderCommand::set_key(uint8_t nad, const std::vector < uint8_t >& unlock_key) const {
-    static constexpr uint8_t UNLOCK_KEY_LENGTH = 8U;
+    constexpr uint8_t UNLOCK_KEY_LENGTH = 8U;
 
     if (unlock_key.size() > UNLOCK_KEY_LENGTH) {
         return FAILURE;
@@ -170,9 +170,9 @@ int CMlxLoaderCommand::set_key(uint8_t nad, const std::vector < uint8_t >& unloc
 }
 
 int CMlxLoaderCommand::switch_to_fast_protocol(uint8_t nad, uint32_t& fast_baud, uint8_t& status) const {
-    static constexpr uint8_t FST_PRT_RSP_LENGTH = 3U;
-    static constexpr uint8_t FST_PRT_RSP_IDX_STATUS   = 1U;
-    static constexpr uint8_t FST_PRT_RSP_IDX_BAUDRATE = 2U;
+    constexpr uint8_t FST_PRT_RSP_LENGTH = 3U;
+    constexpr uint8_t FST_PRT_RSP_IDX_STATUS   = 1U;
+    constexpr uint8_t FST_PRT_RSP_IDX_BAUDRATE = 2U;
 
     const uint8_t baud = static_cast < uint8_t > (fast_baud / 1000U);
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_FAST_PROT, baud};
@@ -279,10 +279,12 @@ int CMlxLoaderCommand::read_flash(const uint8_t nad
                                   , uint16_t length
                                   , uint8_t& loader_state
                                   , std::vector < uint8_t >& resp) const {
+    std::ios_base::fmtflags original_flags = std::cout.flags();
     std::cout << "Request flash read at 0x" << std::setw(5U) << std::setfill('0') << std::hex << std::uppercase <<
         address << " length: " << length << std::endl;
+    std::cout.flags(original_flags);
 
-    static constexpr uint8_t SUB_CMD_READ_FLASH = 0x00U;
+    constexpr uint8_t SUB_CMD_READ_FLASH = 0x00U;
 
     if (check_address_range(address, length, MemoryType::Flash) == FAILURE) {
         return FAILURE;
@@ -304,15 +306,14 @@ int CMlxLoaderCommand::read_flash_crc(uint8_t nad
                                       , uint16_t length
                                       , uint16_t delay
                                       , uint16_t& crc_value) const {
-    // Speichere den aktuellen Formatierungszustand
     std::ios_base::fmtflags original_flags = std::cout.flags();
     std::cout << "Request flash crc read at 0x" << std::setw(5) << std::setfill('0') << std::hex << std::uppercase <<
         address << " length: " << length << std::endl;
     std::cout.flags(original_flags);
 
-    static constexpr uint8_t SUB_CMD_READ_CRC = 1U;
-    static constexpr uint8_t IDX_CRC_VALUE = 2U;
-    static constexpr uint8_t IDX_CRC_LENGTH = 4U;
+    constexpr uint8_t SUB_CMD_READ_CRC = 1U;
+    constexpr uint8_t IDX_CRC_VALUE = 2U;
+    constexpr uint8_t IDX_CRC_LENGTH = 4U;
 
     if (check_address_range(address, length, MemoryType::Flash) == FAILURE) {
         return FAILURE;
@@ -336,14 +337,14 @@ int CMlxLoaderCommand::read_flash_crc(uint8_t nad
         return FAILURE;
     }
 
-    static constexpr uint8_t EXPECTED_RESP_LENGTH = 6U;
+    constexpr uint8_t EXPECTED_RESP_LENGTH = 6U;
     if (rcv.size() != EXPECTED_RESP_LENGTH) {
         set_last_error(ERR_MLX_LOADER_RESPONSE_LENGTH_INCORRECT);
         return FAILURE;
     }
 
-    static constexpr uint8_t IDX_D1_READY = 1U;
-    static constexpr uint8_t CRC_WAS_CALCULATED = 0xFFU;
+    constexpr uint8_t IDX_D1_READY = 1U;
+    constexpr uint8_t CRC_WAS_CALCULATED = 0xFFU;
     if (rcv[IDX_D1_READY] != CRC_WAS_CALCULATED) {
         set_last_error(ERR_MLX_LOADER_CRC_NOT_FINISHED);
         return FAILURE;
@@ -351,8 +352,8 @@ int CMlxLoaderCommand::read_flash_crc(uint8_t nad
 
     uint16_t crc_length {};
 
-    memcpy(&crc_value, &rcv[IDX_CRC_VALUE], sizeof(uint16_t));
-    memcpy(&crc_length, &rcv[IDX_CRC_LENGTH], sizeof(uint16_t));
+    crc_value = unpack_uint16(&rcv[IDX_CRC_VALUE]);
+    crc_length = unpack_uint16(&rcv[IDX_CRC_LENGTH]);
 
     if (crc_length != length) {
         set_last_error(ERR_MLX_LOADER_CRC_LENGTH);
@@ -387,9 +388,11 @@ int CMlxLoaderCommand::write_memory(uint8_t nad
 
     auto end_address = address + data.size();
 
+    std::ios_base::fmtflags original_flags = std::cout.flags();
     std::cout << "Request write memory from 0x" << std::setw(5U) << std::setfill('0') << std::hex << std::uppercase <<
         address << "to 0x" << std::setw(5) << std::setfill('0') << std::hex << std::uppercase << end_address <<
         std::endl;
+    std::cout.flags(original_flags);
 
     auto current_address = address;
     auto current_array_pos = ZERO;
@@ -473,14 +476,14 @@ int CMlxLoaderCommand::read_memory(uint8_t nad, uint32_t address, uint16_t lengt
         return FAILURE;
     }
 
-    static constexpr uint8_t EXPECTED_RESP_LENGTH = 3U;
+    constexpr uint8_t EXPECTED_RESP_LENGTH = 3U;
     if (rcv.size() < EXPECTED_RESP_LENGTH) {
         set_last_error(ERR_MLX_LOADER_RESPONSE_LENGTH_INCORRECT);
         return FAILURE;
     }
 
-    static constexpr uint8_t IDX_STATUS_BYTE = 1U;
-    static constexpr uint8_t IDX_START_DATA = 2U;
+    constexpr uint8_t IDX_STATUS_BYTE = 1U;
+    constexpr uint8_t IDX_START_DATA = 2U;
     loader_state = rcv[IDX_STATUS_BYTE];
     std::copy(rcv.begin() + IDX_START_DATA, rcv.end(), std::back_inserter(resp));
 
@@ -513,6 +516,34 @@ int CMlxLoaderCommand::execute_ram(uint8_t nad, uint32_t address, uint8_t& loade
     }
 
     return this->parse_status_response(rcv, &loader_state, nullptr, nullptr);
+
+    return SUCCESS;
+}
+
+int CMlxLoaderCommand::exist_table(uint8_t nad, uint8_t table, uint8_t& loader_state, uint16_t& table_length) const {
+    std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_EXIST_TABLE};
+    std::back_inserter(snd) = table;
+
+    std::vector < uint8_t > rcv;
+    if (send_and_verify(nad, snd, rcv) == FAILURE) {
+        return FAILURE;
+    }
+    constexpr uint8_t EXIST_TABLE_EXP_RSP_LENGTH = 4;
+    if (rcv.size() < EXIST_TABLE_EXP_RSP_LENGTH) {
+        set_last_error(ERR_MLX_LOADER_RESPONSE_LENGTH_INCORRECT);
+        return FAILURE;
+    }
+
+    constexpr uint8_t EXIST_TABLE_RSP_IDX_STATUS = 1;
+    constexpr uint8_t EXIST_TABLE_RSP_IDX_LENGTH = 2;
+    loader_state = rcv[EXIST_TABLE_RSP_IDX_STATUS];
+    table_length = unpack_uint16(&rcv[EXIST_TABLE_RSP_IDX_LENGTH]);
+
+    return SUCCESS;
+}
+
+uint16_t CMlxLoaderCommand::unpack_uint16(const uint8_t* data) const {
+    return (static_cast < uint16_t > (data[0]) << 8) | static_cast < uint16_t > (data[1]);
 }
 
 int CMlxLoaderCommand::set_adr_length(std::vector < uint8_t > &snd
