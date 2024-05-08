@@ -173,8 +173,9 @@ int CMlxLoaderCommand::switch_to_fast_protocol(uint8_t nad, uint32_t& fast_baud,
     constexpr uint8_t FST_PRT_RSP_LENGTH = 3U;
     constexpr uint8_t FST_PRT_RSP_IDX_STATUS   = 1U;
     constexpr uint8_t FST_PRT_RSP_IDX_BAUDRATE = 2U;
+    constexpr uint16_t BAUDRATE_CALC_FACTOR = 1000U;
 
-    const uint8_t baud = static_cast < uint8_t > (fast_baud / 1000U);
+    const uint8_t baud = static_cast < uint8_t > (fast_baud / BAUDRATE_CALC_FACTOR);
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_FAST_PROT, baud};
     std::vector < uint8_t > rcv;
     if (send_and_verify(nad, snd, rcv) == FAILURE) {
@@ -186,16 +187,17 @@ int CMlxLoaderCommand::switch_to_fast_protocol(uint8_t nad, uint32_t& fast_baud,
     }
 
     tl_obj->switch_physical_layer(CMlxLoaderTransportLayer::fast);
-    tl_obj->set_fast_baudrate(rcv[FST_PRT_RSP_IDX_BAUDRATE] * 1000U);
+    tl_obj->set_fast_baudrate(rcv[FST_PRT_RSP_IDX_BAUDRATE] * BAUDRATE_CALC_FACTOR);
 
-    fast_baud = rcv[FST_PRT_RSP_IDX_BAUDRATE] * 1000U;
+    fast_baud = rcv[FST_PRT_RSP_IDX_BAUDRATE] * BAUDRATE_CALC_FACTOR;
     status = rcv[FST_PRT_RSP_IDX_STATUS];
 
     return SUCCESS;
 }
 
 int CMlxLoaderCommand::switch_to_slow_protocol(uint8_t nad, uint32_t slow_baud) const {
-    const uint8_t baud = static_cast < uint8_t > (slow_baud / 1000U);
+    constexpr uint16_t BAUDRATE_CALC_FACTOR = 1000U;
+    const uint8_t baud = static_cast < uint8_t > (slow_baud / BAUDRATE_CALC_FACTOR);
     std::vector < uint8_t > slowprot_req_data = {SID_DATA_DUMP, CMD_SLOW_PROT, baud};
 
     if (this->transport_layer()->ld_send_message(nad, slowprot_req_data.data(), slowprot_req_data.size(),
@@ -716,11 +718,14 @@ int CMlxLoaderCommand::parse_status_response(std::vector < uint8_t >& data,
                                              uint16_t * size,
                                              uint16_t * time) const {
     int retval = -1;
-
+    constexpr uint8_t IDX_LOADER_STATE = 1;
+    constexpr uint8_t IDX_START_DATA = 2;
+    constexpr uint8_t IDX_SIZE = 2;
+    constexpr uint8_t IDX_TIME = 4;
     switch (data.size()) {
         case 2:
             if (loader_state != nullptr) {
-                *loader_state = data[1];
+                *loader_state = data[IDX_LOADER_STATE];
             }
             retval = 0;
             break;
@@ -729,24 +734,24 @@ int CMlxLoaderCommand::parse_status_response(std::vector < uint8_t >& data,
              * loader state consists of 2 bits for MULAN2 and MelexCM devices
              */
             if (loader_state != nullptr) {
-                *loader_state = data[1] & 0x7;
+                *loader_state = data[IDX_LOADER_STATE] & 0x7;
             }
-            if ((data[1] & 0x80) != 0) {
-                set_last_error_mlx_loader_mlx16((data[2] >> 4) & MASK_0X0F);
-                set_last_error_mlx_loader_mlx4(data[2] & MASK_0X0F);
+            if ((data[IDX_LOADER_STATE] & 0x80) != 0) {
+                set_last_error_mlx_loader_mlx16((data[IDX_START_DATA] >> 4) & MASK_0X0F);
+                set_last_error_mlx_loader_mlx4(data[IDX_START_DATA] & MASK_0X0F);
             } else {
                 retval = 0;
             }
             break;
         case 6:
             if (loader_state != nullptr) {
-                *loader_state = data[1];
+                *loader_state = data[IDX_LOADER_STATE];
             }
             if (size != nullptr) {
-                *size = *reinterpret_cast < uint16_t * > (&data[2]);
+                *size = *reinterpret_cast < uint16_t * > (&data[IDX_SIZE]);
             }
             if (time != nullptr) {
-                *time = *reinterpret_cast < uint16_t * > (&data[4]);
+                *time = *reinterpret_cast < uint16_t * > (&data[IDX_TIME]);
             }
             retval = 0;
             break;
