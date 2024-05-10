@@ -30,7 +30,8 @@
 
 #include "constants.hpp"
 
-using namespace constants;
+using constants::FAILURE;
+using constants::SUCCESS;
 
 class CMlxLoaderCommand {
  public:

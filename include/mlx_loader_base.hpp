@@ -25,6 +25,7 @@
 #include <cstdint>
 #include <memory>
 #include <utility>
+#include <vector>
 #include "mlx_loader_command.hpp"
 
 class CMlxLoaderBase {

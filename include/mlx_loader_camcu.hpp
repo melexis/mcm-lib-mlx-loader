@@ -26,6 +26,7 @@
 #include <cstdint>
 #include <memory>
 #include <utility>
+#include <vector>
 #include "mlx_loader_base.hpp"
 #include "mlx_chips.hpp"
 
