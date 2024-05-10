@@ -27,6 +27,10 @@
 #include <utility>
 #include <vector>
 #include "mlx_loader_command.hpp"
+#include "constants.hpp"
+
+using constants::FAILURE;
+using constants::SUCCESS;
 
 class CMlxLoaderBase {
  public:
@@ -48,8 +52,7 @@ class CMlxLoaderBase {
      * @retval  -1  otherwise.
      */
     virtual int setup(uint8_t nad,
-                      uint8_t * enter_prog_resp,
-                      size_t enter_prog_resp_len,
+                      uint16_t project_id,
                       const std::vector < uint8_t >& prot_key) = 0;
 
     /** teardown the bootloader
@@ -60,6 +63,7 @@ class CMlxLoaderBase {
      */
     virtual int teardown(uint8_t nad);
 
+    virtual int unlock_device(uint8_t nad, const std::vector < uint8_t > prot_key);
     /** getter for the loader command object
      *
      * @returns currently used loader command object.
@@ -69,7 +73,7 @@ class CMlxLoaderBase {
     }
 
  protected:
-    std::vector < uint8_t > prot_key {};
+    std::vector < uint8_t > unlock_key {};
 
  private:
     std::shared_ptr < CMlxLoaderCommand > cmd_obj {};

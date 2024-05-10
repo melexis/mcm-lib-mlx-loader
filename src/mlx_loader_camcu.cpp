@@ -30,24 +30,24 @@ CMlxLoaderCamcu::CMlxLoaderCamcu(std::shared_ptr < CMlxLoaderCommand > command_o
     CMlxLoaderBase(std::move(command_obj)) {}
 
 int CMlxLoaderCamcu::setup(uint8_t nad,
-                           uint8_t * enter_prog_resp,
-                           size_t enter_prog_resp_len,
+                           uint16_t project_id,
                            const std::vector < uint8_t >& prot_key) {
-    int retval = -1;
-    uint16_t project_id = *(reinterpret_cast < uint16_t * > (&enter_prog_resp[0]));
-
     this->mlxchip = get_camcu_chip(project_id);
 
     if (this->mlxchip == nullptr) {
         set_last_error(ERR_BTL_CHIP_NOT_SUPPORTED);
-    } else if (this->mlxchip->bootloaders.lin_loader == nullptr) {
-        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
-    } else {
-        this->prot_key = prot_key;
-
-        this->has_write_data_lin_direct_response = this->mlxchip->bootloaders.lin_loader->write_data_lin_resp;
-        this->has_write_data_fast_direct_response = this->mlxchip->bootloaders.lin_loader->write_data_fast_resp;
+        return FAILURE;
     }
 
-    return retval;
+    if (this->mlxchip->bootloaders.lin_loader == nullptr) {
+        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
+        return FAILURE;
+    }
+
+    this->unlock_key = prot_key;
+
+    this->has_write_data_lin_direct_response = this->mlxchip->bootloaders.lin_loader->write_data_lin_resp;
+    this->has_write_data_fast_direct_response = this->mlxchip->bootloaders.lin_loader->write_data_fast_resp;
+
+    return SUCCESS;
 }

@@ -46,8 +46,7 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
      * @retval  -1  otherwise.
      */
     int setup(uint8_t nad,
-              uint8_t * enter_prog_resp,
-              size_t enter_prog_resp_len,
+              uint16_t project_id,
               const std::vector < uint8_t >& prot_key) override;
 
  private:

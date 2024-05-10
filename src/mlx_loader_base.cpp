@@ -25,9 +25,12 @@
 #include "mlx_loader_base.hpp"
 
 int CMlxLoaderBase::teardown(uint8_t nad) {
-    int retval = 0;
-
-    prot_key.clear();
-
-    return retval;
+    this->unlock_key.clear();
+    return SUCCESS;
 }
+
+int CMlxLoaderBase::unlock_device(uint8_t nad, const std::vector < uint8_t > prot_key) {
+    this->unlock_key = prot_key;
+    return this->command()->set_key(nad, this->unlock_key);
+}
+
