@@ -29,8 +29,7 @@
 int CMlxLoaderCamcu::setup(uint8_t nad,
                            uint8_t * enter_prog_resp,
                            size_t enter_prog_resp_len,
-                           std::shared_ptr < uint32_t * > prot_keys,
-                           size_t prot_keys_len) {
+                           const std::vector<uint8_t>& prot_key) {
     int retval = -1;
     uint16_t project_id = *(reinterpret_cast < uint16_t * > (&enter_prog_resp[0]));
 
@@ -41,13 +40,7 @@ int CMlxLoaderCamcu::setup(uint8_t nad,
     } else if (this->mlxchip->bootloaders.lin_loader) {
         set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
     } else {
-        if (prot_keys) {
-            this->prot_keys = std::move(prot_keys);
-            this->prot_keys_len = prot_keys_len;
-            /* retval = this->unlock_device(nad, prot_keys); */
-        } else {
-            retval = 0;
-        }
+        this->prot_key = prot_key;
 
         this->has_write_data_lin_direct_response = this->mlxchip->bootloaders.lin_loader->write_data_lin_resp;
         this->has_write_data_fast_direct_response = this->mlxchip->bootloaders.lin_loader->write_data_fast_resp;

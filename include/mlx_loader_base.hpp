@@ -31,10 +31,10 @@ class CMlxLoaderBase {
  public:
     /** constructor */
     explicit CMlxLoaderBase(std::shared_ptr < CMlxLoaderCommand > command_obj) :
-        prot_keys(nullptr), prot_keys_len(0), cmd_obj(std::move(command_obj)) { }
+        cmd_obj(std::move(command_obj)) { }
 
     /** destructor */
-    ~CMlxLoaderBase() = default;
+    virtual ~CMlxLoaderBase() = default;
 
     /** setup the bootloader
      *
@@ -49,8 +49,7 @@ class CMlxLoaderBase {
     virtual int setup(uint8_t nad,
                       uint8_t * enter_prog_resp,
                       size_t enter_prog_resp_len,
-                      std::shared_ptr < uint32_t * > prot_keys,
-                      size_t prot_keys_len) = 0;
+                      const std::vector<uint8_t>& prot_key) = 0;
 
     /** teardown the bootloader
      *
@@ -69,8 +68,7 @@ class CMlxLoaderBase {
     }
 
  protected:
-    std::shared_ptr < uint32_t * > prot_keys {};
-    size_t prot_keys_len {};
+    std::vector<uint8_t> prot_key {};
 
  private:
     std::shared_ptr < CMlxLoaderCommand > cmd_obj {};

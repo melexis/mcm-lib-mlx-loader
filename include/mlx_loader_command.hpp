@@ -28,6 +28,10 @@
 #include <vector>
 #include "mlx_loader_transport_layer.hpp"
 
+#include "constants.hpp"
+
+using namespace constants;
+
 class CMlxLoaderCommand {
  public:
     typedef enum loader_platform_e {
@@ -493,9 +497,6 @@ class CMlxLoaderCommand {
     /* protocol extension commands */
     static constexpr uint8_t PROT_EXT_CMD_READ_FLASH_OR_CRC = 0x00u;
     static constexpr uint8_t PROT_EXT_CMD_ERASE_ENTIRE_FLASH = 0xF0u;
-
-    static constexpr auto FAILURE = -1;
-    static constexpr auto SUCCESS = 0;
 
     static constexpr uint8_t IDX_RSID = 0;
 
