@@ -26,10 +26,13 @@
 
 #include "mlx_loader_camcu.hpp"
 
+CMlxLoaderCamcu::CMlxLoaderCamcu(std::shared_ptr < CMlxLoaderCommand > command_obj) :
+    CMlxLoaderBase(std::move(command_obj)) {}
+
 int CMlxLoaderCamcu::setup(uint8_t nad,
                            uint8_t * enter_prog_resp,
                            size_t enter_prog_resp_len,
-                           const std::vector<uint8_t>& prot_key) {
+                           const std::vector < uint8_t >& prot_key) {
     int retval = -1;
     uint16_t project_id = *(reinterpret_cast < uint16_t * > (&enter_prog_resp[0]));
 

@@ -49,7 +49,7 @@ class CMlxLoaderBase {
     virtual int setup(uint8_t nad,
                       uint8_t * enter_prog_resp,
                       size_t enter_prog_resp_len,
-                      const std::vector<uint8_t>& prot_key) = 0;
+                      const std::vector < uint8_t >& prot_key) = 0;
 
     /** teardown the bootloader
      *
@@ -68,7 +68,7 @@ class CMlxLoaderBase {
     }
 
  protected:
-    std::vector<uint8_t> prot_key {};
+    std::vector < uint8_t > prot_key {};
 
  private:
     std::shared_ptr < CMlxLoaderCommand > cmd_obj {};

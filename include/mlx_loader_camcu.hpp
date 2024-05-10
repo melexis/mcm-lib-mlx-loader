@@ -32,11 +32,7 @@
 class CMlxLoaderCamcu: public CMlxLoaderBase {
  public:
     /** constructor */
-    explicit CMlxLoaderCamcu(std::shared_ptr < CMlxLoaderCommand > command_obj) :
-        CMlxLoaderBase(std::move(command_obj)),
-        mlxchip(nullptr),
-        has_write_data_lin_direct_response(false),
-        has_write_data_fast_direct_response(false) { }
+    explicit CMlxLoaderCamcu(std::shared_ptr < CMlxLoaderCommand > command_obj);
 
     /** setup the bootloader
      *
@@ -51,7 +47,7 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
     int setup(uint8_t nad,
               uint8_t * enter_prog_resp,
               size_t enter_prog_resp_len,
-              const std::vector<uint8_t>& prot_key) override;
+              const std::vector < uint8_t >& prot_key) override;
 
  private:
     const MlxChip * mlxchip {};
