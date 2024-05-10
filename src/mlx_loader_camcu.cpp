@@ -40,7 +40,7 @@ int CMlxLoaderCamcu::setup(uint8_t nad,
 
     if (this->mlxchip == nullptr) {
         set_last_error(ERR_BTL_CHIP_NOT_SUPPORTED);
-    } else if (this->mlxchip->bootloaders.lin_loader) {
+    } else if (this->mlxchip->bootloaders.lin_loader == nullptr) {
         set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
     } else {
         this->prot_key = prot_key;
