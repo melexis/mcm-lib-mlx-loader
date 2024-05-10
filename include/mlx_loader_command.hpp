@@ -51,7 +51,7 @@ class CMlxLoaderCommand {
     explicit CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer > transport_obj);
 
     /** destructor */
-    ~CMlxLoaderCommand() = default;
+    virtual ~CMlxLoaderCommand() = default;
 
     /** request the chip to enter into programming mode
      *
