@@ -35,8 +35,7 @@ using constants::SUCCESS;
 class CMlxLoaderBase {
  public:
     /** constructor */
-    explicit CMlxLoaderBase(std::shared_ptr < CMlxLoaderCommand > command_obj) :
-        cmd_obj(std::move(command_obj)) { }
+    explicit CMlxLoaderBase(std::shared_ptr < CMlxLoaderCommand > command_obj);
 
     /** destructor */
     virtual ~CMlxLoaderBase() = default;

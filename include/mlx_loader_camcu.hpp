@@ -27,6 +27,7 @@
 #include <memory>
 #include <utility>
 #include <vector>
+#include <intelhex.h>
 #include "mlx_loader_base.hpp"
 #include "mlx_chips.hpp"
 
@@ -49,8 +50,13 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
               uint16_t project_id,
               const std::vector < uint8_t >& prot_key) override;
 
+    int unlock_device(uint8_t nad, const std::vector < uint8_t > prot_key);
+
+    int write_flash(uint8_t nad, const intelhex::hex_data& hex_data);
+
  private:
     const MlxChip * mlxchip {};
+    intelhex::hex_data flash_hex {};
     bool has_write_data_lin_direct_response {};
     bool has_write_data_fast_direct_response {};
 };

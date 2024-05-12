@@ -20,6 +20,9 @@
  */
 #include <cstdint>
 #include <utility>
+#include <vector>
+#include <numeric>
+#include <algorithm>
 
 #include "./mlx_chips.hpp"
 #include "./error_handler.h"
@@ -51,3 +54,40 @@ int CMlxLoaderCamcu::setup(uint8_t nad,
 
     return SUCCESS;
 }
+
+int CMlxLoaderCamcu::write_flash(uint8_t nad, const intelhex::hex_data& flash_hex) {
+    this->flash_hex = flash_hex;
+
+    if (this->flash_hex.min_address() < this->mlxchip->memories.flash->start) {
+        set_last_error(ERR_BTL_ADDRESS_NOT_MATCH);
+        return FAILURE;
+    }
+
+    if (this->flash_hex.max_address() > this->mlxchip->memories.flash->start + mlxchip->memories.flash->length) {
+        set_last_error(ERR_BTL_ADDRESS_NOT_MATCH);
+        return FAILURE;
+    }
+
+    auto start_addr = this->flash_hex.min_address();
+    auto length = this->flash_hex.max_address() + 1 - start_addr;
+
+    // if ( (((start_addr - this->mlxchip->memories.flash->start) % this->mlxchip->memories.flash->writesize) != 0) ||
+    //      (length % this->mlxchip->memories.flash.writesize != 0)) {
+    //     set_last_error(ERR_BTL_ADDRESS_ALIGNMENT);
+    //     return FAILURE;
+    // }
+
+    std::vector < uint8_t > content(length);
+    std::generate(content.begin(), content.end(), [ =, index = 0]() mutable {
+        return this->flash_hex.get(start_addr + index++);
+    });
+
+    // write programming keys
+    //auto prog_keys = this->mlxchip->bootloaders.lin_loader.prog_keys;
+    //ram_data = struct.pack(f"<{len(prog_keys)}H", *prog_keys)
+
+    //this->command()->write_ram(nad, this->mlxchip.lin_loader.addr_flash_keys, ram_data)
+
+    return SUCCESS;
+}
+

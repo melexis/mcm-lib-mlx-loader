@@ -18,11 +18,12 @@
  *
  * @details implementations of the Melexis loader base class.
  */
-#include <cstdint>
-
 #include "./error_handler.h"
-
 #include "mlx_loader_base.hpp"
+
+
+CMlxLoaderBase::CMlxLoaderBase(std::shared_ptr < CMlxLoaderCommand > command_obj) :
+    cmd_obj(std::move(command_obj)) { }
 
 int CMlxLoaderBase::teardown(uint8_t nad) {
     this->unlock_key.clear();
