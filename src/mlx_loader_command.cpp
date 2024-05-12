@@ -71,7 +71,7 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
 
             if (retval >= 0) {
                 size_t epm_resp_len = retval;
-                std::vector < uint8_t > rcv = {epm_response, epm_response + epm_resp_len};
+                std::vector < uint8_t > rcv(epm_response, epm_response + epm_resp_len);
                 retval = this->check_for_error_resp(SID_DATA_DUMP, rcv);
 
                 if (retval >= 0) {
