@@ -427,7 +427,7 @@ int CMlxLoaderCommand::write_memory(uint8_t nad
             return FAILURE;
         }
 
-        uint16_t rcv_block_size, opp_time {};
+        uint16_t rcv_block_size {}, opp_time {};
         if (this->parse_status_response(rcv, nullptr, &rcv_block_size, &opp_time) == FAILURE) {
             return FAILURE;
         }
