@@ -644,8 +644,9 @@ int CMlxLoaderCommand::send_and_verify(const uint8_t nad
                                        , std::vector < uint8_t >& rcv
                                        , uint16_t delay
                                        , bool direct_response) const {
-    if (this->transport_layer()->ld_send_message(nad, data.data(), data.size(), direct_response) < 0) {
-        return FAILURE;
+    int ret = FAILURE;
+    if ((ret = this->transport_layer()->ld_send_message(nad, data.data(), data.size(), direct_response)) < 0) {
+        return ret;
     }
 
     if (delay > 0) {
@@ -658,16 +659,17 @@ int CMlxLoaderCommand::send_and_verify(const uint8_t nad
 
     uint8_t * read_response {};
     int len {};
-    if ((len = this->transport_layer()->ld_receive_message(nad, &read_response)) < 0) {
-        return FAILURE;
-    }
-    rcv.assign(read_response, read_response + len);
-    delete[] read_response;
+    if ((len = this->transport_layer()->ld_receive_message(nad, &read_response)) >= 0) {
+        rcv.assign(read_response, read_response + len);
 
-    if (this->check_for_error_resp(SID_DATA_DUMP, rcv) == FAILURE) {
-        return FAILURE;
+        ret = this->check_for_error_resp(SID_DATA_DUMP, rcv);
     }
-    return SUCCESS;
+
+    if(read_response != nullptr) {
+        delete[] read_response;
+    }
+
+    return ret;
 }
 
 int CMlxLoaderCommand::check_address_range(uint32_t address, uint16_t length, MemoryType memory) const {
