@@ -665,7 +665,7 @@ int CMlxLoaderCommand::send_and_verify(const uint8_t nad
         ret = this->check_for_error_resp(SID_DATA_DUMP, rcv);
     }
 
-    if(read_response != nullptr) {
+    if (read_response != nullptr) {
         delete[] read_response;
     }
 
