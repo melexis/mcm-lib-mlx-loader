@@ -84,7 +84,7 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
             }
 
             if (retval >= 0) {
-                uint8_t loader_state = epm_response[5];  //  @nio code smell, was really 6 bytes received?
+                uint8_t loader_state = epm_response[5];
 
                 if (platform != nullptr) {
                     *platform = CMlxLoaderCommand::unknown;
@@ -106,9 +106,9 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
 
                 if (extra != nullptr) {
                     uint8_t * message = nullptr;
-                    message = new(std::nothrow) uint8_t[retval - 1] {};  //  @nio code smell, what if retval == 0
+                    message = new(std::nothrow) uint8_t[retval - 1] {};
                     if (message != nullptr) {
-                        memcpy(&message[0], &epm_response[1], retval - 1);  //  @nio code smell, what if retval == 0
+                        memcpy(&message[0], &epm_response[1], retval - 1);
                         *extra = message;
                     }
                 }
@@ -281,11 +281,12 @@ int CMlxLoaderCommand::read_flash(const uint8_t nad
                                   , uint16_t length
                                   , uint8_t& loader_state
                                   , std::vector < uint8_t >& resp) const {
+#ifdef DEBUG
     std::ios_base::fmtflags original_flags = std::cout.flags();
     std::cout << "Request flash read at 0x" << std::setw(5U) << std::setfill('0') << std::hex << std::uppercase <<
         address << " length: " << length << std::endl;
     std::cout.flags(original_flags);
-
+#endif
     constexpr uint8_t SUB_CMD_READ_FLASH = 0x00U;
 
     if (check_address_range(address, length, MemoryType::Flash) == FAILURE) {
@@ -308,11 +309,12 @@ int CMlxLoaderCommand::read_flash_crc(uint8_t nad
                                       , uint16_t length
                                       , uint16_t delay
                                       , uint16_t& crc_value) const {
+#ifdef DEBUG
     std::ios_base::fmtflags original_flags = std::cout.flags();
     std::cout << "Request flash crc read at 0x" << std::setw(5) << std::setfill('0') << std::hex << std::uppercase <<
         address << " length: " << length << std::endl;
     std::cout.flags(original_flags);
-
+#endif
     constexpr uint8_t SUB_CMD_READ_CRC = 1U;
     constexpr uint8_t IDX_CRC_VALUE = 2U;
     constexpr uint8_t IDX_CRC_LENGTH = 4U;
@@ -389,13 +391,13 @@ int CMlxLoaderCommand::write_memory(uint8_t nad
     }
 
     auto end_address = address + data.size();
-
+#ifdef DEBUG
     std::ios_base::fmtflags original_flags = std::cout.flags();
     std::cout << "Request write memory from 0x" << std::setw(5U) << std::setfill('0') << std::hex << std::uppercase <<
         address << "to 0x" << std::setw(5) << std::setfill('0') << std::hex << std::uppercase << end_address <<
         std::endl;
     std::cout.flags(original_flags);
-
+#endif
     auto current_address = address;
     auto current_array_pos = ZERO;
 
