@@ -137,8 +137,8 @@ int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_
     uint16_t hex_crc = Crc::calc_16_bit_crc(content.data(), content.size());
 
     if(hex_crc != crc_value) {
-         set_last_error(ERR_BTL_VERIFICATION_FAILED);
-         return FAILURE;
+        set_last_error(ERR_BTL_VERIFICATION_FAILED);
+        return FAILURE;
     }
     return SUCCESS;
 }

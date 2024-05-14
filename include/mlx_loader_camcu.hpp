@@ -55,7 +55,8 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
 
     int write_flash(uint8_t nad, intelhex::hex_data& hex_data);
 
-   int verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_hex);
+    int verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_hex);
+
  private:
     const MlxChip * mlxchip {};
     //intelhex::hex_data flash_hex {};
