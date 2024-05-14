@@ -88,6 +88,13 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, const intelhex::hex_data& flash_he
 
     //this->command()->write_ram(nad, this->mlxchip.lin_loader.addr_flash_keys, ram_data)
 
+    uint8_t loader_state {};
+    for (unsigned i = 0; i < length / 0x800; ++i) {
+        this->command()->erase_flash(nad, start_addr + (0x800 * i), 0x0000, 100, loader_state);
+    }
+
+    this->>command()->write_flash(nad, start_addr, content, block=self._mlxchip.flash.pagesize)
+
     return SUCCESS;
 }
 

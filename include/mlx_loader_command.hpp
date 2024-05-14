@@ -181,7 +181,7 @@ class CMlxLoaderCommand {
                     , uint32_t address
                     , const std::vector < uint8_t >& data  // NOLINT(runtime/references)
                     , uint32_t block
-                    , uint16_t delay) const;
+                    , uint16_t delay = 0) const;
 
     /** Write data to the chip
      *
