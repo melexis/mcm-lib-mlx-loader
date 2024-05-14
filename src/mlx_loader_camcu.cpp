@@ -24,6 +24,7 @@
 #include <vector>
 #include <numeric>
 #include <algorithm>
+#include <optional>
 
 #include "./error_handler.h"
 
@@ -37,7 +38,7 @@ CMlxLoaderCamcu::CMlxLoaderCamcu(std::shared_ptr < CMlxLoaderCommand > command_o
 int CMlxLoaderCamcu::setup(uint8_t nad,
                            uint16_t project_id,
                            const std::vector < uint8_t >& prot_key) {
-    this->mlxchip = get_camcu_chip(project_id);
+    std::optional < MlxChip > mlxchip = get_camcu_chip(project_id);
 
     if (this->mlxchip == nullptr) {
         set_last_error(ERR_BTL_CHIP_NOT_SUPPORTED);
