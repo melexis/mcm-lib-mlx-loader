@@ -127,8 +127,8 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
 
 int CMlxLoaderCommand::restart(uint8_t nad, uint8_t new_state) const {
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_RESTART, new_state};
-    if (this->transport_layer()->ld_send_message(nad, snd.data(), snd.size(), false) < 0) {
-        return FAILURE;
+    if (auto ret = this->transport_layer()->ld_send_message(nad, snd.data(), snd.size(), false); ret < 0) {
+        return ret;
     }
 
     return this->transport_layer()->switch_physical_layer(CMlxLoaderTransportLayer::lin);
@@ -149,8 +149,8 @@ int CMlxLoaderCommand::status(uint8_t nad, uint8_t* loader_state, uint16_t* bloc
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_STATUS};
     std::vector < uint8_t > rcv;
 
-    if (send_and_verify(nad, snd, rcv) == FAILURE) {
-        return FAILURE;
+    if (auto ret = send_and_verify(nad, snd, rcv); ret < 0) {
+        return ret;
     }
 
     return this->parse_status_response(rcv, loader_state, block_size, opp_time);
@@ -178,8 +178,8 @@ int CMlxLoaderCommand::switch_to_fast_protocol(uint8_t nad, uint32_t& fast_baud,
     const uint8_t baud = static_cast < uint8_t > (fast_baud / BAUDRATE_CALC_FACTOR);
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_FAST_PROT, baud};
     std::vector < uint8_t > rcv;
-    if (send_and_verify(nad, snd, rcv) == FAILURE) {
-        return FAILURE;
+    if (auto ret = send_and_verify(nad, snd, rcv); ret < 0) {
+        return ret;
     }
 
     if (rcv.size() != FST_PRT_RSP_LENGTH) {
@@ -200,9 +200,11 @@ int CMlxLoaderCommand::switch_to_slow_protocol(uint8_t nad, uint32_t slow_baud) 
     const uint8_t baud = static_cast < uint8_t > (slow_baud / BAUDRATE_CALC_FACTOR);
     std::vector < uint8_t > slowprot_req_data = {SID_DATA_DUMP, CMD_SLOW_PROT, baud};
 
-    if (this->transport_layer()->ld_send_message(nad, slowprot_req_data.data(), slowprot_req_data.size(),
-                                                 true) < 0) {
-        return FAILURE;
+    if (auto ret = this->transport_layer()->ld_send_message(nad,
+                                                            slowprot_req_data.data(),
+                                                            slowprot_req_data.size(),
+                                                            true); ret < 0) {
+        return ret;
     }
 
     tl_obj->switch_physical_layer(CMlxLoaderTransportLayer::lin);
@@ -226,8 +228,8 @@ int CMlxLoaderCommand::erase_flash(uint8_t nad
     }
 
     std::vector < uint8_t > rcv;
-    if (send_and_verify(nad, snd, rcv, delay) == FAILURE) {
-        return FAILURE;
+    if (auto ret = send_and_verify(nad, snd, rcv, delay); ret < 0) {
+        return ret;
     }
 
     return this->parse_status_response(rcv, &loader_state, nullptr, nullptr);
@@ -237,8 +239,8 @@ int CMlxLoaderCommand::erase_entire_flash(uint8_t nad, uint16_t delay, uint8_t& 
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_PROT_EXT, PROT_EXT_CMD_ERASE_ENTIRE_FLASH, ZERO};
 
     std::vector < uint8_t > rcv;
-    if (send_and_verify(nad, snd, rcv, delay) == FAILURE) {
-        return FAILURE;
+    if (auto ret = send_and_verify(nad, snd, rcv, delay); ret < 0) {
+        return ret;
     }
 
     return this->parse_status_response(rcv, &loader_state, nullptr, nullptr);
@@ -264,8 +266,8 @@ int CMlxLoaderCommand::write_data(uint8_t nad, const std::vector < uint8_t >& da
     std::vector < uint8_t > snd {SID_DATA_DUMP, CMD_WRITE_DATA};
     std::copy(data.begin(), data.end(), std::back_inserter(snd));
     std::vector < uint8_t > rcv;
-    if (send_and_verify(nad, snd, rcv, delay, direct_response) == FAILURE) {
-        return FAILURE;
+    if (auto ret = send_and_verify(nad, snd, rcv, delay, direct_response); ret < 0) {
+        return ret;
     }
 
     if (!direct_response) {
@@ -297,8 +299,8 @@ int CMlxLoaderCommand::read_flash(const uint8_t nad
     snd = {SID_DATA_DUMP, CMD_PROT_EXT, PROT_EXT_CMD_READ_FLASH_OR_CRC, SUB_CMD_READ_FLASH};
 
     std::vector < uint8_t > rcv;
-    if (send_and_verify(nad, snd, rcv) == FAILURE) {
-        return FAILURE;
+    if (auto ret = send_and_verify(nad, snd, rcv); ret < 0) {
+        return ret;
     }
 
     return read_memory(nad, address, length, loader_state, resp, MemoryType::Flash);
@@ -326,8 +328,8 @@ int CMlxLoaderCommand::read_flash_crc(uint8_t nad
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_PROT_EXT, PROT_EXT_CMD_READ_FLASH_OR_CRC, SUB_CMD_READ_CRC};
 
     std::vector < uint8_t > rcv;
-    if (send_and_verify(nad, snd, rcv) == FAILURE) {
-        return FAILURE;
+    if (auto ret = send_and_verify(nad, snd, rcv); ret < 0) {
+        return ret;
     }
 
     snd = std::vector < uint8_t > {SID_DATA_DUMP};
@@ -337,8 +339,8 @@ int CMlxLoaderCommand::read_flash_crc(uint8_t nad
     }
 
     rcv.clear();
-    if (send_and_verify(nad, snd, rcv) == FAILURE) {
-        return FAILURE;
+    if (auto ret = send_and_verify(nad, snd, rcv); ret < 0) {
+        return ret;
     }
 
     constexpr uint8_t EXPECTED_RESP_LENGTH = 6U;
@@ -423,8 +425,8 @@ int CMlxLoaderCommand::write_memory(uint8_t nad
         }
 
         std::vector < uint8_t > rcv;
-        if ( send_and_verify(nad, snd, rcv) == FAILURE ) {
-            return FAILURE;
+        if (auto ret = send_and_verify(nad, snd, rcv); ret < 0) {
+            return ret;
         }
 
         uint16_t rcv_block_size {}, opp_time {};
@@ -476,8 +478,8 @@ int CMlxLoaderCommand::read_memory(uint8_t nad, uint32_t address, uint16_t lengt
     }
 
     std::vector < uint8_t > rcv;
-    if (send_and_verify(nad, snd, rcv) == FAILURE) {
-        return FAILURE;
+    if (auto ret = send_and_verify(nad, snd, rcv); ret < 0) {
+        return ret;
     }
 
     constexpr uint8_t EXPECTED_RESP_LENGTH = 3U;
@@ -515,8 +517,8 @@ int CMlxLoaderCommand::execute_ram(uint8_t nad, uint32_t address, uint8_t& loade
     }
 
     std::vector < uint8_t > rcv;
-    if (send_and_verify(nad, snd, rcv) == FAILURE) {
-        return FAILURE;
+    if (auto ret = send_and_verify(nad, snd, rcv); ret < 0) {
+        return ret;
     }
 
     return this->parse_status_response(rcv, &loader_state, nullptr, nullptr);
@@ -529,8 +531,8 @@ int CMlxLoaderCommand::exist_table(uint8_t nad, uint8_t table, uint8_t& loader_s
     std::back_inserter(snd) = table;
 
     std::vector < uint8_t > rcv;
-    if (send_and_verify(nad, snd, rcv) == FAILURE) {
-        return FAILURE;
+    if (auto ret = send_and_verify(nad, snd, rcv); ret < 0) {
+        return ret;
     }
     constexpr uint8_t EXIST_TABLE_EXP_RSP_LENGTH = 4;
     if (rcv.size() < EXIST_TABLE_EXP_RSP_LENGTH) {
@@ -555,8 +557,8 @@ int CMlxLoaderCommand::write_table(uint8_t nad, uint8_t table, const std::vector
     std::back_inserter(snd) = static_cast < uint8_t > (data.size() & MASK_0XFF);
 
     std::vector < uint8_t > rcv;
-    if (send_and_verify(nad, snd, rcv) == FAILURE) {
-        return FAILURE;
+    if (auto ret = send_and_verify(nad, snd, rcv); ret < 0) {
+        return ret;
     }
 
     uint16_t block_size {};
@@ -595,8 +597,8 @@ int CMlxLoaderCommand::read_table(uint8_t nad,
     std::back_inserter(snd) = static_cast < uint8_t > (length & MASK_0XFF);
 
     std::vector < uint8_t > rcv;
-    if (send_and_verify(nad, snd, rcv) == FAILURE) {
-        return FAILURE;
+    if (auto ret = send_and_verify(nad, snd, rcv); ret < 0) {
+        return ret;
     }
 
     constexpr uint8_t EXPECTED_RESP_LENGTH = 3U;
@@ -646,8 +648,7 @@ int CMlxLoaderCommand::send_and_verify(const uint8_t nad
                                        , std::vector < uint8_t >& rcv
                                        , uint16_t delay
                                        , bool direct_response) const {
-    int ret = FAILURE;
-    if ((ret = this->transport_layer()->ld_send_message(nad, data.data(), data.size(), direct_response)) < 0) {
+    if (auto ret = this->transport_layer()->ld_send_message(nad, data.data(), data.size(), direct_response); ret < 0) {
         return ret;
     }
 
@@ -660,8 +661,8 @@ int CMlxLoaderCommand::send_and_verify(const uint8_t nad
     }
 
     uint8_t * read_response {};
-    int len {};
-    if ((len = this->transport_layer()->ld_receive_message(nad, &read_response)) >= 0) {
+    int ret = FAILURE;
+    if (auto len = this->transport_layer()->ld_receive_message(nad, &read_response); len > 0) {
         rcv.assign(read_response, read_response + len);
 
         ret = this->check_for_error_resp(SID_DATA_DUMP, rcv);
