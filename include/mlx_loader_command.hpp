@@ -272,8 +272,8 @@ class CMlxLoaderCommand {
     int write_ram(uint8_t nad
                   , uint32_t address
                   , const std::vector < uint8_t >& data
-                  , uint32_t block
-                  , uint16_t delay) const;
+                  , uint32_t block = 0
+                  , uint16_t delay = 0) const;
 
     /** Request the chip to read a certain area of the ram
      *

@@ -55,6 +55,7 @@ int CMlxLoaderCamcu::setup(uint8_t nad,
     return SUCCESS;
 }
 
+
 int CMlxLoaderCamcu::write_flash(uint8_t nad, const intelhex::hex_data& flash_hex) {
     this->flash_hex = flash_hex;
 
@@ -71,29 +72,33 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, const intelhex::hex_data& flash_he
     auto start_addr = this->flash_hex.min_address();
     auto length = this->flash_hex.max_address() + 1 - start_addr;
 
-    // if ( (((start_addr - this->mlxchip->memories.flash->start) % this->mlxchip->memories.flash->writesize) != 0) ||
-    //      (length % this->mlxchip->memories.flash.writesize != 0)) {
-    //     set_last_error(ERR_BTL_ADDRESS_ALIGNMENT);
-    //     return FAILURE;
-    // }
+    std::vector < uint8_t > prog_keys_u8(this->mlxchip->bootloaders.lin_loader->prog_keys.size() * sizeof(uint16_t));
+    auto prog_keys_u8_Iter = prog_keys_u8.begin();
+    std::for_each(this->mlxchip->bootloaders.lin_loader->prog_keys.begin(),
+                  this->mlxchip->bootloaders.lin_loader->prog_keys.end(),
+                  [&](uint16_t element) {
+        for (size_t i = 0; i < sizeof(uint16_t); ++i) {
+            *(prog_keys_u8_Iter++) = static_cast < uint8_t > ((element >> (8 * i)) & 0xFF);
+        }
+    });
+
+    this->command()->write_ram(nad,
+                               this->mlxchip->bootloaders.lin_loader->addr_flash_keys,
+                               prog_keys_u8);
+
+    uint8_t loader_state {};
+    uint16_t usDelay = 100;
+    uint16_t usLength = 0;
+    for (unsigned i = 0; i < length / 0x800; ++i) {
+        this->command()->erase_flash(nad, start_addr + (0x800 * i), usLength, usDelay, loader_state);
+    }
 
     std::vector < uint8_t > content(length);
     std::generate(content.begin(), content.end(), [ =, index = 0]() mutable {
         return this->flash_hex.get(start_addr + index++);
     });
 
-    // write programming keys
-    //auto prog_keys = this->mlxchip->bootloaders.lin_loader.prog_keys;
-    //ram_data = struct.pack(f"<{len(prog_keys)}H", *prog_keys)
-
-    //this->command()->write_ram(nad, this->mlxchip.lin_loader.addr_flash_keys, ram_data)
-
-    uint8_t loader_state {};
-    for (unsigned i = 0; i < length / 0x800; ++i) {
-        this->command()->erase_flash(nad, start_addr + (0x800 * i), 0x0000, 100, loader_state);
-    }
-
-    this->>command()->write_flash(nad, start_addr, content, block=self._mlxchip.flash.pagesize)
+    this->command()->write_flash(nad, start_addr, content, this->mlxchip->memories.flash->page);
 
     return SUCCESS;
 }
