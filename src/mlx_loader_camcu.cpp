@@ -25,9 +25,8 @@
 #include <algorithm>
 
 #include "./mlx_chips.hpp"
-#include "./error_handler.h"
-
 #include "mlx_loader_camcu.hpp"
+#include "./error_handler.h"
 
 CMlxLoaderCamcu::CMlxLoaderCamcu(std::shared_ptr < CMlxLoaderCommand > command_obj) :
     CMlxLoaderBase(std::move(command_obj)) {}
@@ -69,9 +68,6 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, const intelhex::hex_data& flash_he
         return FAILURE;
     }
 
-    auto start_addr = this->flash_hex.min_address();
-    auto length = this->flash_hex.max_address() + 1 - start_addr;
-
     std::vector < uint8_t > prog_keys_u8(this->mlxchip->bootloaders.lin_loader->prog_keys.size() * sizeof(uint16_t));
     auto prog_keys_u8_Iter = prog_keys_u8.begin();
     std::for_each(this->mlxchip->bootloaders.lin_loader->prog_keys.begin(),
@@ -85,6 +81,9 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, const intelhex::hex_data& flash_he
     this->command()->write_ram(nad,
                                this->mlxchip->bootloaders.lin_loader->addr_flash_keys,
                                prog_keys_u8);
+
+    auto start_addr = this->flash_hex.min_address();
+    auto length = this->flash_hex.max_address() + 1 - start_addr;
 
     uint8_t loader_state {};
     uint16_t usDelay = 100;
