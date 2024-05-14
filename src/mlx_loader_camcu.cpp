@@ -18,6 +18,8 @@
  *
  * @details implementations of the Melexis loader camcu class.
  */
+#include "./error_handler.h"
+
 #include <cstdint>
 #include <utility>
 #include <vector>
@@ -26,7 +28,6 @@
 
 #include "./mlx_chips.hpp"
 #include "mlx_loader_camcu.hpp"
-#include "./error_handler.h"
 
 CMlxLoaderCamcu::CMlxLoaderCamcu(std::shared_ptr < CMlxLoaderCommand > command_obj) :
     CMlxLoaderBase(std::move(command_obj)) {}

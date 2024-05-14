@@ -50,7 +50,7 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
               uint16_t project_id,
               const std::vector < uint8_t >& prot_key) override;
 
-    int unlock_device(uint8_t nad, const std::vector < uint8_t > prot_key);
+    //int unlock_device(uint8_t nad, const std::vector < uint8_t > prot_key);
 
     int write_flash(uint8_t nad, const intelhex::hex_data& hex_data);
 
