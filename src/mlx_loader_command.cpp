@@ -138,8 +138,8 @@ int CMlxLoaderCommand::exit_prog_mode(uint8_t nad, uint16_t delay, uint8_t& load
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_EXIT};
     std::vector < uint8_t > rcv;
 
-    if (send_and_verify(nad, snd, rcv, delay) == FAILURE) {
-        return FAILURE;
+    if (auto ret = send_and_verify(nad, snd, rcv, delay); ret < 0) {
+        return ret;
     }
 
     return this->parse_status_response(rcv, &loader_state, nullptr, nullptr);
