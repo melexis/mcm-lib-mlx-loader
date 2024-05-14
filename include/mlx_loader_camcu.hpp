@@ -51,13 +51,15 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
               uint16_t project_id,
               const std::vector < uint8_t >& prot_key) override;
 
-    // int unlock_device(uint8_t nad, const std::vector < uint8_t > prot_key);
-
     int write_flash(uint8_t nad, intelhex::hex_data& hex_data);    // NOLINT(runtime/references)
 
     int verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_hex);   // NOLINT(runtime/references)
 
+    int write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data);
+
  private:
+    int write_prog_keys(uint8_t nad) const;
+
     const MlxChip * mlxchip {};
     bool has_write_data_lin_direct_response {};
     bool has_write_data_fast_direct_response {};

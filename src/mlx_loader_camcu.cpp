@@ -64,29 +64,19 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& flash_hex) {
         return FAILURE;
     }
 
-    if (flash_hex.min_address() > this->mlxchip->memories.flash->start) {
+    if (this->mlxchip->memories.flash->start < flash_hex.min_address()) {
         set_last_error(ERR_BTL_ADDRESS_NOT_MATCH);
         return FAILURE;
     }
 
-    if (flash_hex.max_address() < this->mlxchip->memories.flash->start + mlxchip->memories.flash->length) {
+    if (flash_hex.max_address() < (this->mlxchip->memories.flash->start + mlxchip->memories.flash->length)) {
         set_last_error(ERR_BTL_ADDRESS_NOT_MATCH);
         return FAILURE;
     }
 
-    std::vector < uint8_t > prog_keys_u8(this->mlxchip->bootloaders.lin_loader->prog_keys.size() * sizeof(uint16_t));
-    auto prog_keys_u8_Iter = prog_keys_u8.begin();
-    std::for_each(this->mlxchip->bootloaders.lin_loader->prog_keys.begin(),
-                  this->mlxchip->bootloaders.lin_loader->prog_keys.end(),
-                  [&](uint16_t element) {
-        for (size_t i = 0; i < sizeof(uint16_t); ++i) {
-            *(prog_keys_u8_Iter++) = static_cast < uint8_t > ((element >> (8 * i)) & 0xFF);
-        }
-    });
-
-    this->command()->write_ram(nad,
-                               this->mlxchip->bootloaders.lin_loader->addr_flash_keys,
-                               prog_keys_u8);
+    if (write_prog_keys(nad) == FAILURE) {
+        return FAILURE;
+    }
 
     auto start_addr = flash_hex.min_address();
     auto length = flash_hex.max_address() + 1 - start_addr;
@@ -112,12 +102,12 @@ int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_
         return FAILURE;
     }
 
-    if (flash_hex.min_address() > this->mlxchip->memories.flash->start) {
+    if (this->mlxchip->memories.flash->start < flash_hex.min_address()) {
         set_last_error(ERR_BTL_ADDRESS_NOT_MATCH);
         return FAILURE;
     }
 
-    if (flash_hex.max_address() < this->mlxchip->memories.flash->start + mlxchip->memories.flash->length) {
+    if (flash_hex.max_address() < (this->mlxchip->memories.flash->start + mlxchip->memories.flash->length)) {
         set_last_error(ERR_BTL_ADDRESS_NOT_MATCH);
         return FAILURE;
     }
@@ -143,3 +133,46 @@ int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_
     return SUCCESS;
 }
 
+int CMlxLoaderCamcu::write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) {
+    if (this->mlxchip == nullptr) {
+        set_last_error(ERR_BTL_CHIP_NOT_SUPPORTED);
+        return FAILURE;
+    }
+
+    if (start_addr < this->mlxchip->memories.nv_memory->start) {
+        set_last_error(ERR_BTL_ADDRESS_NOT_MATCH);
+        return FAILURE;
+    }
+
+    if ((start_addr + data.size()) >
+        (this->mlxchip->memories.nv_memory->start + this->mlxchip->memories.nv_memory->length)) {
+        set_last_error(ERR_BTL_ADDRESS_NOT_MATCH);
+        return FAILURE;
+    }
+
+    if (write_prog_keys(nad) == FAILURE) {
+        return FAILURE;
+    }
+
+    return this->command()->write_eeprom(nad,
+                                         start_addr,
+                                         data,
+                                         this->mlxchip->memories.nv_memory->page,
+                                         this->mlxchip->memories.nv_memory->write_time);
+}
+
+int CMlxLoaderCamcu::write_prog_keys(uint8_t nad) const {
+    std::vector < uint8_t > prog_keys_u8(this->mlxchip->bootloaders.lin_loader->prog_keys.size() * sizeof(uint16_t));
+    auto prog_keys_u8_Iter = prog_keys_u8.begin();
+    std::for_each(this->mlxchip->bootloaders.lin_loader->prog_keys.begin(),
+                  this->mlxchip->bootloaders.lin_loader->prog_keys.end(),
+                  [&](uint16_t element) {
+        for (size_t i = 0; i < sizeof(uint16_t); ++i) {
+            *(prog_keys_u8_Iter++) = static_cast < uint8_t > ((element >> (8 * i)) & 0xFF);
+        }
+    });
+
+    return this->command()->write_ram(nad,
+                                      this->mlxchip->bootloaders.lin_loader->addr_flash_keys,
+                                      prog_keys_u8);
+}
