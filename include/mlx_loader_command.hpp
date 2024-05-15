@@ -64,7 +64,7 @@ class CMlxLoaderCommand {
                         , uint16_t delay
                         , bool skip_response
                         , loader_platform_t& rplatform
-                        , std::vector < uint8_t >& extra) const; // NOLINT(runtime/references)
+                        , std::vector < uint8_t >& extra) const;  // NOLINT(runtime/references)
 
     /** request the chip to restart
      *

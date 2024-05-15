@@ -539,7 +539,7 @@ int CMlxLoaderCommand::execute_ram(uint8_t nad, uint32_t address, uint8_t& rload
     std::optional < uint8_t > loader_state;
     std::optional < uint16_t > rcv_block_size = std::nullopt;
     std::optional < uint16_t > opp_time = std::nullopt;
-    if ( auto ret = this->parse_status_response(rcv, loader_state, rcv_block_size, opp_time); ret < 0) {
+    if (auto ret = this->parse_status_response(rcv, loader_state, rcv_block_size, opp_time); ret < 0) {
         return ret;
     }
     rloader_state = *loader_state;
