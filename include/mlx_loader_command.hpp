@@ -402,7 +402,7 @@ class CMlxLoaderCommand {
     int send_and_verify(const uint8_t nad
                         , const std::vector < uint8_t >& data
                         , std::vector < uint8_t >& rcv
-                        , uint16_t delay = 0
+                        , uint16_t delay = 0u
                         , bool direct_response = true) const;
 
     /** checks whether the specified address and length are valid for the memory type
