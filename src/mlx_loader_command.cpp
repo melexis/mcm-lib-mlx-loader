@@ -44,7 +44,7 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
                                        uint16_t delay,
                                        bool skip_response,
                                        loader_platform_t& rplatform,
-                                       std::vector < uint8_t >& extra) const {
+                                       std::vector < uint8_t >& rextra) const {
     std::vector < uint8_t > epm_data = {SID_READ_BY_ID, 0x33, 0x13, 0x00, 0xFE, 0xCA};
 
     int retval = this->transport_layer()->ld_send_message(nad, epm_data.data(), epm_data.size(), true);
@@ -94,7 +94,7 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
                     /* empty */
                 }
 
-                extra.assign(&epm_response[1], epm_response + retval - 1);
+                rextra.assign(&epm_response[1], epm_response + retval - 1);
                 retval = loader_state;
             }
 
@@ -388,9 +388,9 @@ int CMlxLoaderCommand::write_eeprom(uint8_t nad
     return write_memory(nad, address, data, block, delay, MemoryType::Eeprom);
 }
 
-int CMlxLoaderCommand::read_eeprom(uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state,
+int CMlxLoaderCommand::read_eeprom(uint8_t nad, uint32_t address, uint16_t length, uint8_t& rloader_state,
                                    std::vector < uint8_t >& resp) const {
-    return read_memory(nad, address, length, loader_state, resp, MemoryType::Eeprom);
+    return read_memory(nad, address, length, rloader_state, resp, MemoryType::Eeprom);
 }
 
 int CMlxLoaderCommand::write_memory(uint8_t nad
