@@ -64,7 +64,7 @@ class CMlxLoaderCommand {
                         , uint16_t delay
                         , bool skip_response
                         , loader_platform_t& rplatform
-                        , std::vector < uint8_t >& extra) const;
+                        , std::vector < uint8_t >& extra) const; // NOLINT(runtime/references)
 
     /** request the chip to restart
      *
@@ -99,7 +99,7 @@ class CMlxLoaderCommand {
     int status(uint8_t nad
                , std::optional < uint8_t >& rloader_state
                , std::optional < uint16_t >& rblock_size
-               , std::optional < uint16_t >& ropp_time) const;
+               , std::optional < uint16_t >& ropp_time) const;  // NOLINT(runtime/references)
 
     /** request to send an unlocking key to the device which enables some programming functions
      *
@@ -454,7 +454,7 @@ class CMlxLoaderCommand {
     int parse_status_response(const std::vector < uint8_t >& data
                               , std::optional < uint8_t >& loader_state
                               , std::optional < uint16_t >& size
-                              , std::optional < uint16_t >& time) const;
+                              , std::optional < uint16_t >& time) const;  // NOLINT(runtime/references)
 
     /** add parity bits to the loader command
      *

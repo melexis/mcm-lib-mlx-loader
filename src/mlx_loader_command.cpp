@@ -283,9 +283,9 @@ int CMlxLoaderCommand::write_data(uint8_t nad, const std::vector < uint8_t >& da
 
     if (!direct_response) {
         std::optional < uint8_t > loader_state;
-        std::optional < uint16_t > size = std::nullopt;
-        std::optional < uint16_t > time = std::nullopt;
-        return this->status(nad, loader_state, size, time);
+        std::optional < uint16_t > block_size = std::nullopt;
+        std::optional < uint16_t > opp_time = std::nullopt;
+        return this->status(nad, loader_state, block_size, opp_time);
     }
 
     return SUCCESS;
