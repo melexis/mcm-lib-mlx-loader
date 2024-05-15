@@ -55,7 +55,7 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
         if (skip_response) {
             std::this_thread::sleep_for(std::chrono::milliseconds(500));
             rplatform = CMlxLoaderCommand::unknown;
-            retval = 0;
+            retval = SUCCESS;
         } else {
             uint8_t * epm_response = nullptr;
 
@@ -70,7 +70,7 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
                     if (epm_resp_len == 6) {
                         /* Incorrect enter programming mode response length */
                         set_last_error(ERR_MLX_LOADER_INV_RESP_LEN);
-                        retval = -1;
+                        retval = FAILURE;
                     }
                 }
             }
@@ -736,7 +736,7 @@ int CMlxLoaderCommand::check_for_error_resp(uint8_t sid, const std::vector < uin
         std::optional < uint16_t > opp_time = std::nullopt;
         retval = this->parse_status_response(data, loader_state, block_size, opp_time);
     } else if (data[IDX_RSID] == (sid + 0x40)) {
-        retval = 0;
+        retval = SUCCESS;
     } else {
         set_last_error(ERR_MLX_LOADER_INV_RSID);
     }
@@ -758,7 +758,7 @@ int CMlxLoaderCommand::parse_status_response(const std::vector < uint8_t >& data
             if (loader_state.has_value()) {
                 *loader_state = data[IDX_LOADER_STATE];
             }
-            retval = 0;
+            retval = SUCCESS;
             break;
         case 3:
             /* loader state consists of 3 bits for MULAN3 devices
@@ -771,7 +771,7 @@ int CMlxLoaderCommand::parse_status_response(const std::vector < uint8_t >& data
                 set_last_error_mlx_loader_mlx16((data[IDX_START_DATA] >> 4) & MASK_0X0F);
                 set_last_error_mlx_loader_mlx4(data[IDX_START_DATA] & MASK_0X0F);
             } else {
-                retval = 0;
+                retval = SUCCESS;
             }
             break;
         case 6:
@@ -784,7 +784,7 @@ int CMlxLoaderCommand::parse_status_response(const std::vector < uint8_t >& data
             if (time.has_value()) {
                 *time = *reinterpret_cast < const uint16_t * > (&data.at(IDX_TIME));
             }
-            retval = 0;
+            retval = SUCCESS;
             break;
         default:
             /* Incorrect status response length */
