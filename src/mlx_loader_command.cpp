@@ -660,9 +660,8 @@ int CMlxLoaderCommand::send_and_verify(const uint8_t nad
 
     uint8_t * read_response {};
     int ret = FAILURE;
-    if (auto len = this->transport_layer()->ld_receive_message(nad, &read_response); len > 0) {
-        rcv.assign(read_response, read_response + len);
-
+    if (ret = this->transport_layer()->ld_receive_message(nad, &read_response); ret > 0) {
+        rcv.assign(read_response, read_response + ret);
         ret = this->check_for_error_resp(SID_DATA_DUMP, rcv);
     }
 
