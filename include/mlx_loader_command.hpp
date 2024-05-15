@@ -26,6 +26,7 @@
 #include <cstdint>
 #include <memory>
 #include <vector>
+#include <optional>
 #include "mlx_loader_transport_layer.hpp"
 
 class CMlxLoaderCommand {
@@ -62,8 +63,8 @@ class CMlxLoaderCommand {
     int enter_prog_mode(uint8_t nad
                         , uint16_t delay
                         , bool skip_response
-                        , loader_platform_t * platform
-                        , uint8_t ** extra) const;
+                        , loader_platform_t& rplatform
+                        , std::vector < uint8_t >& extra) const;
 
     /** request the chip to restart
      *
@@ -84,7 +85,7 @@ class CMlxLoaderCommand {
      */
     int exit_prog_mode(uint8_t nad
                        , uint16_t delay
-                       , uint8_t& loader_state) const;  // NOLINT(runtime/references)
+                       , std::optional < uint8_t >& rloader_state) const;  // NOLINT(runtime/references)
 
     /** request the current status of the device in programming mode
      *
@@ -96,9 +97,9 @@ class CMlxLoaderCommand {
      * @retval  -1   otherwise.
      */
     int status(uint8_t nad
-               , uint8_t* loader_state
-               , uint16_t* block_size
-               , uint16_t* opp_time) const;
+               , std::optional < uint8_t >& rloader_state
+               , std::optional < uint16_t >& rblock_size
+               , std::optional < uint16_t >& ropp_time) const;
 
     /** request to send an unlocking key to the device which enables some programming functions
      *
@@ -120,8 +121,8 @@ class CMlxLoaderCommand {
      * @retval  -1   otherwise.
      */
     int switch_to_fast_protocol(uint8_t nad
-                                , uint32_t& fast_baud
-                                , uint8_t& status) const;  // NOLINT(runtime/references)
+                                , uint32_t& rfast_baud
+                                , uint8_t& rstatus) const;  // NOLINT(runtime/references)
 
     /** Request the chip to switch to the standard lin protocol
      *
@@ -203,7 +204,7 @@ class CMlxLoaderCommand {
     int read_flash(const uint8_t nad
                    , uint32_t address
                    , uint16_t length
-                   , uint8_t& loader_state  // NOLINT(runtime/references)
+                   , uint8_t& rloader_state  // NOLINT(runtime/references)
                    , std::vector < uint8_t >& resp) const;  // NOLINT(runtime/references)
 
     /** Request the chip to calculate and send back the crc for a certain area of the flash
@@ -220,7 +221,7 @@ class CMlxLoaderCommand {
                        , uint32_t address
                        , uint16_t length
                        , uint16_t delay
-                       , uint16_t& crc_value) const;  // NOLINT(runtime/references)
+                       , uint16_t& rcrc_value) const;  // NOLINT(runtime/references)
 
     /** Request the chip to write a certain area of the eeprom/nvram
      *
@@ -283,7 +284,7 @@ class CMlxLoaderCommand {
     int read_ram(uint8_t nad
                  , uint32_t address
                  , uint16_t length
-                 , uint8_t& loader_state
+                 , uint8_t& rloader_state
                  , std::vector < uint8_t >& resp) const;  // NOLINT(runtime/references)
 
     /** Request the chip to sets the programm counter to a specific address
@@ -296,7 +297,7 @@ class CMlxLoaderCommand {
      */
     int execute_ram(uint8_t nad
                     , uint32_t address
-                    , uint8_t& loader_state) const;  // NOLINT(runtime/references)
+                    , uint8_t& rloader_state) const;  // NOLINT(runtime/references)
 
     /** This message checks if the table number TAB (8 bits) exists and returns its size.
      *
@@ -308,8 +309,8 @@ class CMlxLoaderCommand {
      */
     int exist_table(uint8_t nad
                     , uint8_t table
-                    , uint8_t& loader_state   // NOLINT(runtime/references)
-                    , uint16_t& table_length) const;   // NOLINT(runtime/references)
+                    , uint8_t& rloader_state   // NOLINT(runtime/references)
+                    , uint16_t& rtable_length) const;   // NOLINT(runtime/references)
 
     /** Request the chip to write a table
      *
@@ -322,7 +323,7 @@ class CMlxLoaderCommand {
      */
     int write_table(uint8_t nad
                     , uint8_t table
-                    , const std::vector < uint8_t > data
+                    , const std::vector < uint8_t >& data
                     , uint32_t delay = 0) const;
 
     /** Request the chip to read a table
@@ -338,7 +339,7 @@ class CMlxLoaderCommand {
     int read_table(uint8_t nad
                    , uint8_t table
                    , uint16_t length
-                   , uint8_t& loader_state  // NOLINT(runtime/references)
+                   , uint8_t& rloader_state  // NOLINT(runtime/references)
                    , std::vector < uint8_t >& resp) const;  // NOLINT(runtime/references)
 
     /** getter for the loader transport layer object
@@ -370,7 +371,7 @@ class CMlxLoaderCommand {
     int read_memory(uint8_t nad
                     , uint32_t address
                     , uint16_t length
-                    , uint8_t& loader_state
+                    , uint8_t& rloader_state
                     , std::vector < uint8_t >& resp
                     , MemoryType memorytyp) const;
 
@@ -438,7 +439,7 @@ class CMlxLoaderCommand {
      * @retval  0   operation was successful.
      * @retval  -1  otherwise.
      */
-    int check_for_error_resp(uint8_t sid, std::vector < uint8_t >& data) const;  // NOLINT(runtime/references)
+    int check_for_error_resp(uint8_t sid, const std::vector < uint8_t >& data) const;
 
     /** parse a status response message
      *
@@ -450,10 +451,10 @@ class CMlxLoaderCommand {
      * @retval   0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int parse_status_response(std::vector < uint8_t >& data  // NOLINT(runtime/references)
-                              , uint8_t * loader_state
-                              , uint16_t * size
-                              , uint16_t * time) const;
+    int parse_status_response(const std::vector < uint8_t >& data
+                              , std::optional < uint8_t >& loader_state
+                              , std::optional < uint16_t >& size
+                              , std::optional < uint16_t >& time) const;
 
     /** add parity bits to the loader command
      *
@@ -500,6 +501,7 @@ class CMlxLoaderCommand {
     static constexpr uint8_t IDX_RSID = 0;
 
     static constexpr uint8_t ZERO = 0U;
+    static constexpr uint8_t ONE = 1U;
 
     static constexpr uint8_t MASK_0XFF = 0xFFU;
     static constexpr uint8_t MASK_0X0F = 0x0FU;

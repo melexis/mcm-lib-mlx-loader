@@ -43,26 +43,18 @@ CMlxLoaderCommand::CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer 
 int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
                                        uint16_t delay,
                                        bool skip_response,
-                                       loader_platform_t * platform,
-                                       uint8_t ** extra) const {
-    uint8_t epm_data[6] = {};
-    epm_data[0] = SID_READ_BY_ID;
-    epm_data[1] = 0x33;
-    epm_data[2] = 0x13;
-    epm_data[3] = 0x00;
-    epm_data[4] = 0xFE;
-    epm_data[5] = 0xCA;
+                                       loader_platform_t& rplatform,
+                                       std::vector < uint8_t >& extra) const {
+    std::vector < uint8_t > epm_data = {SID_READ_BY_ID, 0x33, 0x13, 0x00, 0xFE, 0xCA};
 
-    int retval = this->transport_layer()->ld_send_message(nad, epm_data, sizeof(epm_data), true);
+    int retval = this->transport_layer()->ld_send_message(nad, epm_data.data(), epm_data.size(), true);
 
     if (retval >= 0) {
         std::this_thread::sleep_for(std::chrono::milliseconds(delay));
 
         if (skip_response) {
             std::this_thread::sleep_for(std::chrono::milliseconds(500));
-            if (platform != nullptr) {
-                *platform = CMlxLoaderCommand::unknown;
-            }
+            rplatform = CMlxLoaderCommand::unknown;
             retval = 0;
         } else {
             uint8_t * epm_response = nullptr;
@@ -86,33 +78,23 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
             if (retval >= 0) {
                 uint8_t loader_state = epm_response[5];
 
-                if (platform != nullptr) {
-                    *platform = CMlxLoaderCommand::unknown;
-                    if (loader_state < 4) {
-                        /* mulan1/2/melexcm report platform version, assume mulan2 when verion is `>=v4.x.x` */
-                        if (epm_response[1] >= 4) {
-                            *platform = CMlxLoaderCommand::mulan2;
-                        }
-                    } else if (loader_state == 4) {
-                        *platform = CMlxLoaderCommand::mulan3;
-                    } else if (loader_state == 5) {
-                        *platform = CMlxLoaderCommand::camcu;
-                    } else if (loader_state == 6) {
-                        *platform = CMlxLoaderCommand::mlx812xy;
-                    } else {
-                        /* empty */
+                rplatform = CMlxLoaderCommand::unknown;
+                if (loader_state < 4) {
+                    /* mulan1/2/melexcm report platform version, assume mulan2 when verion is `>=v4.x.x` */
+                    if (epm_response[1] >= 4) {
+                        rplatform = CMlxLoaderCommand::mulan2;
                     }
+                } else if (loader_state == 4) {
+                    rplatform = CMlxLoaderCommand::mulan3;
+                } else if (loader_state == 5) {
+                    rplatform = CMlxLoaderCommand::camcu;
+                } else if (loader_state == 6) {
+                    rplatform = CMlxLoaderCommand::mlx812xy;
+                } else {
+                    /* empty */
                 }
 
-                if (extra != nullptr) {
-                    uint8_t * message = nullptr;
-                    message = new(std::nothrow) uint8_t[retval - 1] {};
-                    if (message != nullptr) {
-                        memcpy(&message[0], &epm_response[1], retval - 1);
-                        *extra = message;
-                    }
-                }
-
+                extra.assign(&epm_response[1], epm_response + retval - 1);
                 retval = loader_state;
             }
 
@@ -134,7 +116,7 @@ int CMlxLoaderCommand::restart(uint8_t nad, uint8_t new_state) const {
     return this->transport_layer()->switch_physical_layer(CMlxLoaderTransportLayer::lin);
 }
 
-int CMlxLoaderCommand::exit_prog_mode(uint8_t nad, uint16_t delay, uint8_t& loader_state) const {
+int CMlxLoaderCommand::exit_prog_mode(uint8_t nad, uint16_t delay, std::optional < uint8_t >& rloader_state) const {
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_EXIT};
     std::vector < uint8_t > rcv;
 
@@ -142,10 +124,15 @@ int CMlxLoaderCommand::exit_prog_mode(uint8_t nad, uint16_t delay, uint8_t& load
         return ret;
     }
 
-    return this->parse_status_response(rcv, &loader_state, nullptr, nullptr);
+    std::optional < uint16_t > block_size = std::nullopt;
+    std::optional < uint16_t > opp_time = std::nullopt;
+    return this->parse_status_response(rcv, rloader_state, block_size, opp_time);
 }
 
-int CMlxLoaderCommand::status(uint8_t nad, uint8_t* loader_state, uint16_t* block_size, uint16_t* opp_time) const {
+int CMlxLoaderCommand::status(uint8_t nad,
+                              std::optional < uint8_t >& rloader_state,
+                              std::optional < uint16_t >& rblock_size,
+                              std::optional < uint16_t >& ropp_time) const {
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_STATUS};
     std::vector < uint8_t > rcv;
 
@@ -153,7 +140,7 @@ int CMlxLoaderCommand::status(uint8_t nad, uint8_t* loader_state, uint16_t* bloc
         return ret;
     }
 
-    return this->parse_status_response(rcv, loader_state, block_size, opp_time);
+    return this->parse_status_response(rcv, rloader_state, rblock_size, ropp_time);
 }
 
 int CMlxLoaderCommand::set_key(uint8_t nad, const std::vector < uint8_t >& unlock_key) const {
@@ -170,13 +157,13 @@ int CMlxLoaderCommand::set_key(uint8_t nad, const std::vector < uint8_t >& unloc
     return this->transport_layer()->ld_send_message(nad, snd.data(), snd.size(), true);
 }
 
-int CMlxLoaderCommand::switch_to_fast_protocol(uint8_t nad, uint32_t& fast_baud, uint8_t& loader_state) const {
+int CMlxLoaderCommand::switch_to_fast_protocol(uint8_t nad, uint32_t& rfast_baud, uint8_t& rloader_state) const {
     constexpr uint8_t FST_PRT_RSP_LENGTH = 3U;
     constexpr uint8_t FST_PRT_RSP_IDX_STATUS   = 1U;
     constexpr uint8_t FST_PRT_RSP_IDX_BAUDRATE = 2U;
     constexpr uint16_t BAUDRATE_CALC_FACTOR = 1000U;
 
-    const uint8_t baud = static_cast < uint8_t > (fast_baud / BAUDRATE_CALC_FACTOR);
+    const uint8_t baud = static_cast < uint8_t > (rfast_baud / BAUDRATE_CALC_FACTOR);
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_FAST_PROT, baud};
     std::vector < uint8_t > rcv;
     if (auto ret = send_and_verify(nad, snd, rcv); ret < 0) {
@@ -195,8 +182,8 @@ int CMlxLoaderCommand::switch_to_fast_protocol(uint8_t nad, uint32_t& fast_baud,
         return ret;
     }
 
-    fast_baud = rcv[FST_PRT_RSP_IDX_BAUDRATE] * BAUDRATE_CALC_FACTOR;
-    status = rcv[FST_PRT_RSP_IDX_STATUS];
+    rfast_baud = rcv[FST_PRT_RSP_IDX_BAUDRATE] * BAUDRATE_CALC_FACTOR;
+    rloader_state = rcv[FST_PRT_RSP_IDX_STATUS];
 
     return SUCCESS;
 }
@@ -227,7 +214,7 @@ int CMlxLoaderCommand::erase_flash(uint8_t nad
                                    , uint32_t address
                                    , uint16_t length
                                    , uint16_t delay
-                                   , uint8_t& loader_state) const {
+                                   , uint8_t& rloader_state) const {
     if (check_address_range(address, length, MemoryType::Flash) == FAILURE) {
         return FAILURE;
     }
@@ -242,10 +229,17 @@ int CMlxLoaderCommand::erase_flash(uint8_t nad
         return ret;
     }
 
-    return this->parse_status_response(rcv, &loader_state, nullptr, nullptr);
+    std::optional < uint8_t > loader_state;
+    std::optional < uint16_t > block_size = std::nullopt;
+    std::optional < uint16_t > opp_time = std::nullopt;
+    if (auto ret = this->parse_status_response(rcv, loader_state, block_size, opp_time); ret < 0) {
+        return ret;
+    }
+    rloader_state = *loader_state;
+    return SUCCESS;
 }
 
-int CMlxLoaderCommand::erase_entire_flash(uint8_t nad, uint16_t delay, uint8_t& loader_state) const {
+int CMlxLoaderCommand::erase_entire_flash(uint8_t nad, uint16_t delay, uint8_t& rloader_state) const {
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_PROT_EXT, PROT_EXT_CMD_ERASE_ENTIRE_FLASH, ZERO};
 
     std::vector < uint8_t > rcv;
@@ -253,7 +247,14 @@ int CMlxLoaderCommand::erase_entire_flash(uint8_t nad, uint16_t delay, uint8_t& 
         return ret;
     }
 
-    return this->parse_status_response(rcv, &loader_state, nullptr, nullptr);
+    std::optional < uint8_t > loader_state;
+    std::optional < uint16_t > block_size = std::nullopt;
+    std::optional < uint16_t > opp_time = std::nullopt;
+    if (auto ret = this->parse_status_response(rcv, loader_state, block_size, opp_time); ret < 0) {
+        return ret;
+    }
+    rloader_state = *loader_state;
+    return SUCCESS;
 }
 
 int CMlxLoaderCommand::write_flash(uint8_t nad
@@ -281,8 +282,10 @@ int CMlxLoaderCommand::write_data(uint8_t nad, const std::vector < uint8_t >& da
     }
 
     if (!direct_response) {
-        uint8_t loader_state {};
-        return this->status(nad, &loader_state, nullptr, nullptr);
+        std::optional < uint8_t > loader_state;
+        std::optional < uint16_t > size = std::nullopt;
+        std::optional < uint16_t > time = std::nullopt;
+        return this->status(nad, loader_state, size, time);
     }
 
     return SUCCESS;
@@ -291,7 +294,7 @@ int CMlxLoaderCommand::write_data(uint8_t nad, const std::vector < uint8_t >& da
 int CMlxLoaderCommand::read_flash(const uint8_t nad
                                   , uint32_t address
                                   , uint16_t length
-                                  , uint8_t& loader_state
+                                  , uint8_t& rloader_state
                                   , std::vector < uint8_t >& resp) const {
 #ifdef DEBUG
     std::ios_base::fmtflags original_flags = std::cout.flags();
@@ -313,14 +316,14 @@ int CMlxLoaderCommand::read_flash(const uint8_t nad
         return ret;
     }
 
-    return read_memory(nad, address, length, loader_state, resp, MemoryType::Flash);
+    return read_memory(nad, address, length, rloader_state, resp, MemoryType::Flash);
 }
 
 int CMlxLoaderCommand::read_flash_crc(uint8_t nad
                                       , uint32_t address
                                       , uint16_t length
                                       , uint16_t delay
-                                      , uint16_t& crc_value) const {
+                                      , uint16_t& rcrc_value) const {
 #ifdef DEBUG
     std::ios_base::fmtflags original_flags = std::cout.flags();
     std::cout << "Request flash crc read at 0x" << std::setw(5) << std::setfill('0') << std::hex << std::uppercase <<
@@ -366,10 +369,8 @@ int CMlxLoaderCommand::read_flash_crc(uint8_t nad
         return FAILURE;
     }
 
-    uint16_t crc_length {};
-
-    crc_value = unpack_uint16(&rcv[IDX_CRC_VALUE]);
-    crc_length = unpack_uint16(&rcv[IDX_CRC_LENGTH]);
+    rcrc_value = unpack_uint16(&rcv[IDX_CRC_VALUE]);
+    uint16_t crc_length = unpack_uint16(&rcv[IDX_CRC_LENGTH]);
 
     if (crc_length != length) {
         set_last_error(ERR_MLX_LOADER_CRC_LENGTH);
@@ -440,33 +441,35 @@ int CMlxLoaderCommand::write_memory(uint8_t nad
             return ret;
         }
 
-        uint16_t rcv_block_size {}, opp_time {};
-        if (this->parse_status_response(rcv, nullptr, &rcv_block_size, &opp_time) == FAILURE) {
+        std::optional < uint8_t > loader_state = std::nullopt;
+        std::optional < uint16_t > rcv_block_size;
+        std::optional < uint16_t > opp_time;
+        if (this->parse_status_response(rcv, loader_state, rcv_block_size, opp_time) == FAILURE) {
             return FAILURE;
         }
 
-        if (opp_time == ZERO) {
+        if (*opp_time == ZERO) {
             opp_time = delay;
         }
 
-        if (current_array_pos + rcv_block_size <= data.size()) {
+        if (current_array_pos + *rcv_block_size <= data.size()) {
             if (this->write_data(nad,
                                  std::vector < uint8_t >
-                                 (data.begin() + current_array_pos, data.begin() + current_array_pos + rcv_block_size),
-                                 opp_time) < 0) {
+                                 (data.begin() + current_array_pos, data.begin() + current_array_pos + *rcv_block_size),
+                                 *opp_time) < 0) {
                 return FAILURE;
             }
         } else {
             return FAILURE;
         }
 
-        current_address += rcv_block_size;
-        current_array_pos += rcv_block_size;
+        current_address += *rcv_block_size;
+        current_array_pos += *rcv_block_size;
     }
     return SUCCESS;
 }
 
-int CMlxLoaderCommand::read_memory(uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state,
+int CMlxLoaderCommand::read_memory(uint8_t nad, uint32_t address, uint16_t length, uint8_t& rloader_state,
                                    std::vector < uint8_t >& resp, MemoryType memorytyp) const {
     if (check_address_range(address, length, memorytyp) == FAILURE) {
         return FAILURE;
@@ -502,7 +505,7 @@ int CMlxLoaderCommand::read_memory(uint8_t nad, uint32_t address, uint16_t lengt
 
     constexpr uint8_t IDX_STATUS_BYTE = 1U;
     constexpr uint8_t IDX_START_DATA = 2U;
-    loader_state = rcv[IDX_STATUS_BYTE];
+    rloader_state = rcv[IDX_STATUS_BYTE];
     std::copy(rcv.begin() + IDX_START_DATA, rcv.end(), std::back_inserter(resp));
 
     return SUCCESS;
@@ -513,12 +516,12 @@ int CMlxLoaderCommand::write_ram(uint8_t nad, uint32_t address
     return write_memory(nad, address, data, block, delay, MemoryType::Ram);
 }
 
-int CMlxLoaderCommand::read_ram(uint8_t nad, uint32_t address, uint16_t length, uint8_t& loader_state,
+int CMlxLoaderCommand::read_ram(uint8_t nad, uint32_t address, uint16_t length, uint8_t& rloader_state,
                                 std::vector < uint8_t >& resp) const {
-    return read_memory(nad, address, length, loader_state, resp, MemoryType::Eeprom);
+    return read_memory(nad, address, length, rloader_state, resp, MemoryType::Eeprom);
 }
 
-int CMlxLoaderCommand::execute_ram(uint8_t nad, uint32_t address, uint8_t& loader_state) const {
+int CMlxLoaderCommand::execute_ram(uint8_t nad, uint32_t address, uint8_t& rloader_state) const {
     if (check_address_range(address, ZERO, MemoryType::Ram) == FAILURE) {
         return FAILURE;
     }
@@ -533,10 +536,17 @@ int CMlxLoaderCommand::execute_ram(uint8_t nad, uint32_t address, uint8_t& loade
         return ret;
     }
 
-    return this->parse_status_response(rcv, &loader_state, nullptr, nullptr);
+    std::optional < uint8_t > loader_state;
+    std::optional < uint16_t > rcv_block_size = std::nullopt;
+    std::optional < uint16_t > opp_time = std::nullopt;
+    if ( auto ret = this->parse_status_response(rcv, loader_state, rcv_block_size, opp_time); ret < 0) {
+        return ret;
+    }
+    rloader_state = *loader_state;
+    return SUCCESS;
 }
 
-int CMlxLoaderCommand::exist_table(uint8_t nad, uint8_t table, uint8_t& loader_state, uint16_t& table_length) const {
+int CMlxLoaderCommand::exist_table(uint8_t nad, uint8_t table, uint8_t& rloader_state, uint16_t& rtable_length) const {
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_EXIST_TABLE};
     std::back_inserter(snd) = table;
 
@@ -552,13 +562,13 @@ int CMlxLoaderCommand::exist_table(uint8_t nad, uint8_t table, uint8_t& loader_s
 
     constexpr uint8_t EXIST_TABLE_RSP_IDX_STATUS = 1;
     constexpr uint8_t EXIST_TABLE_RSP_IDX_LENGTH = 2;
-    loader_state = rcv[EXIST_TABLE_RSP_IDX_STATUS];
-    table_length = unpack_uint16(&rcv[EXIST_TABLE_RSP_IDX_LENGTH]);
+    rloader_state = rcv[EXIST_TABLE_RSP_IDX_STATUS];
+    rtable_length = unpack_uint16(&rcv[EXIST_TABLE_RSP_IDX_LENGTH]);
 
     return SUCCESS;
 }
 
-int CMlxLoaderCommand::write_table(uint8_t nad, uint8_t table, const std::vector < uint8_t > data,
+int CMlxLoaderCommand::write_table(uint8_t nad, uint8_t table, const std::vector < uint8_t >& data,
                                    uint32_t delay) const {
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_WRITE_TABLE};
     std::back_inserter(snd) = table;
@@ -571,29 +581,29 @@ int CMlxLoaderCommand::write_table(uint8_t nad, uint8_t table, const std::vector
         return ret;
     }
 
-    uint16_t block_size {};
-    uint16_t opp_time {};
-
-    if (this->parse_status_response(rcv, nullptr, &block_size, &opp_time) == FAILURE) {
+    std::optional < uint8_t > loader_state = std::nullopt;
+    std::optional < uint16_t > block_size;
+    std::optional < uint16_t > opp_time;
+    if (this->parse_status_response(rcv, loader_state, block_size, opp_time) == FAILURE) {
         return FAILURE;
     }
 
-    if (opp_time == 0) {
+    if (*opp_time == ZERO) {
         opp_time = delay;
     }
 
-    if (data.size() > block_size) {
+    if (data.size() > *block_size) {
         set_last_error(ERR_MLX_LOADER_TOO_MUCH_DATA);
         return FAILURE;
     }
 
-    return this->write_data(nad, data, opp_time);
+    return this->write_data(nad, data, *opp_time);
 }
 
 int CMlxLoaderCommand::read_table(uint8_t nad,
                                   uint8_t table,
                                   uint16_t length,
-                                  uint8_t& loader_state,
+                                  uint8_t& rloader_state,
                                   std::vector < uint8_t >& resp) const {
     constexpr uint16_t MAX_LENGTH_READ_TABLE = 4093;
     if (length > MAX_LENGTH_READ_TABLE) {
@@ -619,14 +629,14 @@ int CMlxLoaderCommand::read_table(uint8_t nad,
 
     constexpr uint8_t IDX_STATUS_BYTE = 1U;
     constexpr uint8_t IDX_START_DATA = 2U;
-    loader_state = rcv[IDX_STATUS_BYTE];
+    rloader_state = rcv[IDX_STATUS_BYTE];
     std::copy(rcv.begin() + IDX_START_DATA, rcv.end(), std::back_inserter(resp));
 
     return SUCCESS;
 }
 
 uint16_t CMlxLoaderCommand::unpack_uint16(const uint8_t* data) const {
-    return (static_cast < uint16_t > (data[0]) << 8) | static_cast < uint16_t > (data[1]);
+    return (static_cast < uint16_t > (data[ZERO]) << 8) | static_cast < uint16_t > (data[ONE]);
 }
 
 int CMlxLoaderCommand::set_adr_length(std::vector < uint8_t > &snd
@@ -716,12 +726,15 @@ int CMlxLoaderCommand::check_address_range(uint32_t address, uint16_t length, Me
     return SUCCESS;
 }
 
-int CMlxLoaderCommand::check_for_error_resp(uint8_t sid, std::vector < uint8_t >& data) const {
+int CMlxLoaderCommand::check_for_error_resp(uint8_t sid, const std::vector < uint8_t >& data) const {
     int retval = FAILURE;
 
     if (data[IDX_RSID] == RSID_ERROR) {
         /* slave reported an error, find out which one and report */
-        retval = this->parse_status_response(data, nullptr, nullptr, nullptr);
+        std::optional < uint8_t > loader_state = std::nullopt;
+        std::optional < uint16_t > block_size = std::nullopt;
+        std::optional < uint16_t > opp_time = std::nullopt;
+        retval = this->parse_status_response(data, loader_state, block_size, opp_time);
     } else if (data[IDX_RSID] == (sid + 0x40)) {
         retval = 0;
     } else {
@@ -731,10 +744,10 @@ int CMlxLoaderCommand::check_for_error_resp(uint8_t sid, std::vector < uint8_t >
     return retval;
 }
 
-int CMlxLoaderCommand::parse_status_response(std::vector < uint8_t >& data,
-                                             uint8_t * loader_state,
-                                             uint16_t * size,
-                                             uint16_t * time) const {
+int CMlxLoaderCommand::parse_status_response(const std::vector < uint8_t >& data,
+                                             std::optional < uint8_t >& loader_state,
+                                             std::optional < uint16_t >& size,
+                                             std::optional < uint16_t >& time) const {
     int retval = FAILURE;
     constexpr uint8_t IDX_LOADER_STATE = 1;
     constexpr uint8_t IDX_START_DATA = 2;
@@ -742,7 +755,7 @@ int CMlxLoaderCommand::parse_status_response(std::vector < uint8_t >& data,
     constexpr uint8_t IDX_TIME = 4;
     switch (data.size()) {
         case 2:
-            if (loader_state != nullptr) {
+            if (loader_state.has_value()) {
                 *loader_state = data[IDX_LOADER_STATE];
             }
             retval = 0;
@@ -751,7 +764,7 @@ int CMlxLoaderCommand::parse_status_response(std::vector < uint8_t >& data,
             /* loader state consists of 3 bits for MULAN3 devices
              * loader state consists of 2 bits for MULAN2 and MelexCM devices
              */
-            if (loader_state != nullptr) {
+            if (loader_state.has_value()) {
                 *loader_state = data[IDX_LOADER_STATE] & 0x7;
             }
             if ((data[IDX_LOADER_STATE] & 0x80) != 0) {
@@ -762,14 +775,14 @@ int CMlxLoaderCommand::parse_status_response(std::vector < uint8_t >& data,
             }
             break;
         case 6:
-            if (loader_state != nullptr) {
+            if (loader_state.has_value()) {
                 *loader_state = data[IDX_LOADER_STATE];
             }
-            if (size != nullptr) {
-                *size = *reinterpret_cast < uint16_t * > (&data[IDX_SIZE]);
+            if (size.has_value()) {
+                *size = *reinterpret_cast < const uint16_t * > (&data.at(IDX_SIZE));
             }
-            if (time != nullptr) {
-                *time = *reinterpret_cast < uint16_t * > (&data[IDX_TIME]);
+            if (time.has_value()) {
+                *time = *reinterpret_cast < const uint16_t * > (&data.at(IDX_TIME));
             }
             retval = 0;
             break;
