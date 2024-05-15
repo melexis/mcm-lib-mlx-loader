@@ -522,8 +522,6 @@ int CMlxLoaderCommand::execute_ram(uint8_t nad, uint32_t address, uint8_t& loade
     }
 
     return this->parse_status_response(rcv, &loader_state, nullptr, nullptr);
-
-    return SUCCESS;
 }
 
 int CMlxLoaderCommand::exist_table(uint8_t nad, uint8_t table, uint8_t& loader_state, uint16_t& table_length) const {
