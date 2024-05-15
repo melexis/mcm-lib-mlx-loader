@@ -169,7 +169,7 @@ int CMlxLoaderCommand::set_key(uint8_t nad, const std::vector < uint8_t >& unloc
     return this->transport_layer()->ld_send_message(nad, snd.data(), snd.size(), true);
 }
 
-int CMlxLoaderCommand::switch_to_fast_protocol(uint8_t nad, uint32_t& fast_baud, uint8_t& status) const {
+int CMlxLoaderCommand::switch_to_fast_protocol(uint8_t nad, uint32_t& fast_baud, uint8_t& loader_state) const {
     constexpr uint8_t FST_PRT_RSP_LENGTH = 3U;
     constexpr uint8_t FST_PRT_RSP_IDX_STATUS   = 1U;
     constexpr uint8_t FST_PRT_RSP_IDX_BAUDRATE = 2U;
