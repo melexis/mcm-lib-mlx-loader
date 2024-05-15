@@ -190,7 +190,7 @@ int CMlxLoaderCommand::switch_to_fast_protocol(uint8_t nad, uint32_t& fast_baud,
     tl_obj->set_fast_baudrate(rcv[FST_PRT_RSP_IDX_BAUDRATE] * BAUDRATE_CALC_FACTOR);
 
     fast_baud = rcv[FST_PRT_RSP_IDX_BAUDRATE] * BAUDRATE_CALC_FACTOR;
-    status = rcv[FST_PRT_RSP_IDX_STATUS];
+    loader_state = rcv[FST_PRT_RSP_IDX_STATUS];
 
     return SUCCESS;
 }
