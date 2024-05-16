@@ -215,7 +215,7 @@ int CMlxLoaderCommand::erase_flash(uint8_t nad
                                    , uint16_t length
                                    , uint16_t delay
                                    , uint8_t& rloader_state) const {
-    if (auto ret = check_address_range(address, length, MemoryType::Flash); ret < 0 ) {
+    if (auto ret = check_address_range(address, length, MemoryType::Flash); ret < 0) {
         return ret;
     }
 
@@ -400,7 +400,7 @@ int CMlxLoaderCommand::write_memory(uint8_t nad
                                     , uint32_t block
                                     , uint16_t delay
                                     , MemoryType memorytyp) const {
-    if (auto ret = check_address_range(address, 0U, memorytyp); ret < 0 ) {
+    if (auto ret = check_address_range(address, 0U, memorytyp); ret < 0) {
         return ret;
     }
 
