@@ -527,8 +527,8 @@ int CMlxLoaderCommand::execute_ram(uint8_t nad, uint32_t address, uint8_t& rload
     }
 
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_EXECUTE_RAM};
-    if (set_adr_length(snd, address, ZERO, MemoryType::Ram) == FAILURE) {
-        return FAILURE;
+    if (auto ret = set_adr_length(snd, address, ZERO, MemoryType::Ram); ret < 0) {
+        return ret;
     }
 
     std::vector < uint8_t > rcv;
