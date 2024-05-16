@@ -31,18 +31,24 @@
 
 class CMlxLoaderCommand {
  public:
-    typedef enum loader_platform_e {
+    enum class LoaderPlatform {
         unknown,
         mulan2,
         mulan3,
         mlx812xy,
         camcu,
-    } loader_platform_t;
+    };
 
     enum class MemoryType {
         Flash,
         Eeprom,
         Ram
+    };
+    enum class MemoryOperation {
+        read,
+        write,
+        erase,
+        execute
     };
     /** constructor */
     explicit CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer > transport_obj);
@@ -63,7 +69,7 @@ class CMlxLoaderCommand {
     int enter_prog_mode(uint8_t nad
                         , uint16_t delay
                         , bool skip_response
-                        , loader_platform_t& rplatform
+                        , LoaderPlatform& rplatform
                         , std::vector < uint8_t >& rextra) const;  // NOLINT(runtime/references)
 
     /** request the chip to restart
@@ -422,7 +428,8 @@ class CMlxLoaderCommand {
     int set_adr_length(std::vector < uint8_t >& snd  // NOLINT(runtime/references)
                        , uint32_t address
                        , uint16_t size
-                       , MemoryType memorytype) const;
+                       , MemoryType memory_type
+                       , MemoryOperation memory_operation) const;
 
     /** returns the CMlxLoaderTransportLayer object
      *      @retval  std::shared_ptr < CMlxLoaderTransportLayer >
@@ -507,6 +514,10 @@ class CMlxLoaderCommand {
     static constexpr uint8_t MASK_0XFF = 0xFFU;
     static constexpr uint8_t MASK_0X0F = 0x0FU;
     static constexpr uint8_t MASK_0XF0 = 0xF0U;
+    static constexpr uint16_t MASK_0XFFFF = 0xFFFFU;
+    static constexpr uint16_t MASK_0x0FFD = 0x0FFD;
+    static constexpr uint16_t MASK_0x0FFF = 0x0FFF;
+    static constexpr uint32_t MASK_0xFFFFF = 0x000FFFFF;
 };
 
 #endif  // MLX_LOADER_COMMAND_HPP_
