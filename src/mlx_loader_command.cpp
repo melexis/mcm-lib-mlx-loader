@@ -428,7 +428,7 @@ int CMlxLoaderCommand::write_memory(uint8_t nad
         } else if (memorytyp == MemoryType::Ram) {
             std::back_inserter(snd) = (uint8_t)CMD_WRITE_RAM;
         } else {
-            set_last_error(ERR_MLX_LOADER_CRC_LENGTH);
+            set_last_error(ERR_MLX_WRONG_MEM_SEL);
             return FAILURE;
         }
 
