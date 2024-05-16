@@ -647,17 +647,14 @@ int CMlxLoaderCommand::set_adr_length(std::vector < uint8_t > &snd,
                                       uint16_t length,
                                       MemoryType memory_type,
                                       MemoryOperation memory_operation) const {
-    // Check if the length is correct for flash memory
     if (memory_type == MemoryType::Flash && length == ZERO) {
         set_last_error(ERR_MLX_LOADER_LENGTH_INCORRECT);
         return FAILURE;
     }
 
-    // Add the address
     std::back_inserter(snd) = static_cast < uint8_t > ((address >> 8U) & MASK_0XFF);
     std::back_inserter(snd) = static_cast < uint8_t > (address & MASK_0XFF);
 
-    // Handle read and write operations for all memory types
     if (memory_operation == MemoryOperation::read || memory_operation == MemoryOperation::write) {
         if (memory_type == MemoryType::Flash) {
             std::back_inserter(snd) = static_cast < uint8_t > ((length >> 8U) & MASK_0XFF);
