@@ -429,7 +429,7 @@ int CMlxLoaderCommand::write_memory(uint8_t nad
         } else if (memorytyp == MemoryType::Ram) {
             std::back_inserter(snd) = (uint8_t)CMD_WRITE_RAM;
         } else {
-            set_last_error(ERR_MLX_LOADER_WRONG_MEM_SEL);
+            set_last_error(ERR_MLX_LOADER_WRONG_MEMORY_TYP);
             return FAILURE;
         }
 
@@ -487,7 +487,7 @@ int CMlxLoaderCommand::read_memory(uint8_t nad, uint32_t address, uint16_t lengt
     } else if (memorytyp == MemoryType::Ram) {
         std::back_inserter(snd) = (uint8_t)CMD_READ_RAM;
     } else {
-        set_last_error(ERR_MLX_LOADER_WRONG_MEM_SEL);
+        set_last_error(ERR_MLX_LOADER_WRONG_MEMORY_TYP);
         return FAILURE;
     }
 
@@ -724,7 +724,7 @@ int CMlxLoaderCommand::check_address_range(uint32_t address, uint16_t length, Me
         MAX_ADDR = MASK_0XFFFF;
         MAX_LENGTH = MASK_0x0FFD;
     } else {
-        set_last_error(ERR_MLX_LOADER_WRONG_MEM_SEL);
+        set_last_error(ERR_MLX_LOADER_WRONG_MEMORY_TYP);
         return FAILURE;
     }
 
