@@ -488,8 +488,8 @@ int CMlxLoaderCommand::read_memory(uint8_t nad, uint32_t address, uint16_t lengt
         return FAILURE;
     }
 
-    if (set_adr_length(snd, address, length, memorytyp) == FAILURE) {
-        return FAILURE;
+    if (auto ret = set_adr_length(snd, address, length, memorytyp); ret < 0) {
+        return ret;
     }
 
     std::vector < uint8_t > rcv;
