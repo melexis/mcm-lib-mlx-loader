@@ -3,7 +3,7 @@
  * @brief Common constants
  * @internal
  *
- * @copyright (C) 2021-2022 Melexis N.V.
+ * @copyright (C) 2024 Melexis N.V.
  *
  * Melexis N.V. is supplying this code for use with Melexis N.V. processor based microcontrollers only.
  *
