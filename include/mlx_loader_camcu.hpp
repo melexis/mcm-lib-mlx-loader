@@ -52,7 +52,7 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
               uint8_t * enter_prog_resp,
               size_t enter_prog_resp_len,
               std::shared_ptr < uint32_t * > prot_keys,
-              size_t prot_keys_len);
+              size_t prot_keys_len) override;
 
  private:
     const MlxChip * mlxchip {};

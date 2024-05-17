@@ -84,7 +84,7 @@ class CMlxLoaderTransportLayer {
      * @retval   0  operation was successful.
      * @retval  <0  otherwise.
      */
-    int ld_send_message(uint8_t nad, uint8_t * data, size_t data_length, bool expect_response);
+    int ld_send_message(uint8_t nad, const uint8_t * data, size_t data_length, bool expect_response);
 
     /** receive a diagnostic slave response frame from the slave
      *
@@ -98,6 +98,8 @@ class CMlxLoaderTransportLayer {
      * @retval  <0   otherwise.
      */
     int ld_receive_message(uint8_t nad, uint8_t ** resp_data);
+
+    loader_pl_t get_current_physical_layer() const;
 
     /** getter for the FAST physical layer object
      *
