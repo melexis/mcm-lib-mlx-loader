@@ -443,13 +443,13 @@ int CMlxLoaderCommand::write_memory(uint8_t nad
         }
 
         std::optional < uint8_t > loader_state = std::nullopt;
-        std::optional < uint16_t > rcv_block_size = 0;
+        std::optional < uint16_t > rcv_block_size = block_size;
         std::optional < uint16_t > opp_time = 0;
         if (auto ret = this->parse_status_response(rcv, loader_state, rcv_block_size, opp_time); ret < 0) {
             return ret;
         }
 
-        if (opp_time.value() == ZERO) {
+        if (opp_time.value_or(ZERO) == ZERO) {
             opp_time = delay;
         }
 
@@ -458,7 +458,7 @@ int CMlxLoaderCommand::write_memory(uint8_t nad
                                             std::vector < uint8_t >
                                             (data.begin() + current_array_pos,
                                              data.begin() + current_array_pos + rcv_block_size.value()),
-                                            *opp_time); ret < 0) {
+                                            opp_time.value()); ret < 0) {
                 return ret;
             }
         } else {
