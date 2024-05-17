@@ -446,11 +446,7 @@ int CMlxLoaderCommand::write_memory(uint8_t nad,
             return ret;
         }
 
-        if (!opp_time.has_value()) {
-            set_last_error(ERR_MLX_LOADER_VALUE_EXPECTED);
-            return FAILURE;
-        }
-        if (opp_time.value() == ZERO) {
+        if (opp_time.value_or(ZERO) == ZERO) {
             opp_time = delay;
         }
 
