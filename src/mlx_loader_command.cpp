@@ -35,10 +35,9 @@
 #include "mlx_loader_command.hpp"
 
 CMlxLoaderCommand::CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer > transport_obj) :
-    tl_obj(std::move(transport_obj)) {
-    this->has_write_data_lin_direct_response = false;
-    this->has_write_data_fast_direct_response = false;
-}
+    tl_obj(std::move(transport_obj)),
+    has_write_data_lin_direct_response(false),
+    has_write_data_fast_direct_response(false) {}
 
 int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
                                        uint16_t delay,
@@ -186,7 +185,7 @@ int CMlxLoaderCommand::switch_to_fast_protocol(uint8_t nad, uint32_t& rfast_baud
     return SUCCESS;
 }
 
-int CMlxLoaderCommand::switch_to_slow_protocol(uint8_t nad, uint32_t slow_baud) const {
+int CMlxLoaderCommand::switch_to_slow_protocol(uint8_t nad, uint16_t slow_baud) const {
     constexpr uint16_t BAUDRATE_CALC_FACTOR = 1000U;
     const uint8_t baud = static_cast < uint8_t > (slow_baud / BAUDRATE_CALC_FACTOR);
     std::vector < uint8_t > slowprot_req_data = {SID_DATA_DUMP, CMD_SLOW_PROT, baud};
@@ -227,9 +226,9 @@ int CMlxLoaderCommand::erase_flash(uint8_t nad
         return ret;
     }
 
-    std::optional < uint8_t > loader_state;
-    std::optional < uint16_t > block_size;
-    std::optional < uint16_t > opp_time;
+    std::optional < uint8_t > loader_state = 0;
+    std::optional < uint16_t > block_size = std::nullopt;
+    std::optional < uint16_t > opp_time = std::nullopt;
     if (auto ret = this->parse_status_response(rcv, loader_state, block_size, opp_time); ret < 0) {
         return ret;
     }
@@ -265,9 +264,9 @@ int CMlxLoaderCommand::write_flash(uint8_t nad,
 
 int CMlxLoaderCommand::write_data(uint8_t nad, const std::vector < uint8_t >& data, uint16_t delay) const {
     bool direct_response = false;
-    if (((has_write_data_lin_direct_response) &&
+    if ((has_write_data_lin_direct_response &&
          (this->transport_layer()->get_current_physical_layer() == CMlxLoaderTransportLayer::lin)) ||
-        ((has_write_data_fast_direct_response) &&
+        (has_write_data_fast_direct_response &&
          (this->transport_layer()->get_current_physical_layer() == CMlxLoaderTransportLayer::fast))) {
         direct_response = true;
     }
@@ -344,7 +343,7 @@ int CMlxLoaderCommand::read_flash_crc(uint8_t nad,
     }
 
     snd = std::vector < uint8_t > {SID_DATA_DUMP};
-    snd.push_back(static_cast < uint8_t > (add_command_parity(CMD_READ_FLASH_OR_CRC | ((address >> 16U) & MASK_0X0F))));
+    snd.push_back(add_command_parity(CMD_READ_FLASH_OR_CRC | ((address >> 16U) & MASK_0X0F)));
     if (auto ret = set_adr_length(snd, address, length, MemoryType::Flash, MemoryOperation::read);
         ret < 0) {
         return ret;
@@ -423,9 +422,9 @@ int CMlxLoaderCommand::write_memory(uint8_t nad,
             snd.push_back(static_cast < uint8_t >
                           (add_command_parity(CMD_WRITE_FLASH) | ((current_address >> 16U) & MASK_0X0F)));
         } else if (memorytyp == MemoryType::Eeprom) {
-            std::back_inserter(snd) = (uint8_t)CMD_WRITE_EEPROM;
+            std::back_inserter(snd) = CMD_WRITE_EEPROM;
         } else if (memorytyp == MemoryType::Ram) {
-            std::back_inserter(snd) = (uint8_t)CMD_WRITE_RAM;
+            std::back_inserter(snd) = CMD_WRITE_RAM;
         } else {
             set_last_error(ERR_MLX_LOADER_WRONG_MEMORY_TYP);
             return FAILURE;
@@ -485,9 +484,9 @@ int CMlxLoaderCommand::read_memory(uint8_t nad, uint32_t address, uint16_t lengt
         std::back_inserter(snd) = static_cast < uint8_t >
                                   (add_command_parity(CMD_READ_FLASH_OR_CRC | ((address >> 16U) & MASK_0X0F)));
     } else if (memorytyp == MemoryType::Eeprom) {
-        std::back_inserter(snd) = (uint8_t)CMD_READ_EEPROM;
+        std::back_inserter(snd) = CMD_READ_EEPROM;
     } else if (memorytyp == MemoryType::Ram) {
-        std::back_inserter(snd) = (uint8_t)CMD_READ_RAM;
+        std::back_inserter(snd) = CMD_READ_RAM;
     } else {
         set_last_error(ERR_MLX_LOADER_WRONG_MEMORY_TYP);
         return FAILURE;
@@ -700,8 +699,8 @@ int CMlxLoaderCommand::send_and_verify(const uint8_t nad,
     }
 
     uint8_t * read_response {};
-    int ret = this->transport_layer()->ld_receive_message(nad, &read_response);
-    if (ret > 0) {
+    int ret {};
+    if (ret = this->transport_layer()->ld_receive_message(nad, &read_response); ret > 0) {
         rcv.assign(read_response, read_response + ret);
         ret = this->check_for_error_resp(SID_DATA_DUMP, rcv);
     }
