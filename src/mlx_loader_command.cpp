@@ -453,11 +453,11 @@ int CMlxLoaderCommand::write_memory(uint8_t nad
             opp_time = delay;
         }
 
-        if (current_array_pos + *rcv_block_size <= data.size()) {
+        if (current_array_pos + rcv_block_size.value() <= data.size()) {
             if (auto ret = this->write_data(nad,
                                             std::vector < uint8_t >
                                             (data.begin() + current_array_pos,
-                                             data.begin() + current_array_pos + *rcv_block_size),
+                                             data.begin() + current_array_pos + rcv_block_size.value()),
                                             *opp_time); ret < 0) {
                 return ret;
             }
@@ -466,8 +466,8 @@ int CMlxLoaderCommand::write_memory(uint8_t nad
             return FAILURE;
         }
 
-        current_address += *rcv_block_size;
-        current_array_pos += *rcv_block_size;
+        current_address += rcv_block_size.value();
+        current_array_pos += rcv_block_size.value();
     }
     return SUCCESS;
 }
@@ -545,7 +545,11 @@ int CMlxLoaderCommand::execute_ram(uint8_t nad, uint32_t address, uint8_t& rload
     if (auto ret = this->parse_status_response(rcv, loader_state, rcv_block_size, opp_time); ret < 0) {
         return ret;
     }
-    rloader_state = *loader_state;
+    if (!loader_state.has_value()) {
+        set_last_error();
+        return FAILURE;
+    }
+    rloader_state = loader_state.value();
     return SUCCESS;
 }
 
@@ -576,7 +580,7 @@ int CMlxLoaderCommand::write_table(uint8_t nad, uint8_t table, const std::vector
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_WRITE_TABLE};
     std::back_inserter(snd) = table;
     std::back_inserter(snd) = 0xFF;
-    std::back_inserter(snd) = static_cast < uint8_t > ((data.size() >> 8U) & MASK_0X0F);
+    std::back_inserter(snd) = static_cast < uint8_t > ((data.size() >> 8U) & MASK_0XFF);
     std::back_inserter(snd) = static_cast < uint8_t > (data.size() & MASK_0XFF);
 
     std::vector < uint8_t > rcv;
@@ -591,16 +595,16 @@ int CMlxLoaderCommand::write_table(uint8_t nad, uint8_t table, const std::vector
         return ret;
     }
 
-    if (*opp_time == ZERO) {
+    if (opp_time.value_or(ZERO) == ZERO) {
         opp_time = delay;
     }
 
-    if (data.size() > *block_size) {
+    if (data.size() > block_size.value()) {
         set_last_error(ERR_MLX_LOADER_TOO_MUCH_DATA);
         return FAILURE;
     }
 
-    return this->write_data(nad, data, *opp_time);
+    return this->write_data(nad, data, opp_time.value());
 }
 
 int CMlxLoaderCommand::read_table(uint8_t nad,
@@ -779,9 +783,7 @@ int CMlxLoaderCommand::parse_status_response(const std::vector < uint8_t >& data
             /* loader state consists of 3 bits for MULAN3 devices
              * loader state consists of 2 bits for MULAN2 and MelexCM devices
              */
-            if (loader_state.has_value()) {
-                *loader_state = data[IDX_LOADER_STATE] & 0x7;
-            }
+            loader_state = data[IDX_LOADER_STATE] & 0x7;
             if ((data[IDX_LOADER_STATE] & 0x80) != 0) {
                 set_last_error_mlx_loader_mlx16((data[IDX_START_DATA] >> 4) & MASK_0X0F);
                 set_last_error_mlx_loader_mlx4(data[IDX_START_DATA] & MASK_0X0F);
