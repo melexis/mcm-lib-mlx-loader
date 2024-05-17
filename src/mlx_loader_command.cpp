@@ -477,8 +477,7 @@ int CMlxLoaderCommand::read_memory(uint8_t nad, uint32_t address, uint16_t lengt
 
     std::vector < uint8_t > snd = {SID_DATA_DUMP};
     if (memorytyp == MemoryType::Flash) {
-        std::back_inserter(snd) = static_cast < uint8_t >
-                                  (add_command_parity(CMD_READ_FLASH_OR_CRC | ((address >> 16U) & MASK_0X0F)));
+        std::back_inserter(snd) = add_command_parity(CMD_READ_FLASH_OR_CRC | ((address >> 16U) & MASK_0X0F));
     } else if (memorytyp == MemoryType::Eeprom) {
         std::back_inserter(snd) = CMD_READ_EEPROM;
     } else if (memorytyp == MemoryType::Ram) {
