@@ -345,7 +345,7 @@ int CMlxLoaderCommand::read_flash_crc(uint8_t nad
 
     snd = std::vector < uint8_t > {SID_DATA_DUMP};
     snd.push_back(static_cast < uint8_t > (add_command_parity(CMD_READ_FLASH_OR_CRC | ((address >> 16U) & MASK_0X0F))));
-    if (auto ret = set_adr_length(snd, address, length, MemoryType::Flash,  MemoryOperation::read);
+    if (auto ret = set_adr_length(snd, address, length, MemoryType::Flash, MemoryOperation::read);
         ret < 0) {
         return ret;
     }
