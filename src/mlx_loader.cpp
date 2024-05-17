@@ -32,3 +32,12 @@ CMlxLoader::CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr
     this->cmd_obj = std::make_shared < CMlxLoaderCommand > (this->tl_obj);
     this->ldr_camcu_obj = std::make_unique < CMlxLoaderCamcu > (this->cmd_obj);
 }
+
+int CMlxLoader::setup() {
+    this->tl_obj->switch_physical_layer(CMlxLoaderTransportLayer::lin);
+}
+
+
+// void CMlxLoader::fast_protocol(bool bo) {
+//      this->cmd_obj->switch_to_fast_protocol()
+// }
