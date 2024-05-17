@@ -138,7 +138,7 @@ class CMlxLoaderCommand {
      * @retval  -1   otherwise.
      */
     int switch_to_slow_protocol(uint8_t nad
-                                , uint32_t slow_baud) const;
+                                , uint16_t slow_baud) const;
 
     /** Request the chip to erase a part of the flash
      *
