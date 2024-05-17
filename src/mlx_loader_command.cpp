@@ -58,9 +58,7 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
             retval = SUCCESS;
         } else {
             uint8_t * epm_response = nullptr;
-
             retval = this->transport_layer()->ld_receive_message(nad, &epm_response);
-
             if (retval >= 0) {
                 size_t epm_resp_len = retval;
                 std::vector < uint8_t > rcv(epm_response, epm_response + epm_resp_len);
