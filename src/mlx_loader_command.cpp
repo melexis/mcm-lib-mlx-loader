@@ -235,7 +235,7 @@ int CMlxLoaderCommand::erase_flash(uint8_t nad
     if (auto ret = this->parse_status_response(rcv, loader_state, block_size, opp_time); ret < 0) {
         return ret;
     }
-    rloader_state = *loader_state;
+    rloader_state = loader_state.value_or(ZERO);
     return SUCCESS;
 }
 
@@ -253,7 +253,7 @@ int CMlxLoaderCommand::erase_entire_flash(uint8_t nad, uint16_t delay, uint8_t& 
     if (auto ret = this->parse_status_response(rcv, loader_state, block_size, opp_time); ret < 0) {
         return ret;
     }
-    rloader_state = loader_state.value();
+    rloader_state = loader_state.value_or(ZERO);
     return SUCCESS;
 }
 
@@ -282,7 +282,7 @@ int CMlxLoaderCommand::write_data(uint8_t nad, const std::vector < uint8_t >& da
     }
 
     if (!direct_response) {
-        std::optional < uint8_t > loader_state;
+        std::optional < uint8_t > loader_state = 0;
         std::optional < uint16_t > block_size = std::nullopt;
         std::optional < uint16_t > opp_time = std::nullopt;
         return this->status(nad, loader_state, block_size, opp_time);
@@ -449,7 +449,11 @@ int CMlxLoaderCommand::write_memory(uint8_t nad
             return ret;
         }
 
-        if (opp_time.value_or(ZERO) == ZERO) {
+        if ((!opp_time.has_value()) || (!rcv_block_size.has_value())) {
+            set_last_error(ERR_MLX_LOADER_VALUE_EXPECTED);
+            return FAILURE;
+        }
+        if (opp_time.value() == ZERO) {
             opp_time = delay;
         }
 
@@ -545,11 +549,8 @@ int CMlxLoaderCommand::execute_ram(uint8_t nad, uint32_t address, uint8_t& rload
     if (auto ret = this->parse_status_response(rcv, loader_state, rcv_block_size, opp_time); ret < 0) {
         return ret;
     }
-    if (!loader_state.has_value()) {
-        set_last_error();
-        return FAILURE;
-    }
-    rloader_state = loader_state.value();
+
+    rloader_state = loader_state.value_or(ZERO);
     return SUCCESS;
 }
 
@@ -595,7 +596,12 @@ int CMlxLoaderCommand::write_table(uint8_t nad, uint8_t table, const std::vector
         return ret;
     }
 
-    if (opp_time.value_or(ZERO) == ZERO) {
+    if ((!opp_time.has_value()) || (!block_size.has_value())) {
+        set_last_error(ERR_MLX_LOADER_VALUE_EXPECTED);
+        return FAILURE;
+    }
+
+    if (opp_time.value() == ZERO) {
         opp_time = delay;
     }
 
