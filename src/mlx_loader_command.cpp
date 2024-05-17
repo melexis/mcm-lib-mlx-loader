@@ -233,7 +233,7 @@ int CMlxLoaderCommand::erase_flash(uint8_t nad
     if (auto ret = this->parse_status_response(rcv, loader_state, block_size, opp_time); ret < 0) {
         return ret;
     }
-    rloader_state = loader_state.value_or(ZERO);
+    rloader_state = loader_state.value_or(0xFFu);
     return SUCCESS;
 }
 
@@ -351,7 +351,7 @@ int CMlxLoaderCommand::read_flash_crc(uint8_t nad
     }
 
     rcv.clear();
-    if (auto ret = send_and_verify(nad, snd, rcv); ret < 0) {
+    if (auto ret = send_and_verify(nad, snd, rcv, delay); ret < 0) {
         return ret;
     }
 
@@ -664,13 +664,8 @@ int CMlxLoaderCommand::set_adr_length(std::vector < uint8_t > &snd,
     std::back_inserter(snd) = static_cast < uint8_t > (address & MASK_0XFF);
 
     if (memory_operation == MemoryOperation::read || memory_operation == MemoryOperation::write) {
-        if (memory_type == MemoryType::Flash) {
-            std::back_inserter(snd) = static_cast < uint8_t > ((length >> 8U) & MASK_0XFF);
-            std::back_inserter(snd) = static_cast < uint8_t > (length & MASK_0XFF);
-        } else if (memory_type == MemoryType::Ram || memory_type == MemoryType::Eeprom) {
-            std::back_inserter(snd) = static_cast < uint8_t > ((length >> 8U) & MASK_0X0F);
-            std::back_inserter(snd) = static_cast < uint8_t > (length & MASK_0XFF);
-        }
+        std::back_inserter(snd) = static_cast < uint8_t > ((length >> 8U) & MASK_0XFF);
+        std::back_inserter(snd) = static_cast < uint8_t > (length & MASK_0XFF);
     } else if (memory_operation == MemoryOperation::erase) {
         if (memory_type == MemoryType::Flash) {
             std::back_inserter(snd) = (((length >> 8U) & MASK_0X0F) | ((address >> 12U) & MASK_0XF0));
