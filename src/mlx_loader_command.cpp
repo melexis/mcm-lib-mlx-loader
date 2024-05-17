@@ -624,7 +624,7 @@ int CMlxLoaderCommand::read_table(uint8_t nad,
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_READ_TABLE};
     std::back_inserter(snd) = table;
     std::back_inserter(snd) = 0xFF;
-    std::back_inserter(snd) = static_cast < uint8_t > ((length >> 8U) & MASK_0X0F);
+    std::back_inserter(snd) = static_cast < uint8_t > ((length >> 8U) & MASK_0XFF);
     std::back_inserter(snd) = static_cast < uint8_t > (length & MASK_0XFF);
 
     std::vector < uint8_t > rcv;
