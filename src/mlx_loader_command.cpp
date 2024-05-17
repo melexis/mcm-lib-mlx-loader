@@ -768,6 +768,8 @@ int CMlxLoaderCommand::parse_status_response(const std::vector < uint8_t >& data
     constexpr uint8_t IDX_START_DATA = 2;
     constexpr uint8_t IDX_SIZE = 2;
     constexpr uint8_t IDX_TIME = 4;
+    constexpr uint8_t MASK_ERROR_BIT = 0x80;
+    constexpr uint8_t MASK_LOADER_STATE = 0x07;
     switch (data.size()) {
         case 2:
             if (loader_state.has_value()) {
@@ -780,9 +782,9 @@ int CMlxLoaderCommand::parse_status_response(const std::vector < uint8_t >& data
              * loader state consists of 2 bits for MULAN2 and MelexCM devices
              */
             if (loader_state.has_value()) {
-                *loader_state = data[IDX_LOADER_STATE] & 0x7;
+                *loader_state = data[IDX_LOADER_STATE] & MASK_LOADER_STATE;
             }
-            if ((data[IDX_LOADER_STATE] & 0x80) != 0) {
+            if ((data[IDX_LOADER_STATE] & MASK_ERROR_BIT) != 0) {
                 set_last_error_mlx_loader_mlx16((data[IDX_START_DATA] >> 4) & MASK_0X0F);
                 set_last_error_mlx_loader_mlx4(data[IDX_START_DATA] & MASK_0X0F);
             } else {
