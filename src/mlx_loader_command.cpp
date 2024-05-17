@@ -450,6 +450,11 @@ int CMlxLoaderCommand::write_memory(uint8_t nad,
             opp_time = delay;
         }
 
+        if (!rcv_block_size.has_value()) {
+            set_last_error(ERR_MLX_LOADER_VALUE_EXPECTED);
+            return FAILURE;
+        }
+
         if (current_array_pos + rcv_block_size.value() <= data.size()) {
             if (auto ret = this->write_data(nad,
                                             std::vector < uint8_t >
@@ -588,13 +593,13 @@ int CMlxLoaderCommand::write_table(uint8_t nad, uint8_t table, const std::vector
         return ret;
     }
 
-    if ((!opp_time.has_value()) || (!block_size.has_value())) {
-        set_last_error(ERR_MLX_LOADER_VALUE_EXPECTED);
-        return FAILURE;
+    if (opp_time.value_or(ZERO) == ZERO) {
+        opp_time = delay;
     }
 
-    if (opp_time.value() == ZERO) {
-        opp_time = delay;
+    if (!block_size.has_value()) {
+        set_last_error(ERR_MLX_LOADER_VALUE_EXPECTED);
+        return FAILURE;
     }
 
     if (data.size() > block_size.value()) {
