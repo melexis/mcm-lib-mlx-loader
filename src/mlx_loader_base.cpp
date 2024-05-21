@@ -58,6 +58,9 @@ int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, const intelhex::hex_dat
     return FAILURE;
 }
 
+int CMlxLoaderBase::verify_nvmemory_by_hex(uint8_t nad, const intelhex::hex_data& rhex_data) {
+    return FAILURE;
+};
 // int CMlxLoaderCamcu::write_nvmemory(uint8_t nad, const intelhex::hex_data& flash_hex) {
 //     if (this->mlxchip == nullptr) {
 //         set_last_error(ERR_BTL_CHIP_NOT_SUPPORTED);

@@ -59,7 +59,7 @@ class CMlxLoaderBase {
      * @retval  0   operation was successful.
      * @retval  -1  otherwise.
      */
-    virtual int teardown(uint8_t nad) final;
+    int teardown(uint8_t nad);
 
     /** Unlock a flash read/write protected device
      *
@@ -68,7 +68,7 @@ class CMlxLoaderBase {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    virtual int unlock_device(uint8_t nad, const std::vector < uint8_t >& prot_key) final;
+    int unlock_device(uint8_t nad, const std::vector < uint8_t >& prot_key);
 
     /** Upload a new application to the flash memory of a chip
      *
@@ -105,7 +105,7 @@ class CMlxLoaderBase {
      * @retval  >=  operation was successful.
      * @retval  -1  otherwise.
      */
-    virtual int verify_flash(uint8_t nad, const intelhex::hex_data& flash_hex) final;
+    int verify_flash(uint8_t nad, const intelhex::hex_data& flash_hex);
 
     /**  Read EEPROM/NVRAM content
      *
@@ -116,8 +116,8 @@ class CMlxLoaderBase {
      * @retval  >=  operation was successful.
      * @retval  -1  otherwise.
      */
-    virtual int read_nvmemory(uint8_t nad, uint32_t start_addr, uint16_t nr_bytes,
-                              std::vector < uint8_t >& rdata) final;
+    int read_nvmemory(uint8_t nad, uint32_t start_addr, uint16_t nr_bytes,
+                      std::vector < uint8_t >& rdata);
 
     /**   Verify the EEPROM/NVRAM content
      *
@@ -127,7 +127,7 @@ class CMlxLoaderBase {
      * @retval  >=  operation was successful.
      * @retval  -1  otherwise.
      */
-    virtual int verify_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& rdata) final;
+    int verify_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& rdata);
 
     /**   Read the EEPROM/NVRAM content and write to a hex container
      *
@@ -136,7 +136,7 @@ class CMlxLoaderBase {
      * @retval  >=  operation was successful.
      * @retval  -1  otherwise.
      */
-    virtual int read_nvmemory_to_hex(uint8_t nad, intelhex::hex_data& rhex_data) final;
+    int read_nvmemory_to_hex(uint8_t nad, intelhex::hex_data& rhex_data);
 
     /**    Write EEPROM/NVRAM memory using a given hex container
      *
@@ -145,7 +145,7 @@ class CMlxLoaderBase {
      * @retval  >=  operation was successful.
      * @retval  -1  otherwise.
      */
-    virtual int write_nvmemory_from_hex(uint8_t nad, const intelhex::hex_data& rhex_data) final;
+    int write_nvmemory_from_hex(uint8_t nad, const intelhex::hex_data& rhex_data);
 
     /**    Verify the EEPROM/NVRAM content with the content from a hex file
      *
@@ -154,7 +154,7 @@ class CMlxLoaderBase {
      * @retval  >=  operation was successful.
      * @retval  -1  otherwise.
      */
-    virtual int verify_nvmemory_by_hex(uint8_t nad, const intelhex::hex_data& rhex_data) final;
+    int verify_nvmemory_by_hex(uint8_t nad, const intelhex::hex_data& rhex_data);
 
     /** getter for the loader command object
      *
