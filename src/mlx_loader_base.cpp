@@ -20,7 +20,10 @@
  */
 #include "./error_handler.h"
 #include "mlx_loader_base.hpp"
+#include "constants.hpp"
 
+using constants::FAILURE;
+using constants::SUCCESS;
 
 CMlxLoaderBase::CMlxLoaderBase(std::shared_ptr < CMlxLoaderCommand > command_obj) :
     cmd_obj(std::move(command_obj)) { }
@@ -35,10 +38,25 @@ int CMlxLoaderBase::unlock_device(uint8_t nad, const std::vector < uint8_t >& pr
     return this->command()->set_key(nad, this->unlock_key);
 }
 
-int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, const intelhex::hex_data& flash_hex) {
-    return SUCCESS;
+int CMlxLoaderBase::verify_flash(uint8_t nad, const intelhex::hex_data& flash_hex) {
+    return FAILURE;
 }
 
+int CMlxLoaderBase::read_nvmemory(uint8_t nad, uint32_t start_addr, uint16_t nr_bytes, std::vector < uint8_t >& rdata) {
+    return FAILURE;
+}
+
+int CMlxLoaderBase::verify_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& rdata) {
+    return FAILURE;
+}
+
+int CMlxLoaderBase::read_nvmemory_to_hex(uint8_t nad, intelhex::hex_data& rhex_data) {
+    return FAILURE;
+}
+
+int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, const intelhex::hex_data& rhex_data) {
+    return FAILURE;
+}
 
 // int CMlxLoaderCamcu::write_nvmemory(uint8_t nad, const intelhex::hex_data& flash_hex) {
 //     if (this->mlxchip == nullptr) {

@@ -53,6 +53,23 @@ class CMlxLoaderBase {
                       uint16_t project_id,
                       const std::vector < uint8_t >& prot_key) = 0;
 
+    /** teardown the bootloader
+     *
+     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @retval  0   operation was successful.
+     * @retval  -1  otherwise.
+     */
+    virtual int teardown(uint8_t nad) final;
+
+    /** Unlock a flash read/write protected device
+     *
+     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @param[in]  prot_key  value of the protection key to be used.
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    virtual int unlock_device(uint8_t nad, const std::vector < uint8_t >& prot_key) final;
+
     /** Upload a new application to the flash memory of a chip
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
@@ -81,23 +98,6 @@ class CMlxLoaderBase {
      */
     virtual int write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const = 0;
 
-    /** teardown the bootloader
-     *
-     * @param[in]  nad  slave node address to setup the bootloader for.
-     * @retval  0   operation was successful.
-     * @retval  -1  otherwise.
-     */
-    virtual int teardown(uint8_t nad) final;
-
-    /** Unlock a flash read/write protected device
-     *
-     * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  prot_key  value of the protection key to be used.
-     * @retval  >=0  operation was successful.
-     * @retval  -1  otherwise.
-     */
-    virtual int unlock_device(uint8_t nad, const std::vector < uint8_t >& prot_key) final;
-
     /** Verify the flash content of a chip
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
@@ -116,7 +116,8 @@ class CMlxLoaderBase {
      * @retval  >=  operation was successful.
      * @retval  -1  otherwise.
      */
-    virtual int read_nvmemory(uint8_t nad, uint32_t start_addr, uint16_t nr_bytes, std::vector < uint8_t >& rdata) final;
+    virtual int read_nvmemory(uint8_t nad, uint32_t start_addr, uint16_t nr_bytes,
+                              std::vector < uint8_t >& rdata) final;
 
     /**   Verify the EEPROM/NVRAM content
      *
