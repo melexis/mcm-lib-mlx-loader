@@ -121,8 +121,8 @@ int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_
         return FAILURE;
     }
 
-    auto start_addr = flash_hex.min_address();
-    uint16_t length = flash_hex.max_address() + 1 - start_addr;
+    uint32_t start_addr = flash_hex.min_address();
+    uint32_t length = flash_hex.max_address() + 1 - start_addr;
 
     constexpr uint16_t delay = 100;
     uint16_t rcrc_value {};
