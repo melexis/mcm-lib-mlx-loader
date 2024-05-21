@@ -30,7 +30,7 @@ int CMlxLoaderBase::teardown(uint8_t nad) {
     return SUCCESS;
 }
 
-int CMlxLoaderBase::unlock_device(uint8_t nad, const std::vector < uint8_t > prot_key) {
+int CMlxLoaderBase::unlock_device(uint8_t nad, const std::vector < uint8_t >& prot_key) {
     this->unlock_key = prot_key;
     return this->command()->set_key(nad, this->unlock_key);
 }

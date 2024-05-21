@@ -105,6 +105,7 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& flash_hex) con
 
     return this->command()->write_flash(nad, start_addr, content, this->mlxchip->memories.flash->length);
 }
+
 int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_hex) const {
     if (this->mlxchip == nullptr) {
         set_last_error(ERR_BTL_CHIP_NOT_SUPPORTED);
@@ -122,7 +123,7 @@ int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_
     }
 
     uint32_t start_addr = flash_hex.min_address();
-    auto length = static_cast<uint16_t>(flash_hex.max_address() + 1 - start_addr);
+    auto length = static_cast < uint16_t > (flash_hex.max_address() + 1 - start_addr);
 
     constexpr uint16_t delay = 100;
     uint16_t rcrc_value {};

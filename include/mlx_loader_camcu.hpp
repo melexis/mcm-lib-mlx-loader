@@ -56,7 +56,7 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int write_flash(uint8_t nad, intelhex::hex_data& hex_data) const;
+    int write_flash(uint8_t nad, intelhex::hex_data& hex_data) const override;
 
     /**  verify the flash cs memory of the connected ic
      *
@@ -65,7 +65,7 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_hex) const;
+    int verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_hex) const override;
 
     /**  Write EEPROM content
      *
@@ -75,7 +75,7 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const;
+    int write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const override;
 
  private:
     /**   # write programming keys
