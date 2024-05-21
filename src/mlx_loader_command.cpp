@@ -31,8 +31,22 @@
 #include <iomanip>
 
 #include "./error_handler.h"
-
 #include "mlx_loader_command.hpp"
+#include "constants.hpp"
+
+using constants::FAILURE;
+using constants::SUCCESS;
+
+using constants::ZERO;
+using constants::ONE;
+
+using constants::MASK_0XFF;
+using constants::MASK_0X0F;
+using constants::MASK_0XF0;
+using constants::MASK_0XFFFF;
+using constants::MASK_0x0FFD;
+using constants::MASK_0x0FFF;
+using constants::MASK_0xFFFFF;
 
 CMlxLoaderCommand::CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer > transport_obj) :
     tl_obj(std::move(transport_obj)),

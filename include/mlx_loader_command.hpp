@@ -29,11 +29,6 @@
 #include <optional>
 #include "mlx_loader_transport_layer.hpp"
 
-#include "constants.hpp"
-
-using constants::FAILURE;
-using constants::SUCCESS;
-
 class CMlxLoaderCommand {
  public:
     enum class LoaderPlatform {
@@ -508,17 +503,6 @@ class CMlxLoaderCommand {
     static constexpr uint8_t PROT_EXT_CMD_ERASE_ENTIRE_FLASH = 0xF0u;
 
     static constexpr uint8_t IDX_RSID = 0U;
-
-    static constexpr uint8_t ZERO = 0U;
-    static constexpr uint8_t ONE = 1u;
-
-    static constexpr uint8_t MASK_0XFF = 0xFFU;
-    static constexpr uint8_t MASK_0X0F = 0x0FU;
-    static constexpr uint8_t MASK_0XF0 = 0xF0U;
-    static constexpr uint16_t MASK_0XFFFF = 0xFFFFU;
-    static constexpr uint16_t MASK_0x0FFD = 0x0FFDU;
-    static constexpr uint16_t MASK_0x0FFF = 0x0FFFU;
-    static constexpr uint32_t MASK_0xFFFFF = 0x000FFFFFU;
 };
 
 #endif  // MLX_LOADER_COMMAND_HPP_

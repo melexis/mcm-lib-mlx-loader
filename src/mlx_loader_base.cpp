@@ -35,3 +35,35 @@ int CMlxLoaderBase::unlock_device(uint8_t nad, const std::vector < uint8_t > pro
     return this->command()->set_key(nad, this->unlock_key);
 }
 
+int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, const intelhex::hex_data& flash_hex) {
+    return SUCCESS;
+}
+
+
+// int CMlxLoaderCamcu::write_nvmemory(uint8_t nad, const intelhex::hex_data& flash_hex) {
+//     if (this->mlxchip == nullptr) {
+//         set_last_error(ERR_BTL_CHIP_NOT_SUPPORTED);
+//         return FAILURE;
+//     }
+
+//     if (flash_hex.max_address() <= this->mlxchip->memories.nv_memory->start) {
+//         set_last_error(ERR_BTL_ADDRESS_NOT_MATCH);
+//         return FAILURE;
+//     }
+//     size_t eeprom_wr_len = chip_info->memories.nv_memory->writeable;
+//     if (flash_hex.min_address() >= (this->mlxchip->memories.nv_memory->start + eeprom_wr_len)) {
+//         set_last_error(ERR_BTL_ADDRESS_NOT_MATCH);
+//         return FAILURE;
+//     }
+
+//     if (write_prog_keys(nad) == FAILURE) {
+//         return FAILURE;
+//     }
+
+
+//     return this->command()->write_eeprom(nad,
+//                                          start_addr,
+//                                          data,
+//                                          this->mlxchip->memories.nv_memory->page,
+//                                          this->mlxchip->memories.nv_memory->write_time);
+// }

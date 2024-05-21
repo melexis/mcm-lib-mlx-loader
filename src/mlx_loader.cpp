@@ -26,6 +26,10 @@
 #include "./error_handler.h"
 
 #include "mlx_loader.hpp"
+#include "constants.hpp"
+
+using constants::FAILURE;
+using constants::SUCCESS;
 
 CMlxLoader::CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr < CFastProtocol > fast_obj) {
     this->tl_obj = std::make_shared < CMlxLoaderTransportLayer > (lin_obj, fast_obj);
@@ -33,8 +37,9 @@ CMlxLoader::CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr
     this->ldr_camcu_obj = std::make_unique < CMlxLoaderCamcu > (this->cmd_obj);
 }
 
-int CMlxLoader::setup() {
+int CMlxLoader::setup() const {
     this->tl_obj->switch_physical_layer(CMlxLoaderTransportLayer::lin);
+    return SUCCESS;
 }
 
 

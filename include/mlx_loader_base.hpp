@@ -22,6 +22,7 @@
 #ifndef MLX_LOADER_BASE_HPP_
 #define MLX_LOADER_BASE_HPP_
 
+#include <intelhex.h>
 #include <cstdint>
 #include <memory>
 #include <utility>
@@ -63,6 +64,8 @@ class CMlxLoaderBase {
     virtual int teardown(uint8_t nad);
 
     virtual int unlock_device(uint8_t nad, const std::vector < uint8_t > prot_key);
+
+    int write_nvmemory_from_hex(uint8_t nad, const intelhex::hex_data& flash_hex);
     /** getter for the loader command object
      *
      * @returns currently used loader command object.
