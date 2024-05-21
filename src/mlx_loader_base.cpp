@@ -67,3 +67,4 @@ int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, const intelhex::hex_dat
 //                                          this->mlxchip->memories.nv_memory->page,
 //                                          this->mlxchip->memories.nv_memory->write_time);
 // }
+

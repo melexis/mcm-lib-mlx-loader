@@ -36,6 +36,6 @@ namespace constants {
     static constexpr uint16_t MASK_0x0FFD = 0x0FFDU;
     static constexpr uint16_t MASK_0x0FFF = 0x0FFFU;
     static constexpr uint32_t MASK_0xFFFFF = 0x000FFFFFU;
-};
+}; // namespace constants
 
 #endif  // CONSTANTS_HPP_

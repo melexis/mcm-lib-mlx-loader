@@ -126,7 +126,7 @@ int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_
 
     constexpr uint16_t delay = 100;
     uint16_t rcrc_value {};
-    if ( auto ret = this->command()->read_flash_crc(nad, start_addr, length, delay, rcrc_value); ret < 0) {
+    if (auto ret = this->command()->read_flash_crc(nad, start_addr, length, delay, rcrc_value); ret < 0) {
         return ret;
     }
 
@@ -181,7 +181,8 @@ int CMlxLoaderCamcu::write_prog_keys(uint8_t nad) const {
                   [&](
                       uint16_t element) {
         for (size_t i = 0; i < sizeof(uint16_t); ++i) {
-            *(prog_keys_u8_Iter++) = static_cast < uint8_t > ((element >> (8 * (sizeof(uint16_t) - 1 - i))) & MASK_0XFF);
+            *(prog_keys_u8_Iter++) =
+                static_cast < uint8_t > ((element >> (8 * (sizeof(uint16_t) - 1 - i))) & MASK_0XFF);
         }
     });
 
