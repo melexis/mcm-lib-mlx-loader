@@ -47,12 +47,12 @@ int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, const intelhex::hex_dat
 //     }
 
 //     if (flash_hex.max_address() <= this->mlxchip->memories.nv_memory->start) {
-//         set_last_error(ERR_BTL_ADDRESS_NOT_MATCH);
+//         set_last_error(ERR_MLX_ADDRESS_NOT_MATCH);
 //         return FAILURE;
 //     }
 //     size_t eeprom_wr_len = chip_info->memories.nv_memory->writeable;
 //     if (flash_hex.min_address() >= (this->mlxchip->memories.nv_memory->start + eeprom_wr_len)) {
-//         set_last_error(ERR_BTL_ADDRESS_NOT_MATCH);
+//         set_last_error(ERR_MLX_ADDRESS_NOT_MATCH);
 //         return FAILURE;
 //     }
 

@@ -75,7 +75,7 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data);
+    int write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const;
 
  private:
     /**   # write programming keys

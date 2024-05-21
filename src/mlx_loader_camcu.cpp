@@ -52,7 +52,7 @@ int CMlxLoaderCamcu::setup(uint8_t nad,
     }
 
     if (this->mlxchip->bootloaders.lin_loader == nullptr) {
-        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
+        set_last_error(ERR_MLX_CHIP_NO_SUPPORT_PROTOCOL);
         return FAILURE;
     }
 
@@ -71,12 +71,12 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& flash_hex) con
     }
 
     if (flash_hex.max_address() <= this->mlxchip->memories.flash->start) {
-        set_last_error(ERR_BTL_ADDRESS_NOT_MATCH);
+        set_last_error(ERR_MLX_ADDRESS_NOT_MATCH);
         return FAILURE;
     }
 
     if (flash_hex.min_address() >= (this->mlxchip->memories.flash->start + mlxchip->memories.flash->length)) {
-        set_last_error(ERR_BTL_ADDRESS_NOT_MATCH);
+        set_last_error(ERR_MLX_ADDRESS_NOT_MATCH);
         return FAILURE;
     }
 
@@ -112,12 +112,12 @@ int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_
     }
 
     if (flash_hex.max_address() <= this->mlxchip->memories.flash->start) {
-        set_last_error(ERR_BTL_ADDRESS_NOT_MATCH);
+        set_last_error(ERR_MLX_ADDRESS_NOT_MATCH);
         return FAILURE;
     }
 
     if (flash_hex.min_address() >= (this->mlxchip->memories.flash->start + mlxchip->memories.flash->length)) {
-        set_last_error(ERR_BTL_ADDRESS_NOT_MATCH);
+        set_last_error(ERR_MLX_ADDRESS_NOT_MATCH);
         return FAILURE;
     }
 
@@ -144,20 +144,20 @@ int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_
     return SUCCESS;
 }
 
-int CMlxLoaderCamcu::write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) {
+int CMlxLoaderCamcu::write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const {
     if (this->mlxchip == nullptr) {
         set_last_error(ERR_BTL_CHIP_NOT_SUPPORTED);
         return FAILURE;
     }
 
     if (start_addr < this->mlxchip->memories.nv_memory->start) {
-        set_last_error(ERR_BTL_ADDRESS_NOT_MATCH);
+        set_last_error(ERR_MLX_ADDRESS_NOT_MATCH);
         return FAILURE;
     }
 
     if ((start_addr + data.size()) >
         (this->mlxchip->memories.nv_memory->start + this->mlxchip->memories.nv_memory->length)) {
-        set_last_error(ERR_BTL_ADDRESS_NOT_MATCH);
+        set_last_error(ERR_MLX_ADDRESS_NOT_MATCH);
         return FAILURE;
     }
 
@@ -178,8 +178,7 @@ int CMlxLoaderCamcu::write_prog_keys(uint8_t nad) const {
     auto prog_keys_u8_Iter = prog_keys_u8.begin();
     std::for_each(this->mlxchip->bootloaders.lin_loader->prog_keys.begin(),
                   this->mlxchip->bootloaders.lin_loader->prog_keys.end(),
-                  [&](
-                      uint16_t element) {
+                  [&](uint16_t element) {
         for (size_t i = 0; i < sizeof(uint16_t); ++i) {
             *(prog_keys_u8_Iter++) =
                 static_cast < uint8_t > ((element >> (8 * (sizeof(uint16_t) - 1 - i))) & MASK_0XFF);
