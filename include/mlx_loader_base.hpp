@@ -40,14 +40,20 @@ class CMlxLoaderBase {
     /** setup the bootloader
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  project_id  Unique ID that determines the chip.
-     * @param[in]  prot_key  value of the protection key to be used.
-     * @retval  >=0  operation was successful.
+     * @param[in]  enter_prog_resp  enter programming mode extra info received from slave.
+     * @param[in]  enter_prog_resp_len  length of the `enter_prog_resp`.
+     * @param[in]  prot_key value of the protection key to be used. Nullptr if no key to be used.
+     * @param[in]  prot_key_len  length of the `prot_key`.
+     * @retval  0   operation was successful.
      * @retval  -1  otherwise.
      */
     virtual int setup(uint8_t nad,
-                      uint16_t project_id,
-                      const std::vector < uint8_t >& prot_key) = 0;
+                      uint8_t * enter_prog_resp,
+                      size_t enter_prog_resp_len,
+                      std::shared_ptr < uint8_t * > prot_keys,
+                      size_t prot_keys_len) = 0;
+
+
 
     /** teardown the bootloader
      *

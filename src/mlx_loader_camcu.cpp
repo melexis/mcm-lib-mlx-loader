@@ -22,6 +22,7 @@
 #include <utility>
 #include <numeric>
 #include <algorithm>
+#include <cstring>
 
 #include "./error_handler.h"
 #include "./mlx_chips.hpp"
@@ -38,8 +39,19 @@ CMlxLoaderCamcu::CMlxLoaderCamcu(std::shared_ptr < CMlxLoaderCommand > command_o
     CMlxLoaderBase(std::move(command_obj)) {}
 
 int CMlxLoaderCamcu::setup(uint8_t nad,
-                           uint16_t project_id,
-                           const std::vector < uint8_t >& unlock_key) {
+                           uint8_t * enter_prog_resp,
+                           size_t enter_prog_resp_len,
+                           std::shared_ptr < uint8_t * > prot_keys,
+                           size_t prot_keys_len) {
+
+    if (enter_prog_resp_len < sizeof(uint16_t)) {
+        set_last_error(ERR_MLX_LOADER_LENGTH_INCORRECT);
+        return FAILURE;
+    }
+
+    uint16_t project_id {};
+    std::memcpy(&project_id, enter_prog_resp, sizeof(project_id));
+
     this->mlxchip = get_camcu_chip(project_id);
 
     if (this->mlxchip == nullptr) {
@@ -48,10 +60,16 @@ int CMlxLoaderCamcu::setup(uint8_t nad,
     }
 
     if (this->mlxchip->bootloaders.lin_loader == nullptr) {
-        set_last_error(ERR_MLX_CHIP_NO_SUPPORT_PROTOCOL);
+        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
         return FAILURE;
     }
 
+    if (prot_keys == nullptr || *prot_keys == nullptr) {
+        set_last_error(ERR_MLX_PARAM_INCORRECT);
+        return FAILURE;
+    }
+
+    std::vector < uint8_t > unlock_key(*prot_keys, *prot_keys + prot_keys_len);
     this->unlock_key = unlock_key;
 
     this->has_write_data_lin_direct_response = this->mlxchip->bootloaders.lin_loader->write_data_lin_resp;
@@ -62,7 +80,7 @@ int CMlxLoaderCamcu::setup(uint8_t nad,
 
 int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& flash_hex) const {
     if (this->mlxchip == nullptr) {
-        set_last_error(ERR_BTL_CHIP_NOT_SUPPORTED);
+        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
         return FAILURE;
     }
 
@@ -104,7 +122,7 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& flash_hex) con
 
 int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_hex) const {
     if (this->mlxchip == nullptr) {
-        set_last_error(ERR_BTL_CHIP_NOT_SUPPORTED);
+        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
         return FAILURE;
     }
 
@@ -143,7 +161,7 @@ int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_
 
 int CMlxLoaderCamcu::write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const {
     if (this->mlxchip == nullptr) {
-        set_last_error(ERR_BTL_CHIP_NOT_SUPPORTED);
+        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
         return FAILURE;
     }
 
