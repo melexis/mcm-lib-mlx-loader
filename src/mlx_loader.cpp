@@ -27,6 +27,7 @@
 
 #include "mlx_loader.hpp"
 #include "constants.hpp"
+#include "utilities.hpp"
 
 using constants::FAILURE;
 using constants::SUCCESS;
@@ -40,5 +41,12 @@ CMlxLoader::CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr
 int CMlxLoader::setup() const {
     this->tl_obj->switch_physical_layer(CMlxLoaderTransportLayer::lin);
     return SUCCESS;
+}
+
+int CMlxLoader::load_hex_file(const std::string& pathname) {
+    if( auto result = utilities::load_hex_file(pathname, hexfile); result >= 0 ) {
+        hexpath = pathname;
+    }
+    return constants::SUCCESS;
 }
 

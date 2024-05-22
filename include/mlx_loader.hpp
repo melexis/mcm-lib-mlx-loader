@@ -25,6 +25,8 @@
 #include <cstdint>
 #include <memory>
 #include <utility>
+#include <string>
+#include "intelhex.h"
 #include "fast_protocol.hpp"
 #include "lin_protocol.hpp"
 #include "mlx_loader_transport_layer.hpp"
@@ -67,7 +69,12 @@ class CMlxLoader {
         return this->ldr_camcu_obj.get();
     }
 
+    int verify_nvmemory_by_hex(const std::string& hex_file);
+
+    int load_hex_file(const std::string& pathname);
  private:
+    intelhex::hex_data hexfile{};
+    std::string hexpath {};
     std::shared_ptr < CMlxLoaderTransportLayer > tl_obj {};
     std::shared_ptr < CMlxLoaderCommand > cmd_obj {};
     std::shared_ptr < CMlxLoaderCamcu > ldr_camcu_obj {};
