@@ -585,7 +585,7 @@ int CMlxLoaderCommand::exist_table(uint8_t nad, uint8_t table, uint8_t& rloader_
 }
 
 int CMlxLoaderCommand::write_table(uint8_t nad, uint8_t table, const std::vector < uint8_t >& data,
-                                   uint32_t delay) const {
+                                   uint32_t delay) const noexcept {
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_WRITE_TABLE};
     std::back_inserter(snd) = table;
     std::back_inserter(snd) = 0xFF;
