@@ -22,11 +22,11 @@
 #ifndef MLX_LOADER_COMMAND_HPP_
 #define MLX_LOADER_COMMAND_HPP_
 
-#include <stdbool.h>
 #include <cstdint>
 #include <memory>
 #include <vector>
 #include <optional>
+
 #include "mlx_loader_transport_layer.hpp"
 
 class CMlxLoaderCommand {

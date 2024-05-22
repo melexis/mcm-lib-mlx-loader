@@ -19,18 +19,14 @@
  * @details implementations of the Melexis loader camcu class.
  */
 
-#include <cstdint>
 #include <utility>
-#include <vector>
 #include <numeric>
 #include <algorithm>
 
 #include "./error_handler.h"
-
 #include "./mlx_chips.hpp"
 #include "mlx_loader_camcu.hpp"
 #include "crc.hpp"
-
 #include "constants.hpp"
 
 using constants::FAILURE;

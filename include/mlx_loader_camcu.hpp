@@ -22,11 +22,9 @@
 #ifndef MLX_LOADER_CAMCU_HPP_
 #define MLX_LOADER_CAMCU_HPP_
 
-#include <stdbool.h>
 #include <intelhex.h>
 #include <cstdint>
 #include <memory>
-#include <utility>
 #include <vector>
 
 #include "mlx_loader_base.hpp"

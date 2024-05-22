@@ -22,7 +22,6 @@
 #ifndef MLX_LOADER_TRANSPORT_LAYER_HPP_
 #define MLX_LOADER_TRANSPORT_LAYER_HPP_
 
-#include <stdbool.h>
 #include <cstdint>
 #include <memory>
 #include <utility>

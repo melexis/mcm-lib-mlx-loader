@@ -24,14 +24,10 @@
 
 #include <intelhex.h>
 #include <cstdint>
-#include <memory>
-#include <utility>
 #include <vector>
-#include "mlx_loader_command.hpp"
-#include "constants.hpp"
+#include <memory>
 
-using constants::FAILURE;
-using constants::SUCCESS;
+#include "mlx_loader_command.hpp"
 
 class CMlxLoaderBase {
  public:

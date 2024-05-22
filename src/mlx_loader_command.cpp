@@ -20,12 +20,9 @@
  */
 #include <string.h>
 #include <chrono>
-#include <cstdint>
-#include <memory>
 #include <thread>
 #include <utility>
 #include <array>
-#include <vector>
 #include <algorithm>
 #include <iostream>
 #include <iomanip>
