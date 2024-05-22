@@ -18,17 +18,17 @@
  *
  * @details declarations of Common utility function.
  */
-#ifndef UTILITIES_HPP
-#define UTILITIES_HPP
+#ifndef UTILITIES_HPP_
+#define UTILITIES_HPP_
 
+#include "./error_handler.h"
 #include <intelhex.h>
 #include <string>
 #include <sys/stat.h>
-#include "./error_handler.h"
 #include "constants.hpp"
 
 namespace utilities {
-    //this function can also be used in the ppm bootloader. The function has therefore been outsourced
+    // this function can also be used in the ppm bootloader. The function has therefore been outsourced
     int load_hex_file(const std::string& pathname,  intelhex::hex_data&  rhex_file) {
         struct stat buffer;
         if (stat(pathname.c_str(), &buffer) == 0) {
@@ -40,6 +40,6 @@ namespace utilities {
         }
         return constants::SUCCESS;
     }
-}
+};  // namespace utilities
 
-#endif // UTILITIES_HPP
+#endif  // UTILITIES_HPP_

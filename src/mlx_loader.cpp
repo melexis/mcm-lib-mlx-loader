@@ -44,7 +44,7 @@ int CMlxLoader::setup() const {
 }
 
 int CMlxLoader::load_hex_file(const std::string& pathname) {
-    if( auto result = utilities::load_hex_file(pathname, hexfile); result >= 0 ) {
+    if (auto result = utilities::load_hex_file(pathname, hexfile); result >= 0) {
         hexpath = pathname;
     }
     return constants::SUCCESS;
