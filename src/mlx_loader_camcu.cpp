@@ -76,8 +76,8 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& flash_hex) con
         return FAILURE;
     }
 
-    if (write_prog_keys(nad) == FAILURE) {
-        return FAILURE;
+    if (auto ret = write_prog_keys(nad); ret < 0) {
+        return ret;
     }
 
     auto start_addr = flash_hex.min_address();
