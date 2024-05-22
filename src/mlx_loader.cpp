@@ -42,7 +42,3 @@ int CMlxLoader::setup() const {
     return SUCCESS;
 }
 
-
-// void CMlxLoader::fast_protocol(bool bo) {
-//      this->cmd_obj->switch_to_fast_protocol()
-// }
