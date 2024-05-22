@@ -43,7 +43,6 @@ int CMlxLoaderCamcu::setup(uint8_t nad,
                            size_t enter_prog_resp_len,
                            std::shared_ptr < uint8_t * > prot_keys,
                            size_t prot_keys_len) {
-
     if (enter_prog_resp_len < sizeof(uint16_t)) {
         set_last_error(ERR_MLX_LOADER_LENGTH_INCORRECT);
         return FAILURE;
