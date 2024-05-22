@@ -177,11 +177,11 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int write_flash(uint8_t nad
-                    , uint32_t address
-                    , const std::vector < uint8_t >& data  // NOLINT(runtime/references)
-                    , uint32_t block
-                    , uint16_t delay = 0) const;
+    int write_flash(uint8_t nad,
+                    uint32_t address,
+                    const std::vector < uint8_t >& data,
+                    uint32_t block,
+                    uint16_t delay = 0) const;
 
     /** write data to the chip
      *
@@ -269,11 +269,11 @@ class CMlxLoaderCommand {
      * @retval  >=0  operation was successful
      * @retval  -1   otherwise.
      */
-    int write_ram(uint8_t nad
-                  , uint32_t address
-                  , const std::vector < uint8_t >& data
-                  , uint32_t block = 0
-                  , uint16_t delay = 0) const;
+    int write_ram(uint8_t nad,
+                  uint32_t address,
+                  const std::vector < uint8_t >& data,
+                  uint32_t block = 0,
+                  uint16_t delay = 0) const;
 
     /** request the chip to read a certain area of the ram
      *
@@ -430,7 +430,6 @@ class CMlxLoaderCommand {
                        MemoryOperation memory_operation) const;
 
     /** returns the CMlxLoaderTransportLayer object
-     *
      * @retval  std::shared_ptr < CMlxLoaderTransportLayer >
      */
     std::shared_ptr < CMlxLoaderTransportLayer > tl_obj {};
