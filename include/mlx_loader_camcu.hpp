@@ -39,13 +39,13 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[in]  project_id  Unique ID that determines the chip.
-     * @param[in]  prot_key  value of the protection key to be used.
+     * @param[in]  prot_key  value of the unlock key to be used.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
     int setup(uint8_t nad,
               uint16_t project_id,
-              const std::vector < uint8_t >& prot_key) override;
+              const std::vector < uint8_t >& unlock_key) override;
 
     /** Upload a new application to the flash memory of a chip
      *
