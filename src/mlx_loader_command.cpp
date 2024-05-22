@@ -18,7 +18,7 @@
  *
  * @details implementations of the Melexis loader command class.
  */
-#include <string.h>
+#include <cstring>
 #include <chrono>
 #include <thread>
 #include <utility>
