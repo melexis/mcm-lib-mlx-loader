@@ -329,7 +329,7 @@ class CMlxLoaderCommand {
     int write_table(uint8_t nad,
                     uint8_t table,
                     const std::vector < uint8_t >& data,
-                    uint32_t delay = 0) const noexcept;
+                    uint32_t delay = 0) const;
 
     /** request the chip to read a table
      *
