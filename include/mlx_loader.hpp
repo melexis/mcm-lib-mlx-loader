@@ -74,7 +74,6 @@ class CMlxLoader {
     int load_hex_file(const std::string& pathname);
 
  private:
-
     intelhex::hex_data hexfile {};
     std::string hexpath {};
     std::shared_ptr < CMlxLoaderTransportLayer > tl_obj {};

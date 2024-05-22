@@ -21,10 +21,10 @@
 #ifndef UTILITIES_HPP_
 #define UTILITIES_HPP_
 
-#include "./error_handler.h"
-#include <intelhex.h>
 #include <string>
 #include <sys/stat.h>
+#include "./error_handler.h"
+#include <intelhex.h>
 #include "constants.hpp"
 
 namespace utilities {
