@@ -38,10 +38,10 @@ using constants::MASK_0XFF;
 CMlxLoaderCamcu::CMlxLoaderCamcu(std::shared_ptr < CMlxLoaderCommand > command_obj) :
     CMlxLoaderBase(std::move(command_obj)) {}
 
-int CMlxLoaderCamcu::setup (uint8_t nad,
-                            uint8_t * enter_prog_resp,
-                            size_t enter_prog_resp_len,
-                            const std::vector < uint8_t > &unlock_key) {
+int CMlxLoaderCamcu::setup(uint8_t nad,
+                           uint8_t * enter_prog_resp,
+                           size_t enter_prog_resp_len,
+                           const std::vector < uint8_t > &unlock_key) {
     if (enter_prog_resp_len < sizeof(uint16_t)) {
         set_last_error(ERR_MLX_LOADER_LENGTH_INCORRECT);
         return FAILURE;
