@@ -51,10 +51,10 @@ CMlxLoaderCommand::CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer 
     has_write_data_fast_direct_response(false) {}
 
 int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
-                                       uint16_t delay,
+                                       mlx::LoaderPlatform& rplatform,
+                                       std::vector < uint8_t >& rextra,
                                        bool skip_response,
-                                       LoaderPlatform& rplatform,
-                                       std::vector < uint8_t >& rextra) const {
+                                       uint16_t delay) const {
     std::vector < uint8_t > epm_data = {SID_READ_BY_ID, 0x33, 0x13, 0x00, 0xFE, 0xCA};
 
     int retval = this->transport_layer()->ld_send_message(nad, epm_data.data(), epm_data.size(), true);
@@ -64,7 +64,7 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
 
         if (skip_response) {
             std::this_thread::sleep_for(std::chrono::milliseconds(500));
-            rplatform = LoaderPlatform::unknown;
+            rplatform = mlx::LoaderPlatform::unknown;
             retval = SUCCESS;
         } else {
             uint8_t * epm_response = nullptr;
@@ -86,18 +86,18 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
             if (retval >= 0) {
                 uint8_t loader_state = epm_response[5];
 
-                rplatform = LoaderPlatform::unknown;
+                rplatform = mlx::LoaderPlatform::unknown;
                 if (loader_state < 4) {
                     /* mulan1/2/melexcm report platform version, assume mulan2 when verion is `>=v4.x.x` */
                     if (epm_response[1] >= 4) {
-                        rplatform = LoaderPlatform::mulan2;
+                        rplatform = mlx::LoaderPlatform::mulan2;
                     }
                 } else if (loader_state == 4) {
-                    rplatform = LoaderPlatform::mulan3;
+                    rplatform = mlx::LoaderPlatform::mulan3;
                 } else if (loader_state == 5) {
-                    rplatform = LoaderPlatform::camcu;
+                    rplatform = mlx::LoaderPlatform::camcu;
                 } else if (loader_state == 6) {
-                    rplatform = LoaderPlatform::mlx812xy;
+                    rplatform = mlx::LoaderPlatform::mlx812xy;
                 } else {
                     /* empty */
                 }

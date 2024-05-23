@@ -28,16 +28,10 @@
 #include <optional>
 
 #include "mlx_loader_transport_layer.hpp"
+#include "constants.hpp"
 
 class CMlxLoaderCommand {
  public:
-    enum class LoaderPlatform {
-        unknown,
-        mulan2,
-        mulan3,
-        mlx812xy,
-        camcu,
-    };
     enum class MemoryType {
         Flash,
         Eeprom,
@@ -67,10 +61,10 @@ class CMlxLoaderCommand {
      * @retval  -1  otherwise.
      */
     int enter_prog_mode(uint8_t nad,
-                        uint16_t delay,
-                        bool skip_response,
-                        LoaderPlatform& rplatform,
-                        std::vector < uint8_t >& rextra) const;
+                        mlx::LoaderPlatform& rplatform,
+                        std::vector < uint8_t >& rextra,
+                        bool skip_response=false,
+                        uint16_t delay=50) const;
 
     /** request the chip to restart
      *

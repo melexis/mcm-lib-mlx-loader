@@ -47,7 +47,7 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
     int setup(uint8_t nad,
               uint8_t * enter_prog_resp,
               size_t enter_prog_resp_len,
-              const std::vector < uint8_t >& unlock_key) override;
+              const std::vector < uint8_t >& unlock_key) final;
 
     /** Upload a new application to the flash memory of a chip
      *
@@ -56,7 +56,7 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int write_flash(uint8_t nad, intelhex::hex_data& hex_data) const override;
+    int write_flash(uint8_t nad, intelhex::hex_data& hex_data) const final;
 
     /**  verify the flash cs memory of the connected ic
      *
@@ -65,7 +65,7 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_hex) const override;
+    int verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_hex) const final;
 
     /**  Write EEPROM content
      *
@@ -75,7 +75,7 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const override;
+    int write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const final;
 
  private:
     /**   # write programming keys

@@ -22,6 +22,15 @@
 #ifndef CONSTANTS_HPP_
 #define CONSTANTS_HPP_
 
+namespace mlx {
+    enum class LoaderPlatform {
+        unknown,
+        mulan2,
+        mulan3,
+        mlx812xy,
+        camcu,
+    };
+}
 namespace constants {
     static constexpr auto FAILURE = -1;
     static constexpr auto SUCCESS = 0;

@@ -35,18 +35,80 @@ using constants::SUCCESS;
 CMlxLoader::CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr < CFastProtocol > fast_obj) {
     this->tl_obj = std::make_shared < CMlxLoaderTransportLayer > (lin_obj, fast_obj);
     this->cmd_obj = std::make_shared < CMlxLoaderCommand > (this->tl_obj);
-    this->ldr_camcu_obj = std::make_unique < CMlxLoaderCamcu > (this->cmd_obj);
+    this->ldr_obj = std::make_unique < CMlxLoaderCamcu > (this->cmd_obj);
+    //this->ldr_obj = std::make_unique < CMlxLoaderMulan2 > (this->cmd_obj);
+    //this->ldr_obj = std::make_unique < CMlxLoaderMulan3 > (this->cmd_obj);
+
+
+    lin_device.nad = 0x7F;
+    lin_device.baudrate = 19200;
 }
 
-int CMlxLoader::setup() const {
+int CMlxLoader::setup(uint8_t nad, std::string& pathname, mlx::LoaderPlatform platform) {
+    lin_device.nad = nad;
     this->tl_obj->switch_physical_layer(CMlxLoaderTransportLayer::lin);
+
+    bool skip_response = false;
+    if (platform == mlx::LoaderPlatform::mlx812xy) {
+        skip_response = true;
+    }
+    mlx::LoaderPlatform rplatform = mlx::LoaderPlatform::unknown;
+    std::vector < uint8_t > rextra;
+    if (auto ret = this->cmd_obj->enter_prog_mode(lin_device.nad, rplatform, rextra, skip_response); ret < 0) {
+        return ret;
+    }
+
+#ifdef DEBUG
+    std::ios_base::fmtflags original_flags = std::cout.flags();
+    std::cout << "Detected platform type :" <<  rplatform << std::endl;
+    std::cout.flags(original_flags);
+#endif
+
+    if (rplatform == mlx::LoaderPlatform::unknown) {
+        set_last_error(ERR_MLX_LOADER_UNKOWN_PLTF);
+        return FAILURE;
+    }
+
+    ldr_obj->setup(nad, rextra);
+    if (fast_protocol) {
+        //this->cmd_obj->switch_to_fast_protocol()
+    }
     return SUCCESS;
 }
 
 int CMlxLoader::load_hex_file(const std::string& pathname) {
-    if (auto result = utilities::load_hex_file(pathname, hexfile); result >= 0) {
-        hexpath = pathname;
+    if(this->hexpath != pathname) {
+        if (auto result = utilities::load_hex_file(pathname, hexfile); result < 0) {
+            return result;
+        }
     }
+    hexpath = pathname;
     return constants::SUCCESS;
 }
 
+//set
+//void CMlxLoader::fast_protocol(bool enable) {
+    //fast_protocol;
+//}
+
+//set
+// int CMlxLoader::fast_baudrate(uint32_t value) {
+//     return this->tl_obj->set_fast_baudrate(value);
+// }
+
+// int CMlxLoader::teardown() {
+//     this->ldr_camcu_obj->teardown(lin_device.nad);
+//     constexpr uint8_t INVALID_STATE = 0xFF;
+//     this->cmd_obj->restart(lin_device.nad, NEW_STATE)
+// }
+
+
+// int CMlxLoader::write_flash(const std::string& filename) {
+//     if(auto result = load_hex_file(filename); result < 0) {
+//         return result;
+//     }
+
+//     return ldr_camcu_obj->write_flash(lin_device.nad, hexfile);
+// }
+
+// int CMlxLoader::verify_flash

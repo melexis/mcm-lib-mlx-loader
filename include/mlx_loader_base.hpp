@@ -26,10 +26,10 @@
 #include <cstdint>
 #include <vector>
 #include <memory>
-
+#include "i_mlx_loader_base.hpp"
 #include "mlx_loader_command.hpp"
 
-class CMlxLoaderBase {
+class CMlxLoaderBase: public IMlxLoaderBase {
  public:
     /** constructor */
     explicit CMlxLoaderBase(std::shared_ptr < CMlxLoaderCommand > command_obj);
@@ -46,10 +46,10 @@ class CMlxLoaderBase {
      * @retval  0   operation was successful.
      * @retval  -1  otherwise.
      */
-    virtual int setup(uint8_t nad,
-                      uint8_t * enter_prog_resp,
-                      size_t enter_prog_resp_len,
-                      const std::vector < uint8_t >& unlock_key) = 0;
+   //  virtual int setup(uint8_t nad,
+   //                    uint8_t * enter_prog_resp,
+   //                    size_t enter_prog_resp_len,
+   //                    const std::vector < uint8_t >& unlock_key) = 0;
 
     /** teardown the bootloader
      *
@@ -57,7 +57,7 @@ class CMlxLoaderBase {
      * @retval  0   operation was successful.
      * @retval  -1  otherwise.
      */
-    int teardown(uint8_t nad);
+    int teardown(uint8_t nad) final;
 
     /** Unlock a flash read/write protected device
      *
@@ -66,7 +66,7 @@ class CMlxLoaderBase {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int unlock_device(uint8_t nad, const std::vector < uint8_t >& prot_key);
+    int unlock_device(uint8_t nad, const std::vector < uint8_t >& prot_key) final;
 
     /** Upload a new application to the flash memory of a chip
      *
@@ -75,7 +75,7 @@ class CMlxLoaderBase {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    virtual int write_flash(uint8_t nad, intelhex::hex_data& hex_data) const = 0;
+   //  virtual int write_flash(uint8_t nad, intelhex::hex_data& hex_data) const = 0;
 
     /**  verify the flash cs memory of the connected ic
      *
@@ -84,7 +84,7 @@ class CMlxLoaderBase {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    virtual int verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_hex) const = 0;
+   //  virtual int verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_hex) const = 0;
 
     /**  Write EEPROM content
      *
@@ -94,7 +94,7 @@ class CMlxLoaderBase {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    virtual int write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const = 0;
+   //  virtual int write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const = 0;
 
     /** Verify the flash content of a chip
      *
@@ -103,7 +103,7 @@ class CMlxLoaderBase {
      * @retval  >=  operation was successful.
      * @retval  -1  otherwise.
      */
-    int verify_flash(uint8_t nad, const intelhex::hex_data& flash_hex);
+    int verify_flash(uint8_t nad, const intelhex::hex_data& flash_hex) final;
 
     /**  Read EEPROM/NVRAM content
      *
@@ -115,7 +115,7 @@ class CMlxLoaderBase {
      * @retval  -1  otherwise.
      */
     int read_nvmemory(uint8_t nad, uint32_t start_addr, uint16_t nr_bytes,
-                      std::vector < uint8_t >& rdata);
+                      std::vector < uint8_t >& rdata) final;
 
     /**   Verify the EEPROM/NVRAM content
      *
@@ -125,7 +125,7 @@ class CMlxLoaderBase {
      * @retval  >=  operation was successful.
      * @retval  -1  otherwise.
      */
-    int verify_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& rdata);
+    int verify_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& rdata) final;
 
     /**   Read the EEPROM/NVRAM content and write to a hex container
      *
@@ -134,7 +134,7 @@ class CMlxLoaderBase {
      * @retval  >=  operation was successful.
      * @retval  -1  otherwise.
      */
-    int read_nvmemory_to_hex(uint8_t nad, intelhex::hex_data& rhex_data);
+    int read_nvmemory_to_hex(uint8_t nad, intelhex::hex_data& rhex_data) final;
 
     /**    Write EEPROM/NVRAM memory using a given hex container
      *
@@ -143,7 +143,7 @@ class CMlxLoaderBase {
      * @retval  >=  operation was successful.
      * @retval  -1  otherwise.
      */
-    int write_nvmemory_from_hex(uint8_t nad, const intelhex::hex_data& rhex_data);
+    int write_nvmemory_from_hex(uint8_t nad, const intelhex::hex_data& rhex_data) final;
 
     /**    Verify the EEPROM/NVRAM content with the content from a hex file
      *
@@ -152,13 +152,13 @@ class CMlxLoaderBase {
      * @retval  >=  operation was successful.
      * @retval  -1  otherwise.
      */
-    int verify_nvmemory_by_hex(uint8_t nad, const intelhex::hex_data& rhex_data);
+    int verify_nvmemory_by_hex(uint8_t nad, const intelhex::hex_data& rhex_data) final;
 
     /** getter for the loader command object
      *
      * @returns currently used loader command object.
      */
-    CMlxLoaderCommand * command(void) const {
+    CMlxLoaderCommand * command(void) const final {
         return this->cmd_obj.get();
     }
 
