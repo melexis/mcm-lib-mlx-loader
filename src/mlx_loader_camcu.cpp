@@ -22,6 +22,7 @@
 #include <utility>
 #include <numeric>
 #include <algorithm>
+#include <cstring>
 
 #include "./error_handler.h"
 #include "./mlx_chips.hpp"
@@ -38,8 +39,17 @@ CMlxLoaderCamcu::CMlxLoaderCamcu(std::shared_ptr < CMlxLoaderCommand > command_o
     CMlxLoaderBase(std::move(command_obj)) {}
 
 int CMlxLoaderCamcu::setup(uint8_t nad,
-                           uint16_t project_id,
-                           const std::vector < uint8_t >& unlock_key) {
+                           uint8_t * enter_prog_resp,
+                           size_t enter_prog_resp_len,
+                           const std::vector < uint8_t > &unlock_key) {
+    if (enter_prog_resp_len < sizeof(uint16_t)) {
+        set_last_error(ERR_MLX_LOADER_LENGTH_INCORRECT);
+        return FAILURE;
+    }
+
+    uint16_t project_id {};
+    std::memcpy(&project_id, enter_prog_resp, sizeof(project_id));
+
     this->mlxchip = get_camcu_chip(project_id);
 
     if (this->mlxchip == nullptr) {
@@ -48,7 +58,7 @@ int CMlxLoaderCamcu::setup(uint8_t nad,
     }
 
     if (this->mlxchip->bootloaders.lin_loader == nullptr) {
-        set_last_error(ERR_MLX_CHIP_NO_SUPPORT_PROTOCOL);
+        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
         return FAILURE;
     }
 
@@ -62,22 +72,22 @@ int CMlxLoaderCamcu::setup(uint8_t nad,
 
 int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& flash_hex) const {
     if (this->mlxchip == nullptr) {
-        set_last_error(ERR_BTL_CHIP_NOT_SUPPORTED);
+        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
         return FAILURE;
     }
 
     if (flash_hex.max_address() <= this->mlxchip->memories.flash->start) {
-        set_last_error(ERR_MLX_ADDRESS_NOT_MATCH);
+        set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
         return FAILURE;
     }
 
     if (flash_hex.min_address() >= (this->mlxchip->memories.flash->start + mlxchip->memories.flash->length)) {
-        set_last_error(ERR_MLX_ADDRESS_NOT_MATCH);
+        set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
         return FAILURE;
     }
 
-    if (write_prog_keys(nad) == FAILURE) {
-        return FAILURE;
+    if (auto ret = write_prog_keys(nad); ret < 0) {
+        return ret;
     }
 
     auto start_addr = flash_hex.min_address();
@@ -104,17 +114,17 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& flash_hex) con
 
 int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_hex) const {
     if (this->mlxchip == nullptr) {
-        set_last_error(ERR_BTL_CHIP_NOT_SUPPORTED);
+        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
         return FAILURE;
     }
 
     if (flash_hex.max_address() <= this->mlxchip->memories.flash->start) {
-        set_last_error(ERR_MLX_ADDRESS_NOT_MATCH);
+        set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
         return FAILURE;
     }
 
     if (flash_hex.min_address() >= (this->mlxchip->memories.flash->start + mlxchip->memories.flash->length)) {
-        set_last_error(ERR_MLX_ADDRESS_NOT_MATCH);
+        set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
         return FAILURE;
     }
 
@@ -141,20 +151,22 @@ int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_
     return SUCCESS;
 }
 
-int CMlxLoaderCamcu::write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const {
+int CMlxLoaderCamcu::write_nvmemory(uint8_t nad,
+                                    uint32_t start_addr,
+                                    const std::vector < uint8_t >& data) const {
     if (this->mlxchip == nullptr) {
-        set_last_error(ERR_BTL_CHIP_NOT_SUPPORTED);
+        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
         return FAILURE;
     }
 
     if (start_addr < this->mlxchip->memories.nv_memory->start) {
-        set_last_error(ERR_MLX_ADDRESS_NOT_MATCH);
+        set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
         return FAILURE;
     }
 
     if ((start_addr + data.size()) >
         (this->mlxchip->memories.nv_memory->start + this->mlxchip->memories.nv_memory->length)) {
-        set_last_error(ERR_MLX_ADDRESS_NOT_MATCH);
+        set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
         return FAILURE;
     }
 

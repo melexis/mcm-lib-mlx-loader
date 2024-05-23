@@ -38,13 +38,15 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
     /** setup the bootloader
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  project_id  Unique ID that determines the chip.
-     * @param[in]  prot_key  value of the unlock key to be used.
-     * @retval  >=0  operation was successful.
+     * @param[in]  enter_prog_resp  enter programming mode extra info received from slave.
+     * @param[in]  enter_prog_resp_len  length of the `enter_prog_resp`.
+     * @param[in]  prot_key  value of the protection key to be used.
+     * @retval  0   operation was successful.
      * @retval  -1  otherwise.
      */
     int setup(uint8_t nad,
-              uint16_t project_id,
+              uint8_t * enter_prog_resp,
+              size_t enter_prog_resp_len,
               const std::vector < uint8_t >& unlock_key) override;
 
     /** Upload a new application to the flash memory of a chip
