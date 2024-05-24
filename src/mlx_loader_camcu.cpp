@@ -64,7 +64,7 @@ int CMlxLoaderCamcu::setup(uint8_t nad,
     }
 
     if (!unlock_key.empty()) {
-        this->unlock_device(nad, prot_key)
+        this->unlock_device(nad, unlock_key);
     }
 
     this->has_write_data_lin_direct_response = this->mlxchip->bootloaders.lin_loader->write_data_lin_resp;
