@@ -36,19 +36,6 @@ class CMlxLoaderBase: public IMlxLoaderBase {
     /** destructor */
     virtual ~CMlxLoaderBase() = default;
 
-    /** setup the bootloader
-     *
-     * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  enter_prog_resp  enter programming mode extra info received from slave.
-     * @param[in]  prot_key  value of the protection key to be used.
-     * @retval  0   operation was successful.
-     * @retval  -1  otherwise.
-     */
-    //  virtual int setup(uint8_t nad,
-    //                    uint8_t * enter_prog_resp,
-    //                    size_t enter_prog_resp_len,
-    //                    const std::vector < uint8_t >& unlock_key) = 0;
-
     /** teardown the bootloader
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
@@ -65,34 +52,6 @@ class CMlxLoaderBase: public IMlxLoaderBase {
      * @retval  -1  otherwise.
      */
     int unlock_device(uint8_t nad, const std::vector < uint8_t >& prot_key) final;
-
-    /** Upload a new application to the flash memory of a chip
-     *
-     * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  flash_hex  hex data to be programmed.
-     * @retval  >=0  operation was successful.
-     * @retval  -1  otherwise.
-     */
-    //  virtual int write_flash(uint8_t nad, intelhex::hex_data& hex_data) const = 0;
-
-    /**  verify the flash cs memory of the connected ic
-     *
-     * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  flash_hex  hex data to be programmed.
-     * @retval  >=0  operation was successful.
-     * @retval  -1  otherwise.
-     */
-    //  virtual int verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_hex) const = 0;
-
-    /**  Write EEPROM content
-     *
-     * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  start_addr  address to start writing data from.
-     * @param[in]  data  to be written to the memory.
-     * @retval  >=0  operation was successful.
-     * @retval  -1  otherwise.
-     */
-    //  virtual int write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const = 0;
 
     /** Verify the flash content of a chip
      *
