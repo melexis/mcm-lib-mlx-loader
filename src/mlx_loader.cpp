@@ -20,6 +20,7 @@
  */
 #include <cstdint>
 #include <utility>
+#include <vector>
 
 #include "./mlx_loader_transport_layer.hpp"
 #include "./mlx_loader_command.hpp"
@@ -36,8 +37,8 @@ CMlxLoader::CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr
     this->tl_obj = std::make_shared < CMlxLoaderTransportLayer > (lin_obj, fast_obj);
     this->cmd_obj = std::make_shared < CMlxLoaderCommand > (this->tl_obj);
     this->ldr_obj = std::make_unique < CMlxLoaderCamcu > (this->cmd_obj);
-    //this->ldr_obj = std::make_unique < CMlxLoaderMulan2 > (this->cmd_obj);
-    //this->ldr_obj = std::make_unique < CMlxLoaderMulan3 > (this->cmd_obj);
+    // this->ldr_obj = std::make_unique < CMlxLoaderMulan2 > (this->cmd_obj);
+    // this->ldr_obj = std::make_unique < CMlxLoaderMulan3 > (this->cmd_obj);
 
 
     lin_device.nad = 0x7F;
@@ -88,7 +89,7 @@ int CMlxLoader::setup(uint8_t nad,
 }
 
 int CMlxLoader::load_hex_file(const std::string& pathname) {
-    if(this->hexpath != pathname) {
+    if (this->hexpath != pathname) {
         if (auto result = utilities::load_hex_file(pathname, hexfile); result < 0) {
             return result;
         }
@@ -96,30 +97,3 @@ int CMlxLoader::load_hex_file(const std::string& pathname) {
     hexpath = pathname;
     return constants::SUCCESS;
 }
-
-//set
-//void CMlxLoader::fast_protocol(bool enable) {
-//fast_protocol;
-//}
-
-//set
-// int CMlxLoader::fast_baudrate(uint32_t value) {
-//     return this->tl_obj->set_fast_baudrate(value);
-// }
-
-// int CMlxLoader::teardown() {
-//     this->ldr_camcu_obj->teardown(lin_device.nad);
-//     constexpr uint8_t INVALID_STATE = 0xFF;
-//     this->cmd_obj->restart(lin_device.nad, NEW_STATE)
-// }
-
-
-// int CMlxLoader::write_flash(const std::string& filename) {
-//     if(auto result = load_hex_file(filename); result < 0) {
-//         return result;
-//     }
-
-//     return ldr_camcu_obj->write_flash(lin_device.nad, hexfile);
-// }
-
-// int CMlxLoader::verify_flash

@@ -35,7 +35,7 @@ namespace mlx {
         lin,
         fast
     };
-}
+}  // namespace mlx
 namespace constants {
     static constexpr auto FAILURE = -1;
     static constexpr auto SUCCESS = 0;

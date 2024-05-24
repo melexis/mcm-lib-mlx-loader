@@ -23,6 +23,8 @@
 #include <numeric>
 #include <algorithm>
 #include <cstring>
+#include <memory>
+#include <vector>
 
 #include "./error_handler.h"
 #include "./mlx_chips.hpp"

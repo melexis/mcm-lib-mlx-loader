@@ -22,6 +22,9 @@
 #ifndef MLX_LOADER_CAMCU_HPP_
 #define MLX_LOADER_CAMCU_HPP_
 
+#include <memory>
+#include <vector>
+
 #include "mlx_loader_base.hpp"
 #include "mlx_chips.hpp"
 

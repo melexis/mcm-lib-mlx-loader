@@ -22,6 +22,9 @@
 #ifndef MLX_LOADER_BASE_HPP_
 #define MLX_LOADER_BASE_HPP_
 
+#include <memory>
+#include <vector>
+
 #include "i_mlx_loader_base.hpp"
 #include "mlx_loader_command.hpp"
 

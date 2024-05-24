@@ -84,8 +84,6 @@ class CMlxLoader {
 
     int load_hex_file(const std::string& pathname);
 
-    //void fast_protocol(bool enable);
-
  private:
     intelhex::hex_data hexfile {};
     std::string hexpath {};
