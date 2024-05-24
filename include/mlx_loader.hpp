@@ -72,7 +72,7 @@ class CMlxLoader {
      * @retval  -1  otherwise.
      */
     int load_hex_file(const std::string& pathname, intelhex::hex_data& rhexdata);
-    
+
     /** Upload a new application to the flash memory of a chip
      *
      * @param[in]  hexdata  containing the application hex data.
