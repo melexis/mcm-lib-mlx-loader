@@ -84,7 +84,7 @@ int CMlxLoader::setup(uint8_t nad,
         case mlx::LoaderPlatform::mlx812xy
             // this->ldr_obj = std::make_unique < CMlxLoader812xy > (this->cmd_obj);
             break;
-            default:
+        default:
             // Nothing
             break;
     }
