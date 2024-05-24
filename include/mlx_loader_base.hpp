@@ -75,7 +75,7 @@ class CMlxLoaderBase {
      */
     virtual int write_flash(uint8_t nad, intelhex::hex_data& hex_data) const = 0;
 
-    /**  verify the flash cs memory of the connected ic
+    /** verify the flash content of a chip using the HW BIST module
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[in]  flash_hex  hex data to be programmed.
@@ -84,7 +84,7 @@ class CMlxLoaderBase {
      */
     virtual int verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_hex) const = 0;
 
-    /**  Write EEPROM content
+    /** Write EEPROM/NVRAM content
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[in]  start_addr  address to start writing data from.
@@ -103,54 +103,54 @@ class CMlxLoaderBase {
      */
     int verify_flash(uint8_t nad, const intelhex::hex_data& flash_hex);
 
-    /**  Read EEPROM/NVRAM content
+    /** Read EEPROM/NVRAM content
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[in]  start_addr  address to start reading data from.
      * @param[in]  nr_bytes  number of bytes to read.
-     * @param[in]  rdata  bytes which where read.
+     * @param[out]  rdata  bytes which where read.
      * @retval  >=  operation was successful.
      * @retval  -1  otherwise.
      */
     int read_nvmemory(uint8_t nad, uint32_t start_addr, uint16_t nr_bytes,
                       std::vector < uint8_t >& rdata);
 
-    /**   Verify the EEPROM/NVRAM content
+    /** Verify the EEPROM/NVRAM content
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[in]  start_addr  address to start verifying data from.
-     * @param[in]  rdata  data to be verified in the memory.
+     * @param[in]  data  data to be verified in the memory.
      * @retval  >=  operation was successful.
      * @retval  -1  otherwise.
      */
-    int verify_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& rdata);
+    int verify_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data);
 
-    /**   Read the EEPROM/NVRAM content and write to a hex container
+    /** Read the EEPROM/NVRAM content and write to a hex container
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  rhex_data  container for data to be read.
+     * @param[out]  rhex_data  container for data to be read.
      * @retval  >=  operation was successful.
      * @retval  -1  otherwise.
      */
     int read_nvmemory_to_hex(uint8_t nad, intelhex::hex_data& rhex_data);
 
-    /**    Write EEPROM/NVRAM memory using a given hex container
+    /** Write EEPROM/NVRAM memory using a given hex container
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  rhex_data  container with data to be written.
+     * @param[in]  hex_data  container with data to be written.
      * @retval  >=  operation was successful.
      * @retval  -1  otherwise.
      */
-    int write_nvmemory_from_hex(uint8_t nad, const intelhex::hex_data& rhex_data);
+    int write_nvmemory_from_hex(uint8_t nad, const intelhex::hex_data& hex_data);
 
-    /**    Verify the EEPROM/NVRAM content with the content from a hex file
+    /** Verify the EEPROM/NVRAM content with the content from a hex file
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  rhex_data  container with data to be compared.
+     * @param[in]  hex_data  container with data to be compared.
      * @retval  >=  operation was successful.
      * @retval  -1  otherwise.
      */
-    int verify_nvmemory_by_hex(uint8_t nad, const intelhex::hex_data& rhex_data);
+    int verify_nvmemory_by_hex(uint8_t nad, const intelhex::hex_data& hex_data);
 
     /** getter for the loader command object
      *
