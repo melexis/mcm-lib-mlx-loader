@@ -41,7 +41,7 @@ class CMlxLoaderBase {
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[in]  enter_prog_resp  enter programming mode extra info received from slave.
-     * @param[in]  prot_key  value of the protection key to be used.
+     * @param[in]  unlock_key  value of the protection key to be used.
      * @retval  0   operation was successful.
      * @retval  -1  otherwise.
      */
