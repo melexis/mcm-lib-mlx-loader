@@ -103,10 +103,7 @@ int CMlxLoader::setup(uint8_t nad,
 }
 
 int CMlxLoader::load_hex_file(const std::string& pathname, intelhex::hex_data& rhexdata) {
-    if (auto result = utilities::load_hex_file(pathname, rhexdata); result < 0) {
-        return result;
-    }
-    return constants::SUCCESS;
+    return utilities::load_hex_file(pathname, rhexdata);
 }
 
 int CMlxLoader::teardown() const {
