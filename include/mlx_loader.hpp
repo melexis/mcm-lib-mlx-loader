@@ -66,6 +66,15 @@ class CMlxLoader {
 
     /** Upload a new application to the flash memory of a chip
      *
+     * @param[in]  pathname  containing the path to the application hex file
+     * @param[out]  rhexdata  contains the read application hex data.
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int load_hex_file(const std::string& pathname, intelhex::hex_data& rhexdata);
+    
+    /** Upload a new application to the flash memory of a chip
+     *
      * @param[in]  hexdata  containing the application hex data.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
@@ -95,15 +104,6 @@ class CMlxLoader {
     IMlxLoaderBase* loader(void) const {
         return ldr_obj.get();
     }
-
-    /** Upload a new application to the flash memory of a chip
-     *
-     * @param[in]  pathname  containing the path to the application hex file
-     * @param[out]  rhexdata  contains the read application hex data.
-     * @retval  >=0  operation was successful.
-     * @retval  -1  otherwise.
-     */
-    int load_hex_file(const std::string& pathname, intelhex::hex_data& rhexdata);
 
  private:
     std::shared_ptr < CMlxLoaderTransportLayer > tl_obj {};
