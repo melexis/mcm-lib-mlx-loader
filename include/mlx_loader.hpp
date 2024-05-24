@@ -105,13 +105,10 @@ class CMlxLoader {
      */
     int load_hex_file(const std::string& pathname, intelhex::hex_data& rhexdata);
 
-    int verify_nvmemory_by_hex(const std::string& hex_file);
-
  private:
-    bool fast_protocol {};
     std::shared_ptr < CMlxLoaderTransportLayer > tl_obj {};
     std::shared_ptr < CMlxLoaderCommand > cmd_obj {};
-    std::shared_ptr < IMlxLoaderBase > ldr_obj {};
+    std::unique_ptr < IMlxLoaderBase > ldr_obj {};
 
     CLinDevice lin_device {};
 };
