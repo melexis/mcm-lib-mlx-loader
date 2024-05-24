@@ -87,12 +87,12 @@ int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& flash_hex) {
     }
 
     if (!std::equal(hex_content.begin(), hex_content.end(), chip_content.begin())) {
+#ifdef DEBUG
         size_t diff_index = 0;
         size_t min_size = std::min(hex_content.size(), chip_content.size());
         while ((diff_index < min_size) && (hex_content[diff_index] == chip_content[diff_index])) {
             diff_index++;
         }
-#ifdef DEBUG
         std::ios_base::fmtflags original_flags = std::cout.flags();
         std::cout << "The vectors differ in the index " << diff_index << ":" << std::endl;
         std::cout << "hex_content[" << diff_index << "] = " << static_cast < int >
