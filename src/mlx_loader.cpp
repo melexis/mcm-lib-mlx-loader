@@ -36,10 +36,6 @@ using constants::SUCCESS;
 CMlxLoader::CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr < CFastProtocol > fast_obj) {
     this->tl_obj = std::make_shared < CMlxLoaderTransportLayer > (lin_obj, fast_obj);
     this->cmd_obj = std::make_shared < CMlxLoaderCommand > (this->tl_obj);
-    this->ldr_obj = std::make_unique < CMlxLoaderCamcu > (this->cmd_obj);
-    // this->ldr_obj = std::make_unique < CMlxLoaderMulan2 > (this->cmd_obj);
-    // this->ldr_obj = std::make_unique < CMlxLoaderMulan3 > (this->cmd_obj);
-
 
     lin_device.nad = 0x7F;
     lin_device.lin_baudrate = 19200;
@@ -73,6 +69,24 @@ int CMlxLoader::setup(uint8_t nad,
     if (rplatform == mlx::LoaderPlatform::unknown) {
         set_last_error(ERR_MLX_LOADER_UNKOWN_PLTF);
         return FAILURE;
+    }
+
+    swicth(rplatform) {
+        case mlx::LoaderPlatform::camcu:
+            this->ldr_obj = std::make_unique < CMlxLoaderCamcu > (this->cmd_obj);
+            break;
+        case mlx::LoaderPlatform::mulan2
+            // this->ldr_obj = std::make_unique < CMlxLoaderMulan2 > (this->cmd_obj);
+            break;
+        case mlx::LoaderPlatform::mulan2
+            // this->ldr_obj = std::make_unique < CMlxLoaderMulan3 > (this->cmd_obj);
+            break;
+        case mlx::LoaderPlatform::mlx812xy
+            // this->ldr_obj = std::make_unique < CMlxLoader812xy > (this->cmd_obj);
+            break;
+            default:
+            // Nothing
+            break;
     }
 
     if (auto ret = ldr_obj->setup(nad, rextra, unlock_key); ret < 0) {
