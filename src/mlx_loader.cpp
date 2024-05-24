@@ -71,17 +71,17 @@ int CMlxLoader::setup(uint8_t nad,
         return FAILURE;
     }
 
-    swicth(rplatform) {
+    switch(rplatform) {
         case mlx::LoaderPlatform::camcu:
             this->ldr_obj = std::make_unique < CMlxLoaderCamcu > (this->cmd_obj);
             break;
-        case mlx::LoaderPlatform::mulan2
+        case mlx::LoaderPlatform::mulan2:
             // this->ldr_obj = std::make_unique < CMlxLoaderMulan2 > (this->cmd_obj);
             break;
-        case mlx::LoaderPlatform::mulan2
+        case mlx::LoaderPlatform::mulan3:
             // this->ldr_obj = std::make_unique < CMlxLoaderMulan3 > (this->cmd_obj);
             break;
-        case mlx::LoaderPlatform::mlx812xy
+        case mlx::LoaderPlatform::mlx812xy:
             // this->ldr_obj = std::make_unique < CMlxLoader812xy > (this->cmd_obj);
             break;
         default:
