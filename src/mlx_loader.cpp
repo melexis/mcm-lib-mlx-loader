@@ -71,7 +71,7 @@ int CMlxLoader::setup(uint8_t nad,
         return FAILURE;
     }
 
-    switch(rplatform) {
+    switch (rplatform) {
         case mlx::LoaderPlatform::camcu:
             this->ldr_obj = std::make_unique < CMlxLoaderCamcu > (this->cmd_obj);
             break;
