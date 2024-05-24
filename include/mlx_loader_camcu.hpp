@@ -82,7 +82,6 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
      */
     int write_prog_keys(uint8_t nad) const;
 
-    const MlxChip * mlxchip {};
     bool has_write_data_lin_direct_response {};
     bool has_write_data_fast_direct_response {};
 };

@@ -98,7 +98,7 @@ class IMlxLoaderBase {
      * @retval  >=  operation was successful.
      * @retval  -1  otherwise.
      */
-    virtual int verify_flash(uint8_t nad, const intelhex::hex_data& flash_hex) = 0;
+    virtual int verify_flash(uint8_t nad, intelhex::hex_data& flash_hex) = 0;
 
     /**  Read EEPROM/NVRAM content
      *

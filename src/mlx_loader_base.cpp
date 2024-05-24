@@ -21,6 +21,7 @@
 #include <utility>
 #include <memory>
 #include <vector>
+#include <algorithm>
 
 #include "./error_handler.h"
 #include "mlx_loader_base.hpp"
@@ -42,8 +43,67 @@ int CMlxLoaderBase::unlock_device(uint8_t nad, const std::vector < uint8_t >& pr
     return this->command()->set_key(nad, this->unlock_key);
 }
 
-int CMlxLoaderBase::verify_flash(uint8_t nad, const intelhex::hex_data& flash_hex) {
-    return FAILURE;
+int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& flash_hex) {
+    if (this->mlxchip == nullptr) {
+        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
+        return FAILURE;
+    }
+
+    if (flash_hex.max_address() <= this->mlxchip->memories.flash->start) {
+        set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
+        return FAILURE;
+    }
+
+    if (flash_hex.min_address() >= (this->mlxchip->memories.flash->start + mlxchip->memories.flash->length)) {
+        set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
+        return FAILURE;
+    }
+
+    auto start_addr = flash_hex.min_address();
+    auto length = flash_hex.max_address() + 1 - start_addr;
+
+    std::vector < uint8_t > hex_content(length);
+    std::generate(hex_content.begin(), hex_content.end(), [ =, index = 0]() mutable {
+        return flash_hex.get(start_addr + index++);
+    });
+
+    auto end_addr = flash_hex.max_address() + 1;
+
+    std::vector < uint8_t > chip_content;
+    uint32_t page_size = this->mlxchip->memories.flash->page;
+    for (uint32_t addr_2_read = start_addr; addr_2_read < end_addr; addr_2_read += page_size) {
+        uint32_t read_end = addr_2_read + page_size;
+        read_end = std::min(read_end, end_addr);
+        std::vector < uint8_t > content;
+
+        uint8_t rloader_state {};
+        if (auto ret =
+                this->command()->read_flash(nad, addr_2_read, read_end - addr_2_read, rloader_state, content);
+            ret < 0) {
+            return ret;
+        }
+
+        chip_content.insert(chip_content.end(), content.begin(), content.end());
+    }
+
+    if (!std::equal(hex_content.begin(), hex_content.end(), chip_content.begin())) {
+        size_t diff_index = 0;
+        size_t min_size = std::min(hex_content.size(), chip_content.size());
+        while ((diff_index < min_size) && (hex_content[diff_index] == chip_content[diff_index])) {
+            diff_index++;
+        }
+#ifdef DEBUG
+        std::ios_base::fmtflags original_flags = std::cout.flags();
+        std::cout << "The vectors differ in the index " << diff_index << ":" << std::endl;
+        std::cout << "hex_content[" << diff_index << "] = " << static_cast < int >
+            (hex_content[diff_index]) << std::endl;
+        std::cout << "chip_content[" << diff_index << "] = " << static_cast < int >
+            (chip_content[diff_index]) << std::endl;
+        std::cout.flags(original_flags);
+#endif
+        return constants::FAILURE;
+    }
+    return constants::SUCCESS;
 }
 
 int CMlxLoaderBase::read_nvmemory(uint8_t nad, uint32_t start_addr, uint16_t nr_bytes, std::vector < uint8_t >& rdata) {

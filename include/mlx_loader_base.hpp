@@ -27,6 +27,7 @@
 
 #include "i_mlx_loader_base.hpp"
 #include "mlx_loader_command.hpp"
+#include "mlx_chips.hpp"
 
 class CMlxLoaderBase: public IMlxLoaderBase {
  public:
@@ -72,7 +73,7 @@ class CMlxLoaderBase: public IMlxLoaderBase {
      * @retval  >=  operation was successful.
      * @retval  -1  otherwise.
      */
-    int verify_flash(uint8_t nad, const intelhex::hex_data& flash_hex) final;
+    int verify_flash(uint8_t nad, intelhex::hex_data& flash_hex) final;
 
     /**  Read EEPROM/NVRAM content
      *
@@ -132,6 +133,7 @@ class CMlxLoaderBase: public IMlxLoaderBase {
     }
 
  protected:
+    const MlxChip * mlxchip {};
     std::vector < uint8_t > unlock_key {};
 
  private:
