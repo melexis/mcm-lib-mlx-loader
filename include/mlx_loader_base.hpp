@@ -28,6 +28,7 @@
 #include <memory>
 
 #include "mlx_loader_command.hpp"
+#include "mlx_chips.hpp"
 
 class CMlxLoaderBase {
  public:
@@ -60,29 +61,30 @@ class CMlxLoaderBase {
     /** Unlock a flash read/write protected device
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  prot_key  value of the protection key to be used.
+     * @param[in]  unlock_key  value of the protection key to be used.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int unlock_device(uint8_t nad, const std::vector < uint8_t >& prot_key);
+    int unlock_device(uint8_t nad, const std::vector < uint8_t >& unlock_key);
 
     /** Upload a new application to the flash memory of a chip
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  flash_hex  hex data to be programmed.
+     * @param[in]  hex_data  application hex data to be programmed.
+     * @param[in]  ldr_hex  the loader hex to be programmed.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    virtual int write_flash(uint8_t nad, intelhex::hex_data& hex_data) const = 0;
+    virtual int write_flash(uint8_t nad, intelhex::hex_data& hex_data, intelhex::hex_data& ldr_hex) const = 0;
 
     /** verify the flash content of a chip using the HW BIST module
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  flash_hex  hex data to be programmed.
+     * @param[in]  hex_data  hex data to be programmed.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    virtual int verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_hex) const = 0;
+    virtual int verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_data) const = 0;
 
     /** Write EEPROM/NVRAM content
      *
@@ -97,11 +99,11 @@ class CMlxLoaderBase {
     /** Verify the flash content of a chip
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  flash_hex  hex data to be programmed.
+     * @param[in]  hex_data  hex data to be programmed.
      * @retval  >=  operation was successful.
      * @retval  -1  otherwise.
      */
-    int verify_flash(uint8_t nad, const intelhex::hex_data& flash_hex);
+    int verify_flash(uint8_t nad, const intelhex::hex_data& hex_data);
 
     /** Read EEPROM/NVRAM content
      *
@@ -161,6 +163,7 @@ class CMlxLoaderBase {
     }
 
  protected:
+    const MlxChip * mlxchip {};
     std::vector < uint8_t > unlock_key {};
 
  private:

@@ -61,7 +61,7 @@ int CMlxLoaderCamcu::setup(uint8_t nad,
         return FAILURE;
     }
 
-    if (unlock_key.size() > 0) {
+    if (!unlock_key.empty()) {
         if (auto ret = this->unlock_device(nad, unlock_key); ret < 0) {
             return ret;
         }
@@ -73,18 +73,18 @@ int CMlxLoaderCamcu::setup(uint8_t nad,
     return SUCCESS;
 }
 
-int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& flash_hex) const {
+int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& hex_data, intelhex::hex_data& ldr_hex) const {
     if (this->mlxchip == nullptr) {
         set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
         return FAILURE;
     }
 
-    if (flash_hex.max_address() <= this->mlxchip->memories.flash->start) {
+    if (hex_data.max_address() <= this->mlxchip->memories.flash->start) {
         set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
         return FAILURE;
     }
 
-    if (flash_hex.min_address() >= (this->mlxchip->memories.flash->start + mlxchip->memories.flash->length)) {
+    if (hex_data.min_address() >= (this->mlxchip->memories.flash->start + mlxchip->memories.flash->length)) {
         set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
         return FAILURE;
     }
@@ -93,8 +93,8 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& flash_hex) con
         return ret;
     }
 
-    auto start_addr = flash_hex.min_address();
-    auto length = flash_hex.max_address() + 1 - start_addr;
+    auto start_addr = hex_data.min_address();
+    auto length = hex_data.max_address() + 1 - start_addr;
 
     uint8_t rloader_state {};
     constexpr uint16_t usDelay = 100;
@@ -109,30 +109,30 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& flash_hex) con
 
     std::vector < uint8_t > content(length);
     std::generate(content.begin(), content.end(), [ =, index = 0]() mutable {
-        return flash_hex.get(start_addr + index++);
+        return hex_data.get(start_addr + index++);
     });
 
     return this->command()->write_flash(nad, start_addr, content, this->mlxchip->memories.flash->length);
 }
 
-int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_hex) const {
+int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_data) const {
     if (this->mlxchip == nullptr) {
         set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
         return FAILURE;
     }
 
-    if (flash_hex.max_address() <= this->mlxchip->memories.flash->start) {
+    if (hex_data.max_address() <= this->mlxchip->memories.flash->start) {
         set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
         return FAILURE;
     }
 
-    if (flash_hex.min_address() >= (this->mlxchip->memories.flash->start + mlxchip->memories.flash->length)) {
+    if (hex_data.min_address() >= (this->mlxchip->memories.flash->start + mlxchip->memories.flash->length)) {
         set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
         return FAILURE;
     }
 
-    uint32_t start_addr = flash_hex.min_address();
-    auto length = static_cast < uint16_t > (flash_hex.max_address() + 1 - start_addr);
+    uint32_t start_addr = hex_data.min_address();
+    auto length = static_cast < uint16_t > (hex_data.max_address() + 1 - start_addr);
 
     constexpr uint16_t delay = 100;
     uint16_t rcrc_value {};
@@ -142,7 +142,7 @@ int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_
 
     std::vector < uint8_t > content(length);
     std::generate(content.begin(), content.end(), [ =, index = 0]() mutable {
-        return flash_hex.get(start_addr + index++);
+        return hex_data.get(start_addr + index++);
     });
 
     uint16_t hex_crc = Crc::calc_16_bit_crc(content.data(), content.size());

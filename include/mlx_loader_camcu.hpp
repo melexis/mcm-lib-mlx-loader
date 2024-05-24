@@ -28,7 +28,6 @@
 #include <vector>
 
 #include "mlx_loader_base.hpp"
-#include "mlx_chips.hpp"
 
 class CMlxLoaderCamcu: public CMlxLoaderBase {
  public:
@@ -50,20 +49,21 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
     /** Upload a new application to the flash memory of a chip
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  flash_hex  hex data to be programmed.
+     * @param[in]  hex_data  hex data to be programmed.
+     * @param[in]  ldr_hex  the loader hex to be programmed.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int write_flash(uint8_t nad, intelhex::hex_data& hex_data) const override;
+    int write_flash(uint8_t nad, intelhex::hex_data& hex_data, intelhex::hex_data& ldr_hex) const override;
 
     /**  verify the flash cs memory of the connected ic
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  flash_hex  hex data to be programmed.
+     * @param[in]  hex_data  hex data to be programmed.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_hex) const override;
+    int verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_data) const override;
 
     /**  Write EEPROM content
      *
@@ -84,7 +84,6 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
      */
     int write_prog_keys(uint8_t nad) const;
 
-    const MlxChip * mlxchip {};
     bool has_write_data_lin_direct_response {};
     bool has_write_data_fast_direct_response {};
 };
