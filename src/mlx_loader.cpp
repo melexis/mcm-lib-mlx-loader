@@ -121,3 +121,7 @@ int CMlxLoader::write_flash(intelhex::hex_data& hexdata) const {
 int CMlxLoader::verify_flash(intelhex::hex_data& hexdata) const {
     return ldr_obj->verify_flash(lin_device.nad, hexdata);
 }
+
+int CMlxLoader::verify_flash_by_crc(intelhex::hex_data& hexdata) const {
+    return ldr_obj->verify_flash_by_crc(lin_device.nad, hexdata);
+}
