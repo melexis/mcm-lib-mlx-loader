@@ -26,6 +26,7 @@
 #include <memory>
 #include <utility>
 #include <string>
+#include <vector>
 #include "intelhex.h"
 #include "fast_protocol.hpp"
 #include "lin_protocol.hpp"

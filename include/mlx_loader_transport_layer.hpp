@@ -31,7 +31,6 @@
 
 class CMlxLoaderTransportLayer {
  public:
-
     /** constructor */
     CMlxLoaderTransportLayer(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr < CFastProtocol > fast_obj);
     explicit CMlxLoaderTransportLayer(std::shared_ptr < CLinProtocol > (lin_obj)) :
