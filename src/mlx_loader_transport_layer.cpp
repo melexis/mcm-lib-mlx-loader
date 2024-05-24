@@ -25,6 +25,7 @@
 #include "./error_handler.h"
 
 #include "mlx_loader_transport_layer.hpp"
+#include "constants.hpp"
 
 
 CMlxLoaderTransportLayer::CMlxLoaderTransportLayer(std::shared_ptr < CLinProtocol > lin_obj,
@@ -32,7 +33,7 @@ CMlxLoaderTransportLayer::CMlxLoaderTransportLayer(std::shared_ptr < CLinProtoco
     fast_prot_obj(std::move(fast_obj)), lin_prot_obj(std::move(lin_obj)) {
     this->lin_baud = 9600u;
     this->lin_delay_seg = 0u;
-    this->current_pl = CMlxLoaderTransportLayer::lin;
+    this->current_pl = mlx::loader_pl_t::lin;
 }
 
 int CMlxLoaderTransportLayer::set_lin_baudrate(uint16_t value) {
@@ -56,18 +57,18 @@ int CMlxLoaderTransportLayer::set_fast_baudrate(uint32_t value) {
     return retval;
 }
 
-int CMlxLoaderTransportLayer::switch_physical_layer(loader_pl_t new_pl) {
+int CMlxLoaderTransportLayer::switch_physical_layer(mlx::loader_pl_t new_pl) {
     int retval = -1;
 
     switch (new_pl) {
-        case CMlxLoaderTransportLayer::lin:
-            this->current_pl = CMlxLoaderTransportLayer::lin;
+        case mlx::loader_pl_t::lin:
+            this->current_pl = mlx::loader_pl_t::lin;
             this->lin_phy()->setup();
             retval = 0;
             break;
-        case CMlxLoaderTransportLayer::fast:
+        case mlx::loader_pl_t::fast:
             if (this->fast_phy() != nullptr) {
-                this->current_pl = CMlxLoaderTransportLayer::fast;
+                this->current_pl = mlx::loader_pl_t::fast;
                 this->fast_phy()->setup();
                 retval = 0;
             } else {
@@ -88,9 +89,9 @@ int CMlxLoaderTransportLayer::ld_send_message(uint8_t nad,
                                               bool expect_response) {
     int retval = -1;
 
-    if (this->current_pl == CMlxLoaderTransportLayer::lin) {
+    if (this->current_pl == mlx::loader_pl_t::lin) {
         retval = this->lin_phy()->send_diagnostic_request(nad, this->lin_baud, this->lin_delay_seg, data, data_length);
-    } else if ((this->current_pl == CMlxLoaderTransportLayer::fast) && (this->fast_phy() != nullptr)) {
+    } else if ((this->current_pl == mlx::loader_pl_t::fast) && (this->fast_phy() != nullptr)) {
         retval = this->fast_phy()->send_message(false, expect_response, data, data_length);
     } else {
         set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
@@ -102,13 +103,13 @@ int CMlxLoaderTransportLayer::ld_send_message(uint8_t nad,
 int CMlxLoaderTransportLayer::ld_receive_message(uint8_t nad, uint8_t ** resp_data) {
     int retval = -1;
 
-    if (this->current_pl == CMlxLoaderTransportLayer::lin) {
+    if (this->current_pl == mlx::loader_pl_t::lin) {
         uint8_t nad_copy = nad;
         retval = this->lin_phy()->receive_diagnostic_response(&nad_copy,
                                                               this->lin_baud,
                                                               this->lin_delay_seg,
                                                               resp_data);
-    } else if ((this->current_pl == CMlxLoaderTransportLayer::fast) && (this->fast_phy() != nullptr)) {
+    } else if ((this->current_pl == mlx::loader_pl_t::fast) && (this->fast_phy() != nullptr)) {
         uint8_t * response = nullptr;
         retval = this->fast_phy()->receive_message(&response);
         if (response != nullptr) {
@@ -140,6 +141,6 @@ int CMlxLoaderTransportLayer::ld_receive_message(uint8_t nad, uint8_t ** resp_da
     return retval;
 }
 
-CMlxLoaderTransportLayer::loader_pl_t CMlxLoaderTransportLayer::get_current_physical_layer() const {
+mlx::loader_pl_t CMlxLoaderTransportLayer::get_current_physical_layer() const {
     return this->current_pl;
 }

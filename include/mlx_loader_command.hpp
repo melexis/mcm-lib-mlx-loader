@@ -63,8 +63,8 @@ class CMlxLoaderCommand {
     int enter_prog_mode(uint8_t nad,
                         mlx::LoaderPlatform& rplatform,
                         std::vector < uint8_t >& rextra,
-                        bool skip_response=false,
-                        uint16_t delay=50) const;
+                        bool skip_response = false,
+                        uint16_t delay = 50) const;
 
     /** request the chip to restart
      *

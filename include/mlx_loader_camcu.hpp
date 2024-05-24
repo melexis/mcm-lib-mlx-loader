@@ -22,11 +22,6 @@
 #ifndef MLX_LOADER_CAMCU_HPP_
 #define MLX_LOADER_CAMCU_HPP_
 
-#include <intelhex.h>
-#include <cstdint>
-#include <memory>
-#include <vector>
-
 #include "mlx_loader_base.hpp"
 #include "mlx_chips.hpp"
 
@@ -39,14 +34,12 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[in]  enter_prog_resp  enter programming mode extra info received from slave.
-     * @param[in]  enter_prog_resp_len  length of the `enter_prog_resp`.
      * @param[in]  prot_key  value of the protection key to be used.
      * @retval  0   operation was successful.
      * @retval  -1  otherwise.
      */
     int setup(uint8_t nad,
-              uint8_t * enter_prog_resp,
-              size_t enter_prog_resp_len,
+              const std::vector < uint8_t >& enter_prog_resp,
               const std::vector < uint8_t >& unlock_key) final;
 
     /** Upload a new application to the flash memory of a chip

@@ -41,12 +41,17 @@ CMlxLoader::CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr
 
 
     lin_device.nad = 0x7F;
-    lin_device.baudrate = 19200;
+    lin_device.lin_baudrate = 19200;
+    lin_device.fast_baudrate = 19200;
 }
 
-int CMlxLoader::setup(uint8_t nad, std::string& pathname, mlx::LoaderPlatform platform) {
+int CMlxLoader::setup(uint8_t nad,
+                      std::string& pathname,
+                      const std::vector < uint8_t >& unlock_key,
+                      mlx::loader_pl_t protocol_typ,
+                      mlx::LoaderPlatform platform) {
     lin_device.nad = nad;
-    this->tl_obj->switch_physical_layer(CMlxLoaderTransportLayer::lin);
+    this->tl_obj->switch_physical_layer(mlx::loader_pl_t::lin);
 
     bool skip_response = false;
     if (platform == mlx::LoaderPlatform::mlx812xy) {
@@ -69,10 +74,16 @@ int CMlxLoader::setup(uint8_t nad, std::string& pathname, mlx::LoaderPlatform pl
         return FAILURE;
     }
 
-    ldr_obj->setup(nad, rextra);
-    if (fast_protocol) {
-        //this->cmd_obj->switch_to_fast_protocol()
+    if (auto ret = ldr_obj->setup(nad, rextra, unlock_key); ret < 0) {
+        return ret;
     }
+
+    uint32_t rfast_baud = lin_device.fast_baudrate;
+    uint8_t rloader_state {};
+    if (protocol_typ == mlx::loader_pl_t::fast) {
+        this->cmd_obj->switch_to_fast_protocol(lin_device.nad, rfast_baud, rloader_state);
+    }
+
     return SUCCESS;
 }
 
@@ -88,7 +99,7 @@ int CMlxLoader::load_hex_file(const std::string& pathname) {
 
 //set
 //void CMlxLoader::fast_protocol(bool enable) {
-    //fast_protocol;
+//fast_protocol;
 //}
 
 //set

@@ -27,13 +27,10 @@
 #include <utility>
 #include "fast_protocol.hpp"
 #include "lin_protocol.hpp"
+#include "constants.hpp"
 
 class CMlxLoaderTransportLayer {
  public:
-    typedef enum loader_pl_e {
-        lin,
-        fast
-    } loader_pl_t;
 
     /** constructor */
     CMlxLoaderTransportLayer(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr < CFastProtocol > fast_obj);
@@ -65,7 +62,7 @@ class CMlxLoaderTransportLayer {
      * @retval   0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int switch_physical_layer(loader_pl_t new_pl);
+    int switch_physical_layer(mlx::loader_pl_t new_pl);
 
     /** send a master diagnostic request frame to a slave
      *
@@ -98,7 +95,7 @@ class CMlxLoaderTransportLayer {
      */
     int ld_receive_message(uint8_t nad, uint8_t ** resp_data);
 
-    loader_pl_t get_current_physical_layer() const;
+    mlx::loader_pl_t get_current_physical_layer() const;
 
     /** getter for the FAST physical layer object
      *
@@ -123,7 +120,7 @@ class CMlxLoaderTransportLayer {
     uint16_t lin_baud {};
     uint16_t lin_delay_seg {};
 
-    loader_pl_t current_pl {};
+    mlx::loader_pl_t current_pl {};
 };
 
 #endif  // MLX_LOADER_TRANSPORT_LAYER_HPP_

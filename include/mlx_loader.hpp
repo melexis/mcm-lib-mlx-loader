@@ -36,7 +36,8 @@
 class CLinDevice {
  public:
     uint8_t nad;
-    uint32_t baudrate;
+    uint32_t lin_baudrate;
+    uint32_t fast_baudrate;
 };
 
 class CMlxLoader {
@@ -49,7 +50,11 @@ class CMlxLoader {
     /** destructor */
     ~CMlxLoader() = default;
 
-    int setup(uint8_t nad, std::string& pathname, mlx::LoaderPlatform platform = mlx::LoaderPlatform::unknown);
+    int setup(uint8_t nad,
+              std::string& pathname,
+              const std::vector < uint8_t >& unlock_key,
+              mlx::loader_pl_t protocol_typ,
+              mlx::LoaderPlatform platform = mlx::LoaderPlatform::unknown);
 
     /** getter for the loader transport layer object
      *
@@ -72,7 +77,7 @@ class CMlxLoader {
      * @returns currently used loader camcu object.
      */
     IMlxLoaderBase* loader(void) const {
-         return ldr_obj.get();
+        return ldr_obj.get();
     }
 
     int verify_nvmemory_by_hex(const std::string& hex_file);
@@ -80,6 +85,7 @@ class CMlxLoader {
     int load_hex_file(const std::string& pathname);
 
     //void fast_protocol(bool enable);
+
  private:
     intelhex::hex_data hexfile {};
     std::string hexpath {};

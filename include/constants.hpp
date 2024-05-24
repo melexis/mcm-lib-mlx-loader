@@ -30,6 +30,11 @@ namespace mlx {
         mlx812xy,
         camcu,
     };
+
+    enum class loader_pl_t {
+        lin,
+        fast
+    };
 }
 namespace constants {
     static constexpr auto FAILURE = -1;
