@@ -99,9 +99,10 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& hex_data, inte
     uint8_t rloader_state {};
     constexpr uint16_t usDelay = 100;
     constexpr uint16_t usLength = 0;
-    for (unsigned i = 0; i < length / 0x800; ++i) {
+    auto write_unit = this->mlxchip->memories.flash->write_unit;
+    for (unsigned i = 0; i < length / write_unit; ++i) {
         if ( auto ret =
-                 this->command()->erase_flash(nad, start_addr + (0x800 * i), usLength, usDelay, rloader_state);
+                 this->command()->erase_flash(nad, start_addr + (write_unit * i), usLength, usDelay, rloader_state);
              ret < 0) {
             return ret;
         }
