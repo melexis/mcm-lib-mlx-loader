@@ -101,13 +101,3 @@ int CMlxLoader::setup(uint8_t nad,
 
     return SUCCESS;
 }
-
-int CMlxLoader::load_hex_file(const std::string& pathname) {
-    if (this->hexpath != pathname) {
-        if (auto result = utilities::load_hex_file(pathname, hexfile); result < 0) {
-            return result;
-        }
-    }
-    hexpath = pathname;
-    return constants::SUCCESS;
-}
