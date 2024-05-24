@@ -81,6 +81,14 @@ class CMlxLoader {
      */
     int write_flash(intelhex::hex_data& hexdata) const;
 
+    /** Verify the flash content of a chip
+     *
+     * @param[in]  hexdata  containing the application hex data.
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int verify_flash(intelhex::hex_data& hexdata) const;
+
     /** getter for the loader transport layer object
      *
      * @returns currently used loader transport layer object.

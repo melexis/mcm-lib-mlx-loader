@@ -117,3 +117,7 @@ int CMlxLoader::load_hex_file(const std::string& pathname, intelhex::hex_data& r
 int CMlxLoader::write_flash(intelhex::hex_data& hexdata) const {
     return ldr_obj->write_flash(lin_device.nad, hexdata);
 }
+
+int CMlxLoader::verify_flash(intelhex::hex_data& hexdata) const {
+    return ldr_obj->verify_flash(lin_device.nad, hexdata);
+}
