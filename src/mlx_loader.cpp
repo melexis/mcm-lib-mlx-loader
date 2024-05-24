@@ -102,13 +102,10 @@ int CMlxLoader::setup(uint8_t nad,
     return SUCCESS;
 }
 
-int CMlxLoader::load_hex_file(const std::string& pathname) {
-    if (this->hexpath != pathname) {
-        if (auto result = utilities::load_hex_file(pathname, hexfile); result < 0) {
-            return result;
-        }
+int CMlxLoader::load_hex_file(const std::string& pathname, intelhex::hex_data& rhexdata) {
+    if (auto result = utilities::load_hex_file(pathname, rhexdata); result < 0) {
+        return result;
     }
-    hexpath = pathname;
     return constants::SUCCESS;
 }
 
@@ -118,4 +115,8 @@ int CMlxLoader::teardown() const {
     }
     constexpr uint8_t INVALID_STATE = 0xFF;
     return this->cmd_obj->restart(lin_device.nad, INVALID_STATE);
+}
+
+int CMlxLoader::write_flash(intelhex::hex_data& hexdata) const {
+    return ldr_obj->write_flash(lin_device.nad, hexdata);
 }

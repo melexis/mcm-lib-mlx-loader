@@ -64,6 +64,14 @@ class CMlxLoader {
      */
     int teardown() const;
 
+    /** Upload a new application to the flash memory of a chip
+     *
+     * @param[in]  hexdata  containing the application hex data.
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int write_flash(intelhex::hex_data& hexdata) const;
+
     /** getter for the loader transport layer object
      *
      * @returns currently used loader transport layer object.
@@ -88,13 +96,18 @@ class CMlxLoader {
         return ldr_obj.get();
     }
 
+    /** Upload a new application to the flash memory of a chip
+     *
+     * @param[in]  pathname  containing the path to the application hex file
+     * @param[out]  rhexdata  contains the read application hex data.
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int load_hex_file(const std::string& pathname, intelhex::hex_data& rhexdata);
+
     int verify_nvmemory_by_hex(const std::string& hex_file);
 
-    int load_hex_file(const std::string& pathname);
-
  private:
-    intelhex::hex_data hexfile {};
-    std::string hexpath {};
     bool fast_protocol {};
     std::shared_ptr < CMlxLoaderTransportLayer > tl_obj {};
     std::shared_ptr < CMlxLoaderCommand > cmd_obj {};
