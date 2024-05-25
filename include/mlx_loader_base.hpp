@@ -80,7 +80,7 @@ class CMlxLoaderBase {
     /** verify the flash content of a chip using the HW BIST module
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  hex_data  hex data to be programmed.
+     * @param[in]  hex_data  hex data to be verified.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
@@ -99,7 +99,7 @@ class CMlxLoaderBase {
     /** Verify the flash content of a chip
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  hex_data  hex data to be programmed.
+     * @param[in]  hex_data  hex data to be verified.
      * @retval  >=  operation was successful.
      * @retval  -1  otherwise.
      */
