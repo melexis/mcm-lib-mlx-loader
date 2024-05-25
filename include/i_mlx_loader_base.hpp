@@ -73,10 +73,10 @@ class IMlxLoaderBase {
      */
     virtual int write_flash(uint8_t nad, intelhex::hex_data& hex_data, intelhex::hex_data& ldr_hex) const = 0;
 
-    /**  erify the flash content of a chip using the HW BIST module
+    /**  verify the flash content of a chip using the HW BIST module
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  hex_data  hex data to be programmed.
+     * @param[in]  hex_data  hex data to be verified.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
