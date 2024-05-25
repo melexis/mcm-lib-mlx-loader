@@ -77,7 +77,7 @@ class CMlxLoader {
     /** Upload a new application to the flash memory of a chip
      *
      * @param[in]  pathname  containing the path to the application hex file
-     * @param[out]  rhexdata  contains the read application hex data.
+     * @param[out]  rhexdata  returns a hexdata container containing the hex data of the read hex file.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
