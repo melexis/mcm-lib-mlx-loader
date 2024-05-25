@@ -86,10 +86,11 @@ class CMlxLoader {
     /** Upload a new application to the flash memory of a chip
      *
      * @param[in]  hexdata  containing the application hex data.
+     * @param[in]  ldr_hex  the loader hex to be programmed.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int write_flash(intelhex::hex_data& hexdata) const;
+    int write_flash(intelhex::hex_data& hexdata, intelhex::hex_data& ldr_hex) const;
 
     /** getter for the loader transport layer object
      *
