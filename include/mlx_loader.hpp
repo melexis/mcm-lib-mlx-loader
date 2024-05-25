@@ -54,7 +54,7 @@ class CMlxLoader {
     int setup(uint8_t nad,
               std::string& pathname,
               const std::vector < uint8_t >& unlock_key,
-              mlx::loader_pl_t protocol_typ,
+              mlx::loader_pl_t protocol_typ = mlx::loader_pl_t::fast,
               mlx::LoaderPlatform platform = mlx::LoaderPlatform::unknown);
 
     /** Teardown the interface
