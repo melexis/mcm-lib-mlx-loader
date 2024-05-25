@@ -38,36 +38,36 @@ int CMlxLoaderBase::teardown(uint8_t nad) {
     return SUCCESS;
 }
 
-int CMlxLoaderBase::unlock_device(uint8_t nad, const std::vector < uint8_t >& prot_key) {
-    this->unlock_key = prot_key;
+int CMlxLoaderBase::unlock_device(uint8_t nad, const std::vector < uint8_t >& unlock_key) {
+    this->unlock_key = unlock_key;
     return this->command()->set_key(nad, this->unlock_key);
 }
 
-int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& flash_hex) {
+int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& hex_data) {
     if (this->mlxchip == nullptr) {
         set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
         return FAILURE;
     }
 
-    if (flash_hex.max_address() <= this->mlxchip->memories.flash->start) {
+    if (hex_data.max_address() <= this->mlxchip->memories.flash->start) {
         set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
         return FAILURE;
     }
 
-    if (flash_hex.min_address() >= (this->mlxchip->memories.flash->start + mlxchip->memories.flash->length)) {
+    if (hex_data.min_address() >= (this->mlxchip->memories.flash->start + mlxchip->memories.flash->length)) {
         set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
         return FAILURE;
     }
 
-    auto start_addr = flash_hex.min_address();
-    auto length = flash_hex.max_address() + 1 - start_addr;
+    auto start_addr = hex_data.min_address();
+    auto length = hex_data.max_address() + 1 - start_addr;
 
     std::vector < uint8_t > hex_content(length);
     std::generate(hex_content.begin(), hex_content.end(), [ =, index = 0]() mutable {
-        return flash_hex.get(start_addr + index++);
+        return hex_data.get(start_addr + index++);
     });
 
-    auto end_addr = flash_hex.max_address() + 1;
+    auto end_addr = hex_data.max_address() + 1;
 
     std::vector < uint8_t > chip_content;
     uint32_t page_size = this->mlxchip->memories.flash->page;
@@ -110,7 +110,7 @@ int CMlxLoaderBase::read_nvmemory(uint8_t nad, uint32_t start_addr, uint16_t nr_
     return FAILURE;
 }
 
-int CMlxLoaderBase::verify_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& rdata) {
+int CMlxLoaderBase::verify_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) {
     return FAILURE;
 }
 
@@ -118,10 +118,10 @@ int CMlxLoaderBase::read_nvmemory_to_hex(uint8_t nad, intelhex::hex_data& rhex_d
     return FAILURE;
 }
 
-int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, const intelhex::hex_data& rhex_data) {
+int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, const intelhex::hex_data& hex_data) {
     return FAILURE;
 }
 
-int CMlxLoaderBase::verify_nvmemory_by_hex(uint8_t nad, const intelhex::hex_data& rhex_data) {
+int CMlxLoaderBase::verify_nvmemory_by_hex(uint8_t nad, const intelhex::hex_data& hex_data) {
     return FAILURE;
 }
