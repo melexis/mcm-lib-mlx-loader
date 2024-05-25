@@ -26,7 +26,6 @@
 #include <vector>
 
 #include "mlx_loader_base.hpp"
-#include "mlx_chips.hpp"
 
 class CMlxLoaderCamcu: public CMlxLoaderBase {
  public:
@@ -48,22 +47,23 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
     /** Upload a new application to the flash memory of a chip
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  flash_hex  hex data to be programmed.
+     * @param[in]  hex_data  application hex data to be programmed.
+     * @param[in]  ldr_hex  the loader hex to be programmed.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int write_flash(uint8_t nad, intelhex::hex_data& hex_data) const final;
+    int write_flash(uint8_t nad, intelhex::hex_data& hex_data, intelhex::hex_data& ldr_hex) const final;
 
-    /**  verify the flash cs memory of the connected ic
+    /** Verify the flash content of a chip using the HW BIST module
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  flash_hex  hex data to be programmed.
+     * @param[in]  hex_data  hex data to be verified.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int verify_flash_by_crc(uint8_t nad, intelhex::hex_data& flash_hex) const final;
+    int verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_data) const final;
 
-    /**  Write EEPROM content
+    /** Write EEPROM/NVRAM content
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[in]  start_addr  address to start writing data from.
@@ -74,7 +74,7 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
     int write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const final;
 
  private:
-    /**   # write programming keys
+    /** write programming keys
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @retval  >=0  operation was successful.
