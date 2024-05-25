@@ -41,6 +41,8 @@ class CMlxLoader {
     /** destructor */
     ~CMlxLoader() = default;
 
+    int setup() const;
+
     /** getter for the loader transport layer object
      *
      * @returns currently used loader transport layer object.

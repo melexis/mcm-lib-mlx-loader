@@ -18,8 +18,7 @@
  *
  * @details implementations of the Melexis loader transport layer class.
  */
-#include <string.h>
-#include <cstdint>
+#include <cstring>
 #include <memory>
 #include <utility>
 

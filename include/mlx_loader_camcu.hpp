@@ -22,40 +22,68 @@
 #ifndef MLX_LOADER_CAMCU_HPP_
 #define MLX_LOADER_CAMCU_HPP_
 
-#include <stdbool.h>
+#include <intelhex.h>
 #include <cstdint>
 #include <memory>
-#include <utility>
+#include <vector>
+
 #include "mlx_loader_base.hpp"
-#include "mlx_chips.hpp"
 
 class CMlxLoaderCamcu: public CMlxLoaderBase {
  public:
     /** constructor */
-    explicit CMlxLoaderCamcu(std::shared_ptr < CMlxLoaderCommand > command_obj) :
-        CMlxLoaderBase(std::move(command_obj)),
-        mlxchip(nullptr),
-        has_write_data_lin_direct_response(false),
-        has_write_data_fast_direct_response(false) { }
+    explicit CMlxLoaderCamcu(std::shared_ptr < CMlxLoaderCommand > command_obj);
 
     /** setup the bootloader
      *
-     * @param[in]  nad                  slave node address to setup the bootloader for.
-     * @param[in]  enter_prog_resp      enter programming mode extra info received from slave.
-     * @param[in]  enter_prog_resp_len  length of the `enter_prog_resp`.
-     * @param[in]  prot_key             value of the protection key to be used. Nullptr if no key to be used.
-     * @param[in]  prot_key_len         length of the `prot_key`.
+     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @param[in]  enter_prog_resp  enter programming mode extra info received from slave.
+     * @param[in]  unlock_key  value of the protection key to be used.
      * @retval  0   operation was successful.
      * @retval  -1  otherwise.
      */
     int setup(uint8_t nad,
-              uint8_t * enter_prog_resp,
-              size_t enter_prog_resp_len,
-              std::shared_ptr < uint32_t * > prot_keys,
-              size_t prot_keys_len) override;
+              const std::vector < uint8_t >& enter_prog_resp,
+              const std::vector < uint8_t >& unlock_key) override;
+
+    /** Upload a new application to the flash memory of a chip
+     *
+     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @param[in]  hex_data  hex data to be programmed.
+     * @param[in]  ldr_hex  the loader hex to be programmed.
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int write_flash(uint8_t nad, intelhex::hex_data& hex_data, intelhex::hex_data& ldr_hex) const override;
+
+    /** verify the flash memory of the connected ic
+     *
+     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @param[in]  hex_data  hex data to be programmed.
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_data) const override;
+
+    /** Write EEPROM/NVRAM content
+     *
+     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @param[in]  start_addr  address to start writing data from.
+     * @param[in]  data  to be written to the memory.
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const override;
 
  private:
-    const MlxChip * mlxchip {};
+    /** write programming keys
+     *
+     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int write_prog_keys(uint8_t nad) const;
+
     bool has_write_data_lin_direct_response {};
     bool has_write_data_fast_direct_response {};
 };

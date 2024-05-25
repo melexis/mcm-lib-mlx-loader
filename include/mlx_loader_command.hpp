@@ -22,11 +22,11 @@
 #ifndef MLX_LOADER_COMMAND_HPP_
 #define MLX_LOADER_COMMAND_HPP_
 
-#include <stdbool.h>
 #include <cstdint>
 #include <memory>
 #include <vector>
 #include <optional>
+
 #include "mlx_loader_transport_layer.hpp"
 
 class CMlxLoaderCommand {
@@ -181,7 +181,7 @@ class CMlxLoaderCommand {
                     uint32_t address,
                     const std::vector < uint8_t >& data,
                     uint32_t block,
-                    uint16_t delay) const;
+                    uint16_t delay = 0) const;
 
     /** write data to the chip
      *
@@ -272,8 +272,8 @@ class CMlxLoaderCommand {
     int write_ram(uint8_t nad,
                   uint32_t address,
                   const std::vector < uint8_t >& data,
-                  uint32_t block,
-                  uint16_t delay) const;
+                  uint32_t block = 0,
+                  uint16_t delay = 0) const;
 
     /** request the chip to read a certain area of the ram
      *
@@ -430,7 +430,6 @@ class CMlxLoaderCommand {
                        MemoryOperation memory_operation) const;
 
     /** returns the CMlxLoaderTransportLayer object
-     *
      * @retval  std::shared_ptr < CMlxLoaderTransportLayer >
      */
     std::shared_ptr < CMlxLoaderTransportLayer > tl_obj {};
@@ -502,21 +501,7 @@ class CMlxLoaderCommand {
     static constexpr uint8_t PROT_EXT_CMD_READ_FLASH_OR_CRC = 0x00u;
     static constexpr uint8_t PROT_EXT_CMD_ERASE_ENTIRE_FLASH = 0xF0u;
 
-    static constexpr auto FAILURE = -1;
-    static constexpr auto SUCCESS = 0;
-
-    static constexpr uint8_t IDX_RSID = 0u;
-
-    static constexpr uint8_t ZERO = 0u;
-    static constexpr uint8_t ONE = 1u;
-
-    static constexpr uint8_t MASK_0XFF = 0xFFu;
-    static constexpr uint8_t MASK_0X0F = 0x0Fu;
-    static constexpr uint8_t MASK_0XF0 = 0xF0u;
-    static constexpr uint16_t MASK_0XFFFF = 0xFFFFu;
-    static constexpr uint16_t MASK_0x0FFD = 0x0FFDu;
-    static constexpr uint16_t MASK_0x0FFF = 0x0FFFu;
-    static constexpr uint32_t MASK_0xFFFFF = 0x000FFFFFu;
+    static constexpr uint8_t IDX_RSID = 0U;
 };
 
 #endif  // MLX_LOADER_COMMAND_HPP_
