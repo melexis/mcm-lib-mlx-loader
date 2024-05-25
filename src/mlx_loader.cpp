@@ -40,14 +40,17 @@ CMlxLoader::CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr
     lin_device.nad = 0x7Fu;
     lin_device.lin_baudrate = 9600u;
     lin_device.fast_baudrate = 50000u;
+    lin_device.protocol_typ = mlx::loader_pl_t::lin;
+    lin_device.platform = mlx::LoaderPlatform::unknown;
 }
 
 int CMlxLoader::setup(uint8_t nad,
-                      std::string& pathname,
                       const std::vector < uint8_t >& unlock_key,
                       mlx::loader_pl_t protocol_typ,
                       mlx::LoaderPlatform platform) {
     lin_device.nad = nad;
+    lin_device.protocol_typ = protocol_typ;
+
     this->tl_obj->switch_physical_layer(mlx::loader_pl_t::lin);
 
     bool skip_response = false;
@@ -71,6 +74,8 @@ int CMlxLoader::setup(uint8_t nad,
         set_last_error(ERR_MLX_LOADER_UNKOWN_PLTF);
         return FAILURE;
     }
+
+    lin_device.platform = rplatform;
 
     switch (rplatform) {
         case mlx::LoaderPlatform::camcu:
@@ -101,12 +106,4 @@ int CMlxLoader::setup(uint8_t nad,
     }
 
     return SUCCESS;
-}
-
-int CMlxLoader::teardown() const {
-    if (auto ret = this->ldr_obj->teardown(lin_device.nad); ret < 0) {
-        return ret;
-    }
-    constexpr uint8_t INVALID_STATE = 0xFF;
-    return this->cmd_obj->restart(lin_device.nad, INVALID_STATE);
 }

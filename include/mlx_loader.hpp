@@ -39,6 +39,8 @@ class CLinDevice {
     uint8_t nad;
     uint32_t lin_baudrate;
     uint32_t fast_baudrate;
+    mlx::loader_pl_t protocol_typ;
+    mlx::LoaderPlatform platform;
 };
 
 class CMlxLoader {
@@ -51,18 +53,19 @@ class CMlxLoader {
     /** destructor */
     ~CMlxLoader() = default;
 
-    int setup(uint8_t nad,
-              std::string& pathname,
-              const std::vector < uint8_t >& unlock_key,
-              mlx::loader_pl_t protocol_typ = mlx::loader_pl_t::fast,
-              mlx::LoaderPlatform platform = mlx::LoaderPlatform::unknown);
-
-    /** Teardown the interface
+    /** Setup the interface
      *
+     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @param[in]  unlock_key  value of the protection key to be used.
+     * @param[in]  protocol_typ lin or fast lin protocol type to be used
+     * @param[in]  platform hardware platform (camcu , mulan3...) of the chip
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int teardown() const;
+    int setup(uint8_t nad,
+              const std::vector < uint8_t >& unlock_key,
+              mlx::loader_pl_t protocol_typ = mlx::loader_pl_t::fast,
+              mlx::LoaderPlatform platform = mlx::LoaderPlatform::unknown);
 
     /** getter for the loader transport layer object
      *
