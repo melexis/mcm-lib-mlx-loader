@@ -73,7 +73,7 @@ class IMlxLoaderBase {
      */
     virtual int write_flash(uint8_t nad, intelhex::hex_data& hex_data, intelhex::hex_data& ldr_hex) const = 0;
 
-    /**  erify the flash content of a chip using the HW BIST module
+    /** Verify the flash content of a chip using the HW BIST module
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[in]  hex_data  hex data to be programmed.
@@ -82,7 +82,7 @@ class IMlxLoaderBase {
      */
     virtual int verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_data) const = 0;
 
-    /**  Write EEPROM/NVRAM content
+    /** Write EEPROM/NVRAM content
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[in]  start_addr  address to start writing data from.
@@ -101,7 +101,7 @@ class IMlxLoaderBase {
      */
     virtual int verify_flash(uint8_t nad, const intelhex::hex_data& hex_data) = 0;
 
-    /**  Read EEPROM/NVRAM content
+    /** Read EEPROM/NVRAM content
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[in]  start_addr  address to start reading data from.
@@ -113,7 +113,7 @@ class IMlxLoaderBase {
     virtual int read_nvmemory(uint8_t nad, uint32_t start_addr, uint16_t nr_bytes,
                               std::vector < uint8_t >& rdata) = 0;
 
-    /**   Verify the EEPROM/NVRAM content
+    /** Verify the EEPROM/NVRAM content
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[in]  start_addr  address to start verifying data from.
@@ -123,7 +123,7 @@ class IMlxLoaderBase {
      */
     virtual int verify_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) = 0;
 
-    /**   Read the EEPROM/NVRAM content and write to a hex container
+    /** Read the EEPROM/NVRAM content and write to a hex container
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[out]  rhex_data  container for data to be read.
@@ -132,7 +132,7 @@ class IMlxLoaderBase {
      */
     virtual int read_nvmemory_to_hex(uint8_t nad, intelhex::hex_data& rhex_data) = 0;
 
-    /**    Write EEPROM/NVRAM memory using a given hex container
+    /**  Write EEPROM/NVRAM memory using a given hex container
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[in]  hex_data  container with data to be written.
@@ -141,7 +141,7 @@ class IMlxLoaderBase {
      */
     virtual int write_nvmemory_from_hex(uint8_t nad, const intelhex::hex_data& hex_data) = 0;
 
-    /**    Verify the EEPROM/NVRAM content with the content from a hex file
+    /** Verify the EEPROM/NVRAM content with the content from a hex file
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[in]  hex_data  container with data to be compared.
