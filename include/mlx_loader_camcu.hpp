@@ -54,7 +54,7 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
      */
     int write_flash(uint8_t nad, intelhex::hex_data& hex_data, intelhex::hex_data& ldr_hex) const final;
 
-    /**  verify the flash cs memory of the connected ic
+    /** verify the flash memory of the connected ic
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[in]  hex_data  hex data to be programmed.
@@ -63,7 +63,7 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
      */
     int verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_data) const final;
 
-    /**  Write EEPROM content
+    /** Write EEPROM/NVRAM content
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[in]  start_addr  address to start writing data from.
@@ -74,7 +74,7 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
     int write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const final;
 
  private:
-    /**   # write programming keys
+    /** write programming keys
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @retval  >=0  operation was successful.

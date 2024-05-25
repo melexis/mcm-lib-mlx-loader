@@ -69,7 +69,7 @@ class CMlxLoaderBase: public IMlxLoaderBase {
     /** Verify the flash content of a chip
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  hex_data  hex data to be programmed.
+     * @param[in]  hex_data  hex data to be verified.
      * @retval  >=  operation was successful.
      * @retval  -1  otherwise.
      */
