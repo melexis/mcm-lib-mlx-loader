@@ -67,6 +67,13 @@ class CMlxLoader {
               mlx::loader_pl_t protocol_typ = mlx::loader_pl_t::fast,
               mlx::LoaderPlatform platform = mlx::LoaderPlatform::unknown);
 
+    /** Teardown the interface
+     *
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int teardown() const;
+
     /** getter for the loader transport layer object
      *
      * @returns currently used loader transport layer object.

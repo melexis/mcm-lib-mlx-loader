@@ -107,3 +107,11 @@ int CMlxLoader::setup(uint8_t nad,
 
     return SUCCESS;
 }
+
+int CMlxLoader::teardown() const {
+    if (auto ret = this->ldr_obj->teardown(lin_device.nad); ret < 0) {
+        return ret;
+    }
+    constexpr uint8_t INVALID_STATE = 0xFF;
+    return this->cmd_obj->restart(lin_device.nad, INVALID_STATE);
+}
