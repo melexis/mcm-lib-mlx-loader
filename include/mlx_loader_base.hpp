@@ -73,7 +73,7 @@ class CMlxLoaderBase: public IMlxLoaderBase {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int verify_flash(uint8_t nad, intelhex::hex_data& flash_hex) final;
+    int verify_flash(uint8_t nad, intelhex::hex_data& hex_data) final;
 
     /** Read EEPROM/NVRAM content
      *
