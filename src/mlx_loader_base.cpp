@@ -37,12 +37,12 @@ int CMlxLoaderBase::teardown(uint8_t nad) {
     return SUCCESS;
 }
 
-int CMlxLoaderBase::unlock_device(uint8_t nad, const std::vector < uint8_t >& prot_key) {
-    this->unlock_key = prot_key;
+int CMlxLoaderBase::unlock_device(uint8_t nad, const std::vector < uint8_t >& unlock_key) {
+    this->unlock_key = unlock_key;
     return this->command()->set_key(nad, this->unlock_key);
 }
 
-int CMlxLoaderBase::verify_flash(uint8_t nad, const intelhex::hex_data& flash_hex) {
+int CMlxLoaderBase::verify_flash(uint8_t nad, const intelhex::hex_data& hex_data) {
     return FAILURE;
 }
 
@@ -50,7 +50,7 @@ int CMlxLoaderBase::read_nvmemory(uint8_t nad, uint32_t start_addr, uint16_t nr_
     return FAILURE;
 }
 
-int CMlxLoaderBase::verify_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& rdata) {
+int CMlxLoaderBase::verify_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) {
     return FAILURE;
 }
 
@@ -58,10 +58,10 @@ int CMlxLoaderBase::read_nvmemory_to_hex(uint8_t nad, intelhex::hex_data& rhex_d
     return FAILURE;
 }
 
-int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, const intelhex::hex_data& rhex_data) {
+int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, const intelhex::hex_data& hex_data) {
     return FAILURE;
 }
 
-int CMlxLoaderBase::verify_nvmemory_by_hex(uint8_t nad, const intelhex::hex_data& rhex_data) {
+int CMlxLoaderBase::verify_nvmemory_by_hex(uint8_t nad, const intelhex::hex_data& hex_data) {
     return FAILURE;
 }
