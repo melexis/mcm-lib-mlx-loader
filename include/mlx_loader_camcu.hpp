@@ -54,7 +54,7 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
      */
     int write_flash(uint8_t nad, intelhex::hex_data& hex_data, intelhex::hex_data& ldr_hex) const final;
 
-    /** verify the flash content of a chip using the HW BIST module
+    /** Verify the flash content of a chip using the HW BIST module
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[in]  hex_data  hex data to be verified.
