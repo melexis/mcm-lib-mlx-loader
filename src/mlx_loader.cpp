@@ -101,7 +101,7 @@ int CMlxLoader::setup(uint8_t nad,
 
     uint32_t rfast_baud = lin_device.fast_baudrate;
     uint8_t rloader_state {};
-    if (protocol_typ == mlx::loader_pl_t::fast) {
+    if (lin_device.protocol_typ == mlx::loader_pl_t::fast) {
         this->cmd_obj->switch_to_fast_protocol(lin_device.nad, rfast_baud, rloader_state);
     }
 
