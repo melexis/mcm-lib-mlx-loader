@@ -40,7 +40,7 @@ CMlxLoader::CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr
     lin_device.nad = 0x7Fu;
     lin_device.lin_baudrate = 9600u;
     lin_device.fast_baudrate = 50000u;
-    lin_device.protocol_typ = mlx::loader_pl_t::lin;
+    lin_device.protocol_typ = mlx::loader_pl_t::fast;
     lin_device.platform = mlx::LoaderPlatform::unknown;
 }
 
