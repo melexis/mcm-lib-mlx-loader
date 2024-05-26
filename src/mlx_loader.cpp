@@ -121,5 +121,5 @@ int CMlxLoader::load_hex_file(const std::string& pathname, intelhex::hex_data& r
 }
 
 int CMlxLoader::write_flash(intelhex::hex_data& hexdata, intelhex::hex_data& ldr_hex) const {
-    return ldr_obj->write_flash(lin_device.nad, hexdata, ldr_hex);
+    return this->loader()->write_flash(lin_device.nad, hexdata, ldr_hex);
 }
