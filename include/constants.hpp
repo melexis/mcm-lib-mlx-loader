@@ -19,9 +19,21 @@
  * @details declarations of Common constants.
  */
 
-#ifndef CONSTANTS_HPP_
-#define CONSTANTS_HPP_
+#pragma once
+namespace mlx {
+    enum class LoaderPlatform {
+        unknown,
+        mulan2,
+        mulan3,
+        mlx812xy,
+        camcu,
+    };
 
+    enum class loader_pl_t {
+        lin,
+        fast
+    };
+}  // namespace mlx
 namespace constants {
     static constexpr auto FAILURE = -1;
     static constexpr auto SUCCESS = 0;
@@ -37,5 +49,3 @@ namespace constants {
     static constexpr uint16_t MASK_0x0FFF = 0x0FFFU;
     static constexpr uint32_t MASK_0xFFFFF = 0x000FFFFFU;
 };  // namespace constants
-
-#endif  // CONSTANTS_HPP_

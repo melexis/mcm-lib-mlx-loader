@@ -20,6 +20,7 @@
  */
 #include <cstdint>
 #include <utility>
+#include <vector>
 
 #include "./mlx_loader_transport_layer.hpp"
 #include "./mlx_loader_command.hpp"
@@ -27,6 +28,7 @@
 
 #include "mlx_loader.hpp"
 #include "constants.hpp"
+#include "utilities.hpp"
 
 using constants::FAILURE;
 using constants::SUCCESS;
@@ -34,11 +36,82 @@ using constants::SUCCESS;
 CMlxLoader::CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr < CFastProtocol > fast_obj) {
     this->tl_obj = std::make_shared < CMlxLoaderTransportLayer > (lin_obj, fast_obj);
     this->cmd_obj = std::make_shared < CMlxLoaderCommand > (this->tl_obj);
-    this->ldr_camcu_obj = std::make_unique < CMlxLoaderCamcu > (this->cmd_obj);
+
+    lin_device.nad = 0x7Fu;
+    lin_device.lin_baudrate = 9600u;
+    lin_device.fast_baudrate = 50000u;
+    lin_device.protocol_typ = mlx::loader_pl_t::fast;
+    lin_device.platform = mlx::LoaderPlatform::unknown;
 }
 
-int CMlxLoader::setup() const {
-    this->tl_obj->switch_physical_layer(CMlxLoaderTransportLayer::lin);
+int CMlxLoader::setup(uint8_t nad,
+                      const std::vector < uint8_t >& unlock_key,
+                      mlx::loader_pl_t protocol_typ,
+                      mlx::LoaderPlatform platform) {
+    lin_device.nad = nad;
+    lin_device.protocol_typ = protocol_typ;
+
+    this->tl_obj->switch_physical_layer(mlx::loader_pl_t::lin);
+
+    bool skip_response = false;
+    mlx::LoaderPlatform rplatform = mlx::LoaderPlatform::unknown;
+    if (platform == mlx::LoaderPlatform::mlx812xy) {
+        skip_response = true;
+        rplatform = mlx::LoaderPlatform::mlx812xy;
+    }
+    std::vector < uint8_t > rextra;
+    if (auto ret = this->cmd_obj->enter_prog_mode(lin_device.nad, rplatform, rextra, skip_response); ret < 0) {
+        return ret;
+    }
+
+#ifdef DEBUG
+    std::ios_base::fmtflags original_flags = std::cout.flags();
+    std::cout << "Detected platform type :" <<  rplatform << std::endl;
+    std::cout.flags(original_flags);
+#endif
+
+    if (rplatform == mlx::LoaderPlatform::unknown) {
+        set_last_error(ERR_MLX_LOADER_UNKOWN_PLTF);
+        return FAILURE;
+    }
+
+    lin_device.platform = rplatform;
+
+    switch (rplatform) {
+        case mlx::LoaderPlatform::camcu:
+            this->ldr_obj = std::make_unique < CMlxLoaderCamcu > (this->cmd_obj);
+            break;
+        case mlx::LoaderPlatform::mulan2:
+            // this->ldr_obj = std::make_unique < CMlxLoaderMulan2 > (this->cmd_obj);
+            break;
+        case mlx::LoaderPlatform::mulan3:
+            // this->ldr_obj = std::make_unique < CMlxLoaderMulan3 > (this->cmd_obj);
+            break;
+        case mlx::LoaderPlatform::mlx812xy:
+            // this->ldr_obj = std::make_unique < CMlxLoader812xy > (this->cmd_obj);
+            break;
+        default:
+            // Nothing
+            break;
+    }
+
+    if (auto ret = ldr_obj->setup(nad, rextra, unlock_key); ret < 0) {
+        return ret;
+    }
+
+    uint32_t rfast_baud = lin_device.fast_baudrate;
+    uint8_t rloader_state {};
+    if (lin_device.protocol_typ == mlx::loader_pl_t::fast) {
+        this->cmd_obj->switch_to_fast_protocol(lin_device.nad, rfast_baud, rloader_state);
+    }
+
     return SUCCESS;
 }
 
+int CMlxLoader::teardown() const {
+    if (auto ret = this->ldr_obj->teardown(lin_device.nad); ret < 0) {
+        return ret;
+    }
+    constexpr uint8_t INVALID_STATE = 0xFF;
+    return this->cmd_obj->restart(lin_device.nad, INVALID_STATE);
+}

@@ -19,6 +19,8 @@
  * @details implementations of the Melexis loader base class.
  */
 #include <utility>
+#include <memory>
+#include <vector>
 
 #include "./error_handler.h"
 #include "mlx_loader_base.hpp"

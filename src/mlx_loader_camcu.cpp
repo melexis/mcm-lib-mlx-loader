@@ -23,6 +23,8 @@
 #include <numeric>
 #include <algorithm>
 #include <cstring>
+#include <memory>
+#include <vector>
 
 #include "./error_handler.h"
 #include "./mlx_chips.hpp"
@@ -40,7 +42,7 @@ CMlxLoaderCamcu::CMlxLoaderCamcu(std::shared_ptr < CMlxLoaderCommand > command_o
 
 int CMlxLoaderCamcu::setup(uint8_t nad,
                            const std::vector < uint8_t >& enter_prog_resp,
-                           const std::vector < uint8_t > &unlock_key) {
+                           const std::vector < uint8_t >& unlock_key) {
     if (enter_prog_resp.size() < sizeof(uint16_t)) {
         set_last_error(ERR_MLX_LOADER_LENGTH_INCORRECT);
         return FAILURE;

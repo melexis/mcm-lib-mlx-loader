@@ -51,10 +51,10 @@ CMlxLoaderCommand::CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer 
     has_write_data_fast_direct_response(false) {}
 
 int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
-                                       uint16_t delay,
+                                       mlx::LoaderPlatform& rplatform,
+                                       std::vector < uint8_t >& rextra,
                                        bool skip_response,
-                                       LoaderPlatform& rplatform,
-                                       std::vector < uint8_t >& rextra) const {
+                                       uint16_t delay) const {
     std::vector < uint8_t > epm_data = {SID_READ_BY_ID, 0x33, 0x13, 0x00, 0xFE, 0xCA};
 
     int retval = this->transport_layer()->ld_send_message(nad, epm_data.data(), epm_data.size(), true);
@@ -64,7 +64,7 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
 
         if (skip_response) {
             std::this_thread::sleep_for(std::chrono::milliseconds(500));
-            rplatform = LoaderPlatform::unknown;
+            rplatform = mlx::LoaderPlatform::unknown;
             retval = SUCCESS;
         } else {
             uint8_t * epm_response = nullptr;
@@ -86,18 +86,18 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
             if (retval >= 0) {
                 uint8_t loader_state = epm_response[5];
 
-                rplatform = LoaderPlatform::unknown;
+                rplatform = mlx::LoaderPlatform::unknown;
                 if (loader_state < 4) {
                     /* mulan1/2/melexcm report platform version, assume mulan2 when verion is `>=v4.x.x` */
                     if (epm_response[1] >= 4) {
-                        rplatform = LoaderPlatform::mulan2;
+                        rplatform = mlx::LoaderPlatform::mulan2;
                     }
                 } else if (loader_state == 4) {
-                    rplatform = LoaderPlatform::mulan3;
+                    rplatform = mlx::LoaderPlatform::mulan3;
                 } else if (loader_state == 5) {
-                    rplatform = LoaderPlatform::camcu;
+                    rplatform = mlx::LoaderPlatform::camcu;
                 } else if (loader_state == 6) {
-                    rplatform = LoaderPlatform::mlx812xy;
+                    rplatform = mlx::LoaderPlatform::mlx812xy;
                 } else {
                     /* empty */
                 }
@@ -121,7 +121,7 @@ int CMlxLoaderCommand::restart(uint8_t nad, uint8_t new_state) const {
         return ret;
     }
 
-    return this->transport_layer()->switch_physical_layer(CMlxLoaderTransportLayer::lin);
+    return this->transport_layer()->switch_physical_layer(mlx::loader_pl_t::lin);
 }
 
 int CMlxLoaderCommand::exit_prog_mode(uint8_t nad, uint16_t delay, std::optional < uint8_t >& rloader_state) const {
@@ -183,7 +183,7 @@ int CMlxLoaderCommand::switch_to_fast_protocol(uint8_t nad, uint32_t& rfast_baud
         return FAILURE;
     }
 
-    if (auto ret = tl_obj->switch_physical_layer(CMlxLoaderTransportLayer::fast); ret < 0) {
+    if (auto ret = tl_obj->switch_physical_layer(mlx::loader_pl_t::fast); ret < 0) {
         return ret;
     }
     if (auto ret = tl_obj->set_fast_baudrate(rcv[FST_PRT_RSP_IDX_BAUDRATE] * BAUDRATE_CALC_FACTOR); ret < 0) {
@@ -208,7 +208,7 @@ int CMlxLoaderCommand::switch_to_slow_protocol(uint8_t nad, uint16_t slow_baud) 
         return ret;
     }
 
-    if (auto ret = tl_obj->switch_physical_layer(CMlxLoaderTransportLayer::lin); ret < 0) {
+    if (auto ret = tl_obj->switch_physical_layer(mlx::loader_pl_t::lin); ret < 0) {
         return ret;
     }
     if (auto ret = tl_obj->set_lin_baudrate(slow_baud); ret < 0) {
@@ -276,9 +276,9 @@ int CMlxLoaderCommand::write_flash(uint8_t nad,
 int CMlxLoaderCommand::write_data(uint8_t nad, const std::vector < uint8_t >& data, uint16_t delay) const {
     bool direct_response = false;
     if ((has_write_data_lin_direct_response &&
-         (this->transport_layer()->get_current_physical_layer() == CMlxLoaderTransportLayer::lin)) ||
+         (this->transport_layer()->get_current_physical_layer() == mlx::loader_pl_t::lin)) ||
         (has_write_data_fast_direct_response &&
-         (this->transport_layer()->get_current_physical_layer() == CMlxLoaderTransportLayer::fast))) {
+         (this->transport_layer()->get_current_physical_layer() == mlx::loader_pl_t::fast))) {
         direct_response = true;
     }
 

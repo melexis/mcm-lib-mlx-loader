@@ -22,8 +22,6 @@
 #ifndef MLX_LOADER_CAMCU_HPP_
 #define MLX_LOADER_CAMCU_HPP_
 
-#include <intelhex.h>
-#include <cstdint>
 #include <memory>
 #include <vector>
 
@@ -44,26 +42,26 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
      */
     int setup(uint8_t nad,
               const std::vector < uint8_t >& enter_prog_resp,
-              const std::vector < uint8_t >& unlock_key) override;
+              const std::vector < uint8_t >& unlock_key) final;
 
     /** Upload a new application to the flash memory of a chip
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  hex_data  hex data to be programmed.
+     * @param[in]  hex_data  application hex data to be programmed.
      * @param[in]  ldr_hex  the loader hex to be programmed.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int write_flash(uint8_t nad, intelhex::hex_data& hex_data, intelhex::hex_data& ldr_hex) const override;
+    int write_flash(uint8_t nad, intelhex::hex_data& hex_data, intelhex::hex_data& ldr_hex) const final;
 
-    /** verify the flash memory of the connected ic
+    /** Verify the flash content of a chip using the HW BIST module
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  hex_data  hex data to be programmed.
+     * @param[in]  hex_data  hex data to be verified.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_data) const override;
+    int verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_data) const final;
 
     /** Write EEPROM/NVRAM content
      *
@@ -73,7 +71,7 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const override;
+    int write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const final;
 
  private:
     /** write programming keys

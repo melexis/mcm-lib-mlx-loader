@@ -25,11 +25,23 @@
 #include <cstdint>
 #include <memory>
 #include <utility>
+#include <string>
+#include <vector>
+#include "intelhex.h"
 #include "fast_protocol.hpp"
 #include "lin_protocol.hpp"
 #include "mlx_loader_transport_layer.hpp"
 #include "mlx_loader_command.hpp"
 #include "mlx_loader_camcu.hpp"
+
+class CLinDevice {
+ public:
+    uint8_t nad;
+    uint32_t lin_baudrate;
+    uint32_t fast_baudrate;
+    mlx::loader_pl_t protocol_typ;
+    mlx::LoaderPlatform platform;
+};
 
 class CMlxLoader {
  public:
@@ -41,7 +53,27 @@ class CMlxLoader {
     /** destructor */
     ~CMlxLoader() = default;
 
-    int setup() const;
+    /** Setup the interface
+     *
+     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @param[in]  unlock_key  value of the protection key to be used.
+     * @param[in]  protocol_typ lin or fast lin protocol type to be used
+     * @param[in]  platform hardware platform (camcu, mulan3...) of the chip. When unknown the library
+     *                      will try to auto-detect the platform type.
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int setup(uint8_t nad,
+              const std::vector < uint8_t >& unlock_key,
+              mlx::loader_pl_t protocol_typ = mlx::loader_pl_t::fast,
+              mlx::LoaderPlatform platform = mlx::LoaderPlatform::unknown);
+
+    /** Teardown the interface
+     *
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int teardown() const;
 
     /** getter for the loader transport layer object
      *
@@ -63,14 +95,16 @@ class CMlxLoader {
      *
      * @returns currently used loader camcu object.
      */
-    CMlxLoaderCamcu * loader_camcu(void) const {
-        return this->ldr_camcu_obj.get();
+    IMlxLoaderBase* loader(void) const {
+        return ldr_obj.get();
     }
 
  private:
     std::shared_ptr < CMlxLoaderTransportLayer > tl_obj {};
     std::shared_ptr < CMlxLoaderCommand > cmd_obj {};
-    std::shared_ptr < CMlxLoaderCamcu > ldr_camcu_obj {};
+    std::unique_ptr < IMlxLoaderBase > ldr_obj {};
+
+    CLinDevice lin_device {};
 };
 
 #endif  // MLX_LOADER_HPP_
