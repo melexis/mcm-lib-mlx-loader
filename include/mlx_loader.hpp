@@ -119,7 +119,7 @@ class CMlxLoader {
      */
     int read_nvram(uint32_t start_addr, uint16_t nr_bytes, std::vector < uint8_t >& rdata) const;
 
-    /**  Write EEPROM/NVRAM content
+    /** Write EEPROM/NVRAM content
      *
      * @param[in]  start_addr  address to start writing data from.
      * @param[out]  data  to be written to the memory.
