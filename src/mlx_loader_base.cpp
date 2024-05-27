@@ -101,6 +101,7 @@ int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& hex_data) cons
             (chip_content[diff_index]) << std::endl;
         std::cout.flags(original_flags);
 #endif
+        set_last_error(ERR_BTL_VERIFICATION_FAILED);
         return constants::FAILURE;
     }
     return constants::SUCCESS;
