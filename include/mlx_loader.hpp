@@ -109,6 +109,16 @@ class CMlxLoader {
      */
     int verify_flash_by_crc(intelhex::hex_data& hexdata) const;
 
+    /** Read EEPROM/NVRAM content
+     *
+     * @param[in]  start_addr  address to start reading data from.
+     * @param[in]  nr_bytes  number of bytes to read.
+     * @param[out]  rdata  bytes which where read
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int read_nvram(uint32_t start_addr, uint16_t nr_bytes, std::vector < uint8_t >& rdata) const;
+
     /** getter for the loader transport layer object
      *
      * @returns currently used loader transport layer object.

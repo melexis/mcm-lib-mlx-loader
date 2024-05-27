@@ -107,8 +107,29 @@ int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& hex_data) cons
     return constants::SUCCESS;
 }
 
-int CMlxLoaderBase::read_nvmemory(uint8_t nad, uint32_t start_addr, uint16_t nr_bytes, std::vector < uint8_t >& rdata) {
-    return FAILURE;
+int CMlxLoaderBase::read_nvmemory(uint8_t nad, uint32_t start_addr, uint16_t nr_bytes,
+                                  std::vector < uint8_t >& rdata) const {
+    if (this->mlxchip == nullptr) {
+        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
+        return FAILURE;
+    }
+
+    for (auto start_nr = 0; start_nr < nr_bytes; start_nr += mlxchip->memories.nv_memory->page) {
+        uint16_t end_nr = start_nr + mlxchip->memories.nv_memory->page;
+        end_nr = std::min(end_nr, nr_bytes);
+
+        std::vector < uint8_t > rcontent;
+        uint8_t rloader_state {};
+        if (auto ret =
+                this->command()->read_eeprom(nad, start_addr + start_nr, end_nr - start_nr, rloader_state, rcontent);
+            ret < 0) {
+            return ret;
+        }
+
+        rdata.insert(rdata.end(), rcontent.begin(), rcontent.end());
+    }
+
+    return constants::SUCCESS;
 }
 
 int CMlxLoaderBase::verify_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) {
