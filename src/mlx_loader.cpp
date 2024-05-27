@@ -141,3 +141,21 @@ int CMlxLoader::write_flash(intelhex::hex_data& hexdata, intelhex::hex_data& ldr
 
     return this->loader()->write_flash(lin_device.nad, hexdata, ldr_hex);
 }
+
+int CMlxLoader::verify_flash(intelhex::hex_data& hexdata) const {
+    if (this->loader() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_OBJECT_EXPECTED);
+        return FAILURE;
+    }
+
+    return this->loader()->verify_flash(lin_device.nad, hexdata);
+}
+
+int CMlxLoader::verify_flash_by_crc(intelhex::hex_data& hexdata) const {
+    if (this->loader() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_OBJECT_EXPECTED);
+        return FAILURE;
+    }
+
+    return loader()->verify_flash_by_crc(lin_device.nad, hexdata);
+}
