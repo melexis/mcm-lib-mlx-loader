@@ -121,7 +121,7 @@ class IMlxLoaderBase {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    virtual int verify_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) = 0;
+    virtual int verify_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const = 0;
 
     /** Read the EEPROM/NVRAM content and write to a hex container
      *

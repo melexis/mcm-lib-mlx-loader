@@ -95,7 +95,7 @@ class CMlxLoaderBase: public IMlxLoaderBase {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int verify_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) final;
+    int verify_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const final;
 
     /** Read the EEPROM/NVRAM content and write to a hex container
      *
