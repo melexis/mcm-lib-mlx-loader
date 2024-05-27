@@ -57,7 +57,7 @@ int CMlxLoader::setup(uint8_t nad,
     mlx::LoaderPlatform rplatform = mlx::LoaderPlatform::unknown;
     if (platform == mlx::LoaderPlatform::mlx812xy) {
         skip_response = true;
-        //rplatform = mlx::LoaderPlatform::mlx812xy;  // @nio this variable is overwritten in enter_prog_mode
+        // rplatform = mlx::LoaderPlatform::mlx812xy;  // @nio this variable is overwritten in enter_prog_mode
         // with the value mlx::LoaderPlatform::unknown if skip_response=true
     }
     std::vector < uint8_t > rextra;
