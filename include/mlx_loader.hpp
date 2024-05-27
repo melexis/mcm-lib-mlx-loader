@@ -143,7 +143,7 @@ class CMlxLoader {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int read_nvram_to_hex(intelhex::hex_data& rhexdata);
+    int read_nvram_to_hex(intelhex::hex_data& rhexdata) const;
 
     /** getter for the loader transport layer object
      *
