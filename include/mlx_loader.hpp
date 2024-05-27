@@ -114,7 +114,7 @@ class CMlxLoader {
      * @returns currently used loader camcu object.
      */
     IMlxLoaderBase* loader(void) const {
-        if(ldr_obj) {
+        if (ldr_obj) {
             return ldr_obj.get();
         }
         return nullptr;
