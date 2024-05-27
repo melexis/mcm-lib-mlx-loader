@@ -25,6 +25,7 @@
 #include <intelhex.h>
 #include <string>
 #include <iomanip>
+#include <vector>
 #include "./error_handler.h"
 #include "constants.hpp"
 
