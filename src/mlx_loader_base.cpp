@@ -43,7 +43,7 @@ int CMlxLoaderBase::unlock_device(uint8_t nad, const std::vector < uint8_t >& un
     return this->command()->set_key(nad, this->unlock_key);
 }
 
-int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& hex_data) {
+int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& hex_data) const {
     if (this->mlxchip == nullptr) {
         set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
         return FAILURE;
