@@ -50,6 +50,12 @@ namespace utilities {
         return constants::SUCCESS;
     }
 
+    /** Compares two vectors of uint8_t and prints the differences.
+     *
+     * @param[in]  v1 The first vector to compare.
+     * @param[in]  v2 The second vector to compare.
+     * @retval  void
+     */
     void printVectorDiff(const std::vector < uint8_t >& v1, const std::vector < uint8_t >& v2) {
         if (v1.size() != v2.size()) {
             std::cerr << "Error: Vectors are not of the same length." << std::endl;
