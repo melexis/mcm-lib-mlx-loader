@@ -175,5 +175,5 @@ int CMlxLoader::write_nvram(uint32_t start_addr, std::vector < uint8_t >& data) 
         return FAILURE;
     }
 
-    return this->loader()->write_nvmemory(lin_device.nad, start_addr, nr_bytes, rdata);
+    return this->loader()->write_nvmemory(lin_device.nad, start_addr, data);
 }
