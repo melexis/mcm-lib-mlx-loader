@@ -39,6 +39,8 @@ class CLinDevice {
     uint8_t nad;
     uint32_t lin_baudrate;
     uint32_t fast_baudrate;
+    mlx::loader_pl_t protocol_typ;
+    mlx::LoaderPlatform platform;
 };
 
 class CMlxLoader {
@@ -51,10 +53,19 @@ class CMlxLoader {
     /** destructor */
     ~CMlxLoader() = default;
 
+    /** Setup the interface
+     *
+     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @param[in]  unlock_key  value of the protection key to be used.
+     * @param[in]  protocol_typ lin or fast lin protocol type to be used
+     * @param[in]  platform hardware platform (camcu, mulan3...) of the chip. When unknown the library
+     *                      will try to auto-detect the platform type.
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
     int setup(uint8_t nad,
-              std::string& pathname,
               const std::vector < uint8_t >& unlock_key,
-              mlx::loader_pl_t protocol_typ,
+              mlx::loader_pl_t protocol_typ = mlx::loader_pl_t::fast,
               mlx::LoaderPlatform platform = mlx::LoaderPlatform::unknown);
 
     /** Teardown the interface
@@ -67,7 +78,7 @@ class CMlxLoader {
     /** Upload a new application to the flash memory of a chip
      *
      * @param[in]  pathname  containing the path to the application hex file
-     * @param[out]  rhexdata  contains the read application hex data.
+     * @param[out]  rhexdata  returns a hexdata container containing the hex data of the read hex file.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
@@ -76,10 +87,11 @@ class CMlxLoader {
     /** Upload a new application to the flash memory of a chip
      *
      * @param[in]  hexdata  containing the application hex data.
+     * @param[in]  ldr_hex  the loader hex to be programmed.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int write_flash(intelhex::hex_data& hexdata) const;
+    int write_flash(intelhex::hex_data& hexdata, intelhex::hex_data& ldr_hex) const;
 
     /** Verify the flash content of a chip
      *
@@ -118,7 +130,10 @@ class CMlxLoader {
      * @returns currently used loader camcu object.
      */
     IMlxLoaderBase* loader(void) const {
-        return ldr_obj.get();
+        if (ldr_obj) {
+            return ldr_obj.get();
+        }
+        return nullptr;
     }
 
  private:
