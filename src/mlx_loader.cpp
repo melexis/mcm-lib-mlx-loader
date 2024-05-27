@@ -154,5 +154,10 @@ int CMlxLoader::verify_flash(intelhex::hex_data& hexdata) const {
 }
 
 int CMlxLoader::verify_flash_by_crc(intelhex::hex_data& hexdata) const {
-    return ldr_obj->verify_flash_by_crc(lin_device.nad, hexdata);
+    if (this->loader() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_OBJECT_EXPECTED);
+        return FAILURE;
+    }
+
+    return loader()->verify_flash_by_crc(lin_device.nad, hexdata);
 }
