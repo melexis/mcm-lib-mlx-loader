@@ -186,3 +186,12 @@ int CMlxLoader::verify_nvram(uint32_t start_addr, const std::vector < uint8_t >&
 
     return this->loader()->verify_nvmemory(lin_device.nad, start_addr, data);
 }
+
+int CMlxLoader::read_nvram_to_hex(intelhex::hex_data& rhexdata) const {
+    if (this->loader() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_OBJECT_EXPECTED);
+        return FAILURE;
+    }
+
+    return this->loader()->read_nvmemory_to_hex(lin_device.nad, rhexdata);
+}
