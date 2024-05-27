@@ -40,7 +40,7 @@ CMlxLoader::CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr
     lin_device.nad = 0x7Fu;
     lin_device.lin_baudrate = 9600u;
     lin_device.fast_baudrate = 50000u;
-    lin_device.protocol_typ = mlx::loader_pl_t::lin;
+    lin_device.protocol_typ = mlx::loader_pl_t::fast;
     lin_device.platform = mlx::LoaderPlatform::unknown;
 }
 
@@ -57,13 +57,17 @@ int CMlxLoader::setup(uint8_t nad,
     mlx::LoaderPlatform rplatform = mlx::LoaderPlatform::unknown;
     if (platform == mlx::LoaderPlatform::mlx812xy) {
         skip_response = true;
-        rplatform = mlx::LoaderPlatform::mlx812xy;
+        //rplatform = mlx::LoaderPlatform::mlx812xy;  // @nio this variable is overwritten in enter_prog_mode
+        // with the value mlx::LoaderPlatform::unknown if skip_response=true
     }
     std::vector < uint8_t > rextra;
     if (auto ret = this->cmd_obj->enter_prog_mode(lin_device.nad, rplatform, rextra, skip_response); ret < 0) {
         return ret;
     }
 
+    if (platform == mlx::LoaderPlatform::mlx812xy) {
+        rplatform = mlx::LoaderPlatform::mlx812xy;
+    }
 #ifdef DEBUG
     std::ios_base::fmtflags original_flags = std::cout.flags();
     std::cout << "Detected platform type :" <<  rplatform << std::endl;
@@ -95,25 +99,36 @@ int CMlxLoader::setup(uint8_t nad,
             break;
     }
 
-    if (auto ret = ldr_obj->setup(nad, rextra, unlock_key); ret < 0) {
+    if (this->loader() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_OBJECT_EXPECTED);
+        return FAILURE;
+    }
+
+    if (auto ret = loader()->setup(nad, rextra, unlock_key); ret < 0) {
         return ret;
     }
 
     uint32_t rfast_baud = lin_device.fast_baudrate;
     uint8_t rloader_state {};
-    if (protocol_typ == mlx::loader_pl_t::fast) {
-        this->cmd_obj->switch_to_fast_protocol(lin_device.nad, rfast_baud, rloader_state);
+    if (lin_device.protocol_typ == mlx::loader_pl_t::fast) {
+        this->command()->switch_to_fast_protocol(lin_device.nad, rfast_baud, rloader_state);
     }
 
     return SUCCESS;
 }
 
 int CMlxLoader::teardown() const {
-    if (auto ret = this->ldr_obj->teardown(lin_device.nad); ret < 0) {
+    if (this->loader() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_OBJECT_EXPECTED);
+        return FAILURE;
+    }
+
+    if (auto ret = this->loader()->teardown(lin_device.nad); ret < 0) {
         return ret;
     }
+
     constexpr uint8_t INVALID_STATE = 0xFF;
-    return this->cmd_obj->restart(lin_device.nad, INVALID_STATE);
+    return this->command()->restart(lin_device.nad, INVALID_STATE);
 }
 
 int CMlxLoader::load_hex_file(const std::string& pathname, intelhex::hex_data& rhexdata) {
@@ -121,7 +136,12 @@ int CMlxLoader::load_hex_file(const std::string& pathname, intelhex::hex_data& r
 }
 
 int CMlxLoader::write_flash(intelhex::hex_data& hexdata, intelhex::hex_data& ldr_hex) const {
-    return ldr_obj->write_flash(lin_device.nad, hexdata, ldr_hex);
+    if (this->loader() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_OBJECT_EXPECTED);
+        return FAILURE;
+    }
+
+    return this->loader()->write_flash(lin_device.nad, hexdata, ldr_hex);
 }
 
 int CMlxLoader::verify_flash(intelhex::hex_data& hexdata) const {

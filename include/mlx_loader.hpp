@@ -58,7 +58,8 @@ class CMlxLoader {
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[in]  unlock_key  value of the protection key to be used.
      * @param[in]  protocol_typ lin or fast lin protocol type to be used
-     * @param[in]  platform hardware platform (camcu , mulan3...) of the chip
+     * @param[in]  platform hardware platform (camcu, mulan3...) of the chip. When unknown the library
+     *                      will try to auto-detect the platform type.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
@@ -121,7 +122,10 @@ class CMlxLoader {
      * @returns currently used loader camcu object.
      */
     IMlxLoaderBase* loader(void) const {
-        return ldr_obj.get();
+        if (ldr_obj) {
+            return ldr_obj.get();
+        }
+        return nullptr;
     }
 
  private:
