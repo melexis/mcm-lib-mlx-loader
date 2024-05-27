@@ -104,7 +104,7 @@ int CMlxLoader::setup(uint8_t nad,
         return FAILURE;
     }
 
-    if (auto ret = loader()->setup(nad, rextra, unlock_key); ret < 0) {
+    if (auto ret = this->loader()->setup(nad, rextra, unlock_key); ret < 0) {
         return ret;
     }
 
