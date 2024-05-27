@@ -75,6 +75,24 @@ class CMlxLoader {
      */
     int teardown() const;
 
+    /** Upload a new application to the flash memory of a chip
+     *
+     * @param[in]  pathname  containing the path to the application hex file
+     * @param[out]  rhexdata  returns a hexdata container containing the hex data of the read hex file.
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int load_hex_file(const std::string& pathname, intelhex::hex_data& rhexdata);
+
+    /** Upload a new application to the flash memory of a chip
+     *
+     * @param[in]  hexdata  containing the application hex data.
+     * @param[in]  ldr_hex  the loader hex to be programmed.
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int write_flash(intelhex::hex_data& hexdata, intelhex::hex_data& ldr_hex) const;
+
     /** getter for the loader transport layer object
      *
      * @returns currently used loader transport layer object.
@@ -96,7 +114,10 @@ class CMlxLoader {
      * @returns currently used loader camcu object.
      */
     IMlxLoaderBase* loader(void) const {
-        return ldr_obj.get();
+        if (ldr_obj) {
+            return ldr_obj.get();
+        }
+        return nullptr;
     }
 
  private:
