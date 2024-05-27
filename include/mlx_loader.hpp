@@ -126,7 +126,7 @@ class CMlxLoader {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int write_nvram(uint32_t start_addr, std::vector < uint8_t >& data) const;
+    int write_nvram(uint32_t start_addr, const std::vector < uint8_t >& data) const;
 
     /** Verify the EEPROM/NVRAM content
      *
