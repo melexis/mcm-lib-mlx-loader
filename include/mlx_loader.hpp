@@ -109,11 +109,11 @@ class CMlxLoader {
      */
     int verify_flash_by_crc(intelhex::hex_data& hexdata) const;
 
-    /**  Read nvram content
+    /**  Read EEPROM/NVRAM content
      *
      * @param[in]  start_addr  address to start reading data from.
-     * @param[in]  nr_bytes number of bytes to read.
-     * @param[out]  bytes which where read
+     * @param[in]  nr_bytes  number of bytes to read.
+     * @param[out]  rdata  bytes which where read
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
