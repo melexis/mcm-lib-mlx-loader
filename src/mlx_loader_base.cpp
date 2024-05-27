@@ -74,16 +74,16 @@ int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& hex_data) cons
     for (uint32_t addr_2_read = start_addr; addr_2_read < end_addr; addr_2_read += page_size) {
         uint32_t read_end = addr_2_read + page_size;
         read_end = std::min(read_end, end_addr);
-        std::vector < uint8_t > content;
 
+        std::vector < uint8_t > rcontent;
         uint8_t rloader_state {};
         if (auto ret =
-                this->command()->read_flash(nad, addr_2_read, read_end - addr_2_read, rloader_state, content);
+                this->command()->read_flash(nad, addr_2_read, read_end - addr_2_read, rloader_state, rcontent);
             ret < 0) {
             return ret;
         }
 
-        chip_content.insert(chip_content.end(), content.begin(), content.end());
+        chip_content.insert(chip_content.end(), rcontent.begin(), rcontent.end());
     }
 
     if (!std::equal(hex_content.begin(), hex_content.end(), chip_content.begin())) {
@@ -101,6 +101,7 @@ int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& hex_data) cons
             (chip_content[diff_index]) << std::endl;
         std::cout.flags(original_flags);
 #endif
+        set_last_error(ERR_BTL_VERIFICATION_FAILED);
         return constants::FAILURE;
     }
     return constants::SUCCESS;
