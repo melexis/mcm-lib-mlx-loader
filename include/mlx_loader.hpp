@@ -137,6 +137,14 @@ class CMlxLoader {
      */
     int verify_nvram(uint32_t start_addr, const std::vector < uint8_t >& data) const;
 
+    /** Read the EEPROM/NVRAM content and write to a hex container
+     *
+     * @param[out]  rhex_data  container for data to be read.
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int read_nvram_to_hex(intelhex::hex_data& rhexdata);
+
     /** getter for the loader transport layer object
      *
      * @returns currently used loader transport layer object.
