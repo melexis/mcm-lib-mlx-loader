@@ -161,3 +161,13 @@ int CMlxLoader::verify_flash_by_crc(intelhex::hex_data& hexdata) const {
 
     return loader()->verify_flash_by_crc(lin_device.nad, hexdata);
 }
+
+int CMlxLoader::read_nvram(uint32_t start_addr, uint16_t nr_bytes, std::vector < uint8_t >& rdata) const {
+    if (this->loader() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_OBJECT_EXPECTED);
+        return FAILURE;
+    }
+
+    return this->loader()->read_nvmemory(lin_device.nad, start_addr, nr_bytes, rdata);
+}
+

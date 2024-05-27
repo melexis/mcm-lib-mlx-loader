@@ -111,7 +111,7 @@ class IMlxLoaderBase {
      * @retval  -1  otherwise.
      */
     virtual int read_nvmemory(uint8_t nad, uint32_t start_addr, uint16_t nr_bytes,
-                              std::vector < uint8_t >& rdata) = 0;
+                              std::vector < uint8_t >& rdata) const = 0;
 
     /** Verify the EEPROM/NVRAM content
      *

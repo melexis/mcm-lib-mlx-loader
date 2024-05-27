@@ -85,7 +85,7 @@ class CMlxLoaderBase: public IMlxLoaderBase {
      * @retval  -1  otherwise.
      */
     int read_nvmemory(uint8_t nad, uint32_t start_addr, uint16_t nr_bytes,
-                      std::vector < uint8_t >& rdata) final;
+                      std::vector < uint8_t >& rdata) const final;
 
     /** Verify the EEPROM/NVRAM content
      *
