@@ -43,7 +43,7 @@ int CMlxLoaderBase::unlock_device(uint8_t nad, const std::vector < uint8_t >& un
     return this->command()->set_key(nad, this->unlock_key);
 }
 
-int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& hex_data) {
+int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& hex_data) const {
     if (this->mlxchip == nullptr) {
         set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
         return FAILURE;
@@ -74,16 +74,16 @@ int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& hex_data) {
     for (uint32_t addr_2_read = start_addr; addr_2_read < end_addr; addr_2_read += page_size) {
         uint32_t read_end = addr_2_read + page_size;
         read_end = std::min(read_end, end_addr);
-        std::vector < uint8_t > content;
 
+        std::vector < uint8_t > rcontent;
         uint8_t rloader_state {};
         if (auto ret =
-                this->command()->read_flash(nad, addr_2_read, read_end - addr_2_read, rloader_state, content);
+                this->command()->read_flash(nad, addr_2_read, read_end - addr_2_read, rloader_state, rcontent);
             ret < 0) {
             return ret;
         }
 
-        chip_content.insert(chip_content.end(), content.begin(), content.end());
+        chip_content.insert(chip_content.end(), rcontent.begin(), rcontent.end());
     }
 
     if (!std::equal(hex_content.begin(), hex_content.end(), chip_content.begin())) {
