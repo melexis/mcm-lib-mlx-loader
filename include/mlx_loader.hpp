@@ -128,6 +128,15 @@ class CMlxLoader {
      */
     int write_nvram(uint32_t start_addr, const std::vector < uint8_t >& data) const;
 
+    /** Verify the EEPROM/NVRAM content
+     *
+     * @param[in]  start_addr  address to start verifying data from.
+     * @param[in]  data  data to be verified in the memory.
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int verify_nvram(uint32_t start_addr, const std::vector < uint8_t >& data) const;
+
     /** getter for the loader transport layer object
      *
      * @returns currently used loader transport layer object.

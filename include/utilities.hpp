@@ -24,6 +24,8 @@
 #include <sys/stat.h>
 #include <intelhex.h>
 #include <string>
+#include <iomanip>
+#include <vector>
 #include "./error_handler.h"
 #include "constants.hpp"
 
@@ -47,6 +49,43 @@ namespace utilities {
         }
         return constants::SUCCESS;
     }
+
+    /** Compares two vectors of uint8_t and prints the differences.
+     *
+     * @param[in]  v1 The first vector to compare.
+     * @param[in]  v2 The second vector to compare.
+     * @retval  void
+     */
+    void printVectorDiff(const std::vector < uint8_t >& v1, const std::vector < uint8_t >& v2) {
+        if (v1.size() != v2.size()) {
+            std::cerr << "Error: Vectors are not of the same length." << std::endl;
+            return;
+        }
+
+        bool differences_found = false;
+        auto it1 = v1.begin();
+        auto it2 = v2.begin();
+
+        std::ios_base::fmtflags original_flags = std::cout.flags();
+        while (it1 != v1.end() && it2 != v2.end()) {
+            if (*it1 != *it2) {
+                differences_found = true;
+                std::cout << "Difference at position: " << std::distance(v1.begin(), it1) << std::endl;
+                std::cout << "Vector 1: 0x" << std::hex << std::setw(2) << std::setfill('0')
+                          << static_cast < int > (*it1) << std::endl;
+                std::cout << "Vector 2: 0x" << std::hex << std::setw(2) << std::setfill('0')
+                          << static_cast < int > (*it2) << std::endl;
+            }
+            ++it1;
+            ++it2;
+        }
+        std::cout.flags(original_flags);
+
+        if (!differences_found) {
+            std::cout << "No differences found." << std::endl;
+        }
+    }
+
 };  // namespace utilities
 
 #endif  // UTILITIES_HPP_

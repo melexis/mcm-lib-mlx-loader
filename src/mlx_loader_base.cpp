@@ -88,18 +88,7 @@ int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& hex_data) cons
 
     if (!std::equal(hex_content.begin(), hex_content.end(), chip_content.begin())) {
 #ifdef DEBUG
-        size_t diff_index = 0;
-        size_t min_size = std::min(hex_content.size(), chip_content.size());
-        while ((diff_index < min_size) && (hex_content[diff_index] == chip_content[diff_index])) {
-            diff_index++;
-        }
-        std::ios_base::fmtflags original_flags = std::cout.flags();
-        std::cout << "The vectors differ in the index " << diff_index << ":" << std::endl;
-        std::cout << "hex_content[" << diff_index << "] = " << static_cast < int >
-            (hex_content[diff_index]) << std::endl;
-        std::cout << "chip_content[" << diff_index << "] = " << static_cast < int >
-            (chip_content[diff_index]) << std::endl;
-        std::cout.flags(original_flags);
+        utilities::printVectorDiff(hex_content, chip_content);
 #endif
         set_last_error(ERR_BTL_VERIFICATION_FAILED);
         return constants::FAILURE;
@@ -132,8 +121,20 @@ int CMlxLoaderBase::read_nvmemory(uint8_t nad, uint32_t start_addr, uint16_t nr_
     return constants::SUCCESS;
 }
 
-int CMlxLoaderBase::verify_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) {
-    return FAILURE;
+int CMlxLoaderBase::verify_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const {
+    std::vector < uint8_t > rnvmemory_content;
+    if (auto ret = read_nvmemory(nad, start_addr, data.size(), rnvmemory_content); ret < 0) {
+        return ret;
+    }
+
+    if (!std::equal(data.begin(), data.end(), rnvmemory_content.begin())) {
+#ifdef DEBUG
+        utilities::printVectorDiff(data, rnvmemory_content);
+#endif
+        set_last_error(ERR_BTL_VERIFICATION_FAILED);
+        return constants::FAILURE;
+    }
+    return constants::SUCCESS;
 }
 
 int CMlxLoaderBase::read_nvmemory_to_hex(uint8_t nad, intelhex::hex_data& rhex_data) {
@@ -147,3 +148,4 @@ int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, const intelhex::hex_dat
 int CMlxLoaderBase::verify_nvmemory_by_hex(uint8_t nad, const intelhex::hex_data& hex_data) {
     return FAILURE;
 }
+

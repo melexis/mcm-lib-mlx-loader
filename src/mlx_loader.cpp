@@ -177,3 +177,12 @@ int CMlxLoader::write_nvram(uint32_t start_addr, const std::vector < uint8_t >& 
 
     return this->loader()->write_nvmemory(lin_device.nad, start_addr, data);
 }
+
+int CMlxLoader::verify_nvram(uint32_t start_addr, const std::vector < uint8_t >& data) const {
+    if (this->loader() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_OBJECT_EXPECTED);
+        return FAILURE;
+    }
+
+    return this->loader()->verify_nvmemory(lin_device.nad, start_addr, data);
+}
