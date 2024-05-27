@@ -119,6 +119,15 @@ class CMlxLoader {
      */
     int read_nvram(uint32_t start_addr, uint16_t nr_bytes, std::vector < uint8_t >& rdata) const;
 
+    /** Write EEPROM/NVRAM content
+     *
+     * @param[in]  start_addr  address to start writing data from.
+     * @param[out]  data  to be written to the memory.
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int write_nvram(uint32_t start_addr, const std::vector < uint8_t >& data) const;
+
     /** getter for the loader transport layer object
      *
      * @returns currently used loader transport layer object.
