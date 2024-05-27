@@ -135,7 +135,7 @@ class CMlxLoader {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int verify_nvram(uint32_t start_addr, std::vector < uint8_t >& data) const;
+    int verify_nvram(uint32_t start_addr, const std::vector < uint8_t >& data) const;
 
     /** getter for the loader transport layer object
      *
