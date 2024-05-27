@@ -122,7 +122,6 @@ int CMlxLoaderBase::read_nvmemory(uint8_t nad, uint32_t start_addr, uint16_t nr_
 }
 
 int CMlxLoaderBase::verify_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const {
-
     std::vector < uint8_t > rnvmemory_content;
     if (auto ret = read_nvmemory(nad, start_addr, data.size(), rnvmemory_content); ret < 0) {
         return ret;
