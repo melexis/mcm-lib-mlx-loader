@@ -92,7 +92,6 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& hex_data, inte
     }
 
     uint32_t writesize = this->mlxchip->memories.flash->write_unit;
-
     if (((start_addr - this->mlxchip->memories.flash->start) % writesize != 0) ||
         (length % writesize != 0)) {
         set_last_error(ERR_MLX_LOADER_BLOCK_WRITE);
@@ -181,9 +180,9 @@ int CMlxLoaderCamcu::write_nvmemory(uint8_t nad,
         return FAILURE;
     }
 
-    if (((start_addr - this->mlxchip->memories.nv_memory->start) % this->mlxchip->memories.nv_memory->page != 0) ||
-        ((start_addr + data.size() - this->mlxchip->memories.nv_memory->start) %
-         this->mlxchip->memories.nv_memory->page != 0)) {
+    uint32_t writesize = this->mlxchip->memories.nv_memory->page;
+    if (((start_addr - this->mlxchip->memories.nv_memory->start) % writesize != 0) ||
+        ((start_addr + data.size() - this->mlxchip->memories.nv_memory->start) % writesize != 0)) {
         set_last_error(ERR_MLX_LOADER_BLOCK_WRITE);
         return FAILURE;
     }
