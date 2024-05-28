@@ -139,7 +139,7 @@ class IMlxLoaderBase {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    virtual int write_nvmemory_from_hex(uint8_t nad, const intelhex::hex_data& hex_data) = 0;
+    virtual int write_nvmemory_from_hex(uint8_t nad, intelhex::hex_data& hex_data) const = 0;
 
     /** Verify the EEPROM/NVRAM content with the content from a hex file
      *
