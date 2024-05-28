@@ -210,7 +210,6 @@ int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, intelhex::hex_data& hex
 }
 
 int CMlxLoaderBase::verify_nvmemory_by_hex(uint8_t nad, intelhex::hex_data& hex_data) const {
-
     std::vector < uint8_t > nvmemory_content(this->mlxchip->memories.nv_memory->length);
     if (auto ret =
             this->read_nvmemory(nad, this->mlxchip->memories.nv_memory->start,
