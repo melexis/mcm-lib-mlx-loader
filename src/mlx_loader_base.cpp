@@ -50,12 +50,12 @@ int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& hex_data) cons
     }
 
     if (hex_data.max_address() <= this->mlxchip->memories.flash->start) {
-        set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
+        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
         return FAILURE;
     }
 
     if (hex_data.min_address() >= (this->mlxchip->memories.flash->start + mlxchip->memories.flash->length)) {
-        set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
+        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
         return FAILURE;
     }
 
