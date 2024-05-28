@@ -145,6 +145,14 @@ class CMlxLoader {
      */
     int read_nvram_to_hex(intelhex::hex_data& rhexdata) const;
 
+    /** Write EEPROM/NVRAM memory using a given hex container
+     *
+     * @param[in]  hex_data  container with data to be written.
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int write_nvram_from_hex(intelhex::hex_data& hexdata) const;
+
     /** getter for the loader transport layer object
      *
      * @returns currently used loader transport layer object.

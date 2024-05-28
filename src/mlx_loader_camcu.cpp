@@ -180,11 +180,12 @@ int CMlxLoaderCamcu::write_nvmemory(uint8_t nad,
         return ret;
     }
 
+    auto delay = static_cast<uint16_t>(this->mlxchip->memories.nv_memory->write_time);
     return this->command()->write_eeprom(nad,
                                          start_addr,
                                          data,
                                          this->mlxchip->memories.nv_memory->page,
-                                         this->mlxchip->memories.nv_memory->write_time);
+                                         delay);
 }
 
 

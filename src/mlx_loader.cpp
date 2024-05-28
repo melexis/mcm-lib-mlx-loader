@@ -195,3 +195,12 @@ int CMlxLoader::read_nvram_to_hex(intelhex::hex_data& rhexdata) const {
 
     return this->loader()->read_nvmemory_to_hex(lin_device.nad, rhexdata);
 }
+
+int CMlxLoader::write_nvram_from_hex(intelhex::hex_data& hexdata) const {
+    if (this->loader() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_OBJECT_EXPECTED);
+        return FAILURE;
+    }
+
+    return this->loader()->write_nvmemory_from_hex(lin_device.nad, hexdata);
+}
