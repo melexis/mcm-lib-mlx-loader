@@ -113,7 +113,7 @@ class CMlxLoaderBase: public IMlxLoaderBase {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int write_nvmemory_from_hex(uint8_t nad, const intelhex::hex_data& hex_data) final;
+    int write_nvmemory_from_hex(uint8_t nad, intelhex::hex_data& hex_data) const final;
 
     /** Verify the EEPROM/NVRAM content with the content from a hex file
      *

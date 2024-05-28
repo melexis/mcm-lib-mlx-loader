@@ -146,7 +146,7 @@ int CMlxLoaderBase::read_nvmemory_to_hex(uint8_t nad, intelhex::hex_data& rhex_d
         return ret;
     }
 
-    size_t address = mlxchip->memories.nv_memory->start;
+    size_t address = this->mlxchip->memories.nv_memory->start;
     for (const auto& value : rnvmemory_content) {
         rhex_data[address] = value;
         ++address;
@@ -154,7 +154,58 @@ int CMlxLoaderBase::read_nvmemory_to_hex(uint8_t nad, intelhex::hex_data& rhex_d
     return constants::SUCCESS;
 }
 
-int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, const intelhex::hex_data& hex_data) {
+int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, intelhex::hex_data& hex_data) const {
+    if (this->mlxchip == nullptr) {
+        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
+        return FAILURE;
+    }
+
+    auto start_addr = hex_data.min_address();
+    auto end_addr = hex_data.max_address() + 1;
+
+    if (start_addr < this->mlxchip->memories.nv_memory->start) {
+        start_addr = this->mlxchip->memories.nv_memory->start;
+    }
+
+    if (end_addr > this->mlxchip->memories.nv_memory->start + this->mlxchip->memories.nv_memory->length) {
+        end_addr = this->mlxchip->memories.nv_memory->start + this->mlxchip->memories.nv_memory->length;
+    }
+
+    start_addr = start_addr - (start_addr % this->mlxchip->memories.nv_memory->page);
+    if (end_addr % this->mlxchip->memories.nv_memory->page) {
+        end_addr = (end_addr - (end_addr % this->mlxchip->memories.nv_memory->page)) +
+                   this->mlxchip->memories.nv_memory->page;
+    }
+    auto length = end_addr - start_addr;
+    std::vector < uint8_t > original_mem(length);
+    if (auto ret = read_nvmemory(nad, start_addr, length, original_mem); ret < 0) {
+        return ret;
+    }
+
+    std::vector < uint8_t > new_content(original_mem.size());
+    uint32_t address = start_addr;
+    for (uint8_t byte_value : original_mem) {
+        if (hex_data.is_set(address)) {
+            new_content.push_back(hex_data.get(address));
+        } else {
+            new_content.push_back(byte_value);
+        }
+        ++address;
+    }
+
+    uint32_t page_size = this->mlxchip->memories.nv_memory->page;
+    for (uint32_t page_addr = 0; page_addr < (end_addr - start_addr); page_addr += page_size) {
+        std::vector < uint8_t > new_val(new_content.begin() + page_addr, new_content.begin() + page_addr + page_size);
+        std::vector < uint8_t > original_val(original_mem.begin() + page_addr,
+                                             original_mem.begin() + page_addr + page_size);
+
+        if (new_val != original_val) {
+            if (auto ret = this->write_nvmemory(nad, start_addr + page_addr, new_val); ret < 0) {
+                return ret;
+            }
+        }
+    }
+
     return FAILURE;
 }
 
