@@ -148,7 +148,7 @@ class IMlxLoaderBase {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    virtual int verify_nvmemory_by_hex(uint8_t nad, const intelhex::hex_data& hex_data) = 0;
+    virtual int verify_nvmemory_by_hex(uint8_t nad, intelhex::hex_data& hex_data) const = 0;
 
     /** getter for the loader command object
      *
