@@ -81,6 +81,16 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& hex_data, inte
         return FAILURE;
     }
 
+    if (hex_data.max_address() <= this->mlxchip->memories.flash->start) {
+        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
+        return FAILURE;
+    }
+
+    if (hex_data.min_address() >= (this->mlxchip->memories.flash->start + mlxchip->memories.flash->length)) {
+        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
+        return FAILURE;
+    }
+
     auto start_addr = hex_data.min_address();
     if (start_addr < this->mlxchip->memories.flash->start) {
         start_addr = this->mlxchip->memories.flash->start;
@@ -129,17 +139,24 @@ int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_da
     }
 
     if (hex_data.max_address() <= this->mlxchip->memories.flash->start) {
-        set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
+        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
         return FAILURE;
     }
 
-    if (hex_data.min_address() >= (this->mlxchip->memories.flash->start + mlxchip->memories.flash->length)) {
-        set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
+    if (hex_data.min_address() >= (this->mlxchip->memories.flash->start + this->mlxchip->memories.flash->length)) {
+        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
         return FAILURE;
     }
 
-    uint32_t start_addr = hex_data.min_address();
-    auto length = static_cast < uint16_t > (hex_data.max_address() + 1 - start_addr);
+    auto start_addr = hex_data.min_address();
+    if (start_addr < this->mlxchip->memories.flash->start) {
+        start_addr = this->mlxchip->memories.flash->start;
+    }
+
+    auto length = hex_data.max_address() + 1 - start_addr;
+    if (length > this->mlxchip->memories.flash->length) {
+        length = this->mlxchip->memories.flash->length;
+    }
 
     constexpr uint16_t delay = 100;
     uint16_t rcrc_value {};
@@ -170,13 +187,13 @@ int CMlxLoaderCamcu::write_nvmemory(uint8_t nad,
     }
 
     if (start_addr < this->mlxchip->memories.nv_memory->start) {
-        set_last_error(ERR_MLX_LOADER_WRITE_OUTSIDE_MEM);
+        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
         return FAILURE;
     }
 
     if ((start_addr + data.size()) >
         (this->mlxchip->memories.nv_memory->start + this->mlxchip->memories.nv_memory->length)) {
-        set_last_error(ERR_MLX_LOADER_WRITE_OUTSIDE_MEM);
+        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
         return FAILURE;
     }
 
