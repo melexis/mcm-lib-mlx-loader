@@ -213,7 +213,8 @@ int CMlxLoaderBase::verify_nvmemory_by_hex(uint8_t nad, intelhex::hex_data& hex_
 
     std::vector < uint8_t > nvmemory_content(this->mlxchip->memories.nv_memory->length);
     if (auto ret =
-            this->read_nvmemory(nad, this->mlxchip->memories.nv_memory->start, this->mlxchip->memories.nv_memory->length, nvmemory_content);
+            this->read_nvmemory(nad, this->mlxchip->memories.nv_memory->start,
+                                this->mlxchip->memories.nv_memory->length, nvmemory_content);
         ret < 0) {
         return ret;
     }
