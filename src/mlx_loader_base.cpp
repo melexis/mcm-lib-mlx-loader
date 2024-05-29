@@ -226,7 +226,7 @@ int CMlxLoaderBase::verify_nvmemory_by_hex(uint8_t nad, intelhex::hex_data& hex_
                 return FAILURE;
             }
         } else {
-            //# this byte was not specified in the hex file, don't care...
+            /* this byte was not specified in the hex file, don't care... */
         }
 
         ++address;
