@@ -90,7 +90,8 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& hex_data, inte
     auto length = hex_data.max_address() + 1 - start_addr;
     start_length_adjustment(start_addr, length, flash->start, flash->length);
 
-    if (auto ret = page_aligned_check(start_addr, length, flash->start, flash->write_unit); ret < 0) {
+    uint32_t writesize = flash->write_unit;
+    if (auto ret = page_aligned_check(start_addr, length, flash->start, writesize); ret < 0) {
         return ret;
     }
 

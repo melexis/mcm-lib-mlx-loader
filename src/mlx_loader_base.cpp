@@ -159,18 +159,18 @@ int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, intelhex::hex_data& hex
     auto start_addr = hex_data.min_address();
     auto end_addr = hex_data.max_address() + 1;
 
-    if (start_addr < this->mlxchip->memories.nv_memory->start) {
-        start_addr = this->mlxchip->memories.nv_memory->start;
+    const NvMemory* nv_memory = this->mlxchip->memories.nv_memory;
+    if (start_addr < nv_memory->start) {
+        start_addr = nv_memory->start;
     }
 
-    if (end_addr > this->mlxchip->memories.nv_memory->start + this->mlxchip->memories.nv_memory->length) {
-        end_addr = this->mlxchip->memories.nv_memory->start + this->mlxchip->memories.nv_memory->length;
+    if (end_addr > nv_memory->start + nv_memory->length) {
+        end_addr = nv_memory->start + nv_memory->length;
     }
 
-    start_addr = start_addr - (start_addr % this->mlxchip->memories.nv_memory->page);
-    if (end_addr % this->mlxchip->memories.nv_memory->page) {
-        end_addr = (end_addr - (end_addr % this->mlxchip->memories.nv_memory->page)) +
-                   this->mlxchip->memories.nv_memory->page;
+    start_addr = start_addr - (start_addr % nv_memory->page);
+    if (end_addr % nv_memory->page) {
+        end_addr = (end_addr - (end_addr % nv_memory->page)) + nv_memory->page;
     }
     auto length = end_addr - start_addr;
     std::vector < uint8_t > original_mem(length);
@@ -189,7 +189,7 @@ int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, intelhex::hex_data& hex
         ++address;
     }
 
-    uint32_t page_size = this->mlxchip->memories.nv_memory->page;
+    uint32_t page_size = nv_memory->page;
     for (uint32_t page_addr = 0; page_addr < (end_addr - start_addr); page_addr += page_size) {
         std::vector < uint8_t > new_val(new_content.begin() + page_addr, new_content.begin() + page_addr + page_size);
         std::vector < uint8_t > original_val(original_mem.begin() + page_addr,
