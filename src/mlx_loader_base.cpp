@@ -260,3 +260,16 @@ void CMlxLoaderBase::start_length_adjustment(uint32_t& rstart_addr, uint32_t& rl
         rlength = length;
     }
 }
+
+int CMlxLoaderBase::page_aligned_check(const uint32_t start_addr,
+                                       const uint32_t length,
+                                       const uint32_t hw_mem_start,
+                                       const uint32_t hw_mem_writesize) const {
+    if (((start_addr - hw_mem_start) % hw_mem_writesize != 0) ||
+        (length % hw_mem_writesize != 0)) {
+        set_last_error(ERR_MLX_LOADER_BLOCK_WRITE);
+        return FAILURE;
+    }
+
+    return SUCCESS;
+}

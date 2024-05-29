@@ -153,6 +153,19 @@ class CMlxLoaderBase: public IMlxLoaderBase {
     void start_length_adjustment(uint32_t& rstart_addr, uint32_t& rlength, const uint32_t start,
                                  const uint32_t length) const;
 
+    /** Checks whether the given memory region, specified by the starting address and length,
+     *  is aligned to the hardware memory page size.
+     *
+     * @param[out]  rstart_addr  start address of the memory write operation.
+     * @param[out]  rlength  length of the date to be written.
+     * @param[in]  start  start address of the target memory area.
+     * @param[in]  length  page or sector size of the target memory area.
+     */
+    int page_aligned_check(const uint32_t start_addr,
+                           const uint32_t length,
+                           const uint32_t hw_mem_start,
+                           const uint32_t hw_mem_writesize) const;
+
     const MlxChip * mlxchip {};
     std::vector < uint8_t > unlock_key {};
 
