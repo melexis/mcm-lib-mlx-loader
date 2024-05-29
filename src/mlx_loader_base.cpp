@@ -226,8 +226,7 @@ int CMlxLoaderBase::verify_nvmemory_by_hex(uint8_t nad, intelhex::hex_data& hex_
                 return FAILURE;
             }
         } else {
-            set_last_error(ERR_MLX_LOADER_NOT_ENOUGH_DATA);
-            return FAILURE;
+            /* this byte was not specified in the hex file, don't care... */
         }
 
         ++address;
