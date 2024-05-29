@@ -91,10 +91,8 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& hex_data, inte
     start_length_adjustment(start_addr, length, flash->start, flash->length);
 
     uint32_t writesize = flash->write_unit;
-    if (((start_addr - flash->start) % writesize != 0) ||
-        (length % writesize != 0)) {
-        set_last_error(ERR_MLX_LOADER_BLOCK_WRITE);
-        return FAILURE;
+    if (auto ret = page_aligned_check(start_addr, length, flash->start, writesize); ret < 0) {
+        return ret;
     }
 
     if (auto ret = write_prog_keys(nad); ret < 0) {
@@ -164,36 +162,29 @@ int CMlxLoaderCamcu::write_nvmemory(uint8_t nad,
         return FAILURE;
     }
 
-    if (start_addr < this->mlxchip->memories.nv_memory->start) {
+    const NvMemory* nv_memory = this->mlxchip->memories.nv_memory;
+    if (start_addr < nv_memory->start) {
         set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
         return FAILURE;
     }
 
     if ((start_addr + data.size()) >
-        (this->mlxchip->memories.nv_memory->start + this->mlxchip->memories.nv_memory->length)) {
+        (nv_memory->start + nv_memory->length)) {
         set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
         return FAILURE;
     }
 
-    uint32_t writesize = this->mlxchip->memories.nv_memory->page;
-    if (((start_addr - this->mlxchip->memories.nv_memory->start) % writesize != 0) ||
-        ((start_addr + data.size() - this->mlxchip->memories.nv_memory->start) % writesize != 0)) {
-        set_last_error(ERR_MLX_LOADER_BLOCK_WRITE);
-        return FAILURE;
+    if (auto ret = page_aligned_check(start_addr, data.size(), nv_memory->start, nv_memory->page); ret < 0) {
+        return ret;
     }
 
     if (auto ret = write_prog_keys(nad); ret < 0) {
         return ret;
     }
 
-    auto delay = static_cast < uint16_t > (this->mlxchip->memories.nv_memory->write_time);
-    return this->command()->write_eeprom(nad,
-                                         start_addr,
-                                         data,
-                                         this->mlxchip->memories.nv_memory->page,
-                                         delay);
+    auto delay = static_cast < uint16_t > (nv_memory->write_time);
+    return this->command()->write_eeprom(nad, start_addr, data, nv_memory->page, delay);
 }
-
 
 int CMlxLoaderCamcu::write_prog_keys(uint8_t nad) const {
     std::vector < uint8_t > prog_keys_u8(this->mlxchip->bootloaders.lin_loader->prog_keys.size() * sizeof(uint16_t));
