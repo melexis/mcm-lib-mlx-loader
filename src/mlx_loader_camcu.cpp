@@ -186,7 +186,6 @@ int CMlxLoaderCamcu::write_nvmemory(uint8_t nad,
     return this->command()->write_eeprom(nad, start_addr, data, nv_memory->page, delay);
 }
 
-
 int CMlxLoaderCamcu::write_prog_keys(uint8_t nad) const {
     std::vector < uint8_t > prog_keys_u8(this->mlxchip->bootloaders.lin_loader->prog_keys.size() * sizeof(uint16_t));
     auto prog_keys_u8_Iter = prog_keys_u8.begin();
