@@ -60,7 +60,14 @@ int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& hex_data) cons
     }
 
     auto start_addr = hex_data.min_address();
+    if (start_addr < this->mlxchip->memories.flash->start) {
+        start_addr = this->mlxchip->memories.flash->start;
+    }
+
     auto length = hex_data.max_address() + 1 - start_addr;
+    if (length > this->mlxchip->memories.flash->length) {
+        length = this->mlxchip->memories.flash->length;
+    }
 
     std::vector < uint8_t > hex_content(length);
     std::generate(hex_content.begin(), hex_content.end(), [ =, index = 0]() mutable {
