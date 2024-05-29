@@ -217,7 +217,7 @@ class CMlxLoaderCommand {
      */
     int read_flash_crc(uint8_t nad,
                        uint32_t address,
-                       uint16_t length,
+                       uint32_t length,
                        uint16_t delay,
                        uint16_t& rcrc_value) const;
 
@@ -410,7 +410,7 @@ class CMlxLoaderCommand {
      * @param[in]  length  the length, which must not be greater than the available memory area
      * @param[in]  memory  typ of the memory (eeprom or flash)
      */
-    int check_address_range(uint32_t address, uint16_t length, MemoryType memory) const;
+    int check_address_range(uint32_t address, uint32_t length, MemoryType memory) const;
 
     /** Inserts the address and the length into the send data.
      * @param[in out]  snd  send data.

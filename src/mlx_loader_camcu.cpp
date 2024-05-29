@@ -81,28 +81,17 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& hex_data, inte
         return FAILURE;
     }
 
-    if (hex_data.max_address() <= this->mlxchip->memories.flash->start) {
-        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
-        return FAILURE;
-    }
-
-    if (hex_data.min_address() >= (this->mlxchip->memories.flash->start + mlxchip->memories.flash->length)) {
-        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
-        return FAILURE;
+    const Flash* flash = this->mlxchip->memories.flash;
+    if (auto ret = check_flash_ranges(hex_data, flash->start, flash->length); ret < 0) {
+        return ret;
     }
 
     auto start_addr = hex_data.min_address();
-    if (start_addr < this->mlxchip->memories.flash->start) {
-        start_addr = this->mlxchip->memories.flash->start;
-    }
-
     auto length = hex_data.max_address() + 1 - start_addr;
-    if (length > this->mlxchip->memories.flash->length) {
-        length = this->mlxchip->memories.flash->length;
-    }
+    start_length_adjustment(start_addr, length, flash->start, flash->length);
 
-    uint32_t writesize = this->mlxchip->memories.flash->write_unit;
-    if (((start_addr - this->mlxchip->memories.flash->start) % writesize != 0) ||
+    uint32_t writesize = flash->write_unit;
+    if (((start_addr - flash->start) % writesize != 0) ||
         (length % writesize != 0)) {
         set_last_error(ERR_MLX_LOADER_BLOCK_WRITE);
         return FAILURE;
@@ -129,7 +118,7 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& hex_data, inte
         return hex_data.get(start_addr + index++);
     });
 
-    return this->command()->write_flash(nad, start_addr, content, this->mlxchip->memories.flash->length);
+    return this->command()->write_flash(nad, start_addr, content, flash->length);
 }
 
 int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_data) const {
@@ -138,25 +127,14 @@ int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_da
         return FAILURE;
     }
 
-    if (hex_data.max_address() <= this->mlxchip->memories.flash->start) {
-        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
-        return FAILURE;
-    }
-
-    if (hex_data.min_address() >= (this->mlxchip->memories.flash->start + this->mlxchip->memories.flash->length)) {
-        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
-        return FAILURE;
+    const Flash* flash = this->mlxchip->memories.flash;
+    if (auto ret = check_flash_ranges(hex_data, flash->start, flash->length); ret < 0) {
+        return ret;
     }
 
     auto start_addr = hex_data.min_address();
-    if (start_addr < this->mlxchip->memories.flash->start) {
-        start_addr = this->mlxchip->memories.flash->start;
-    }
-
     auto length = hex_data.max_address() + 1 - start_addr;
-    if (length > this->mlxchip->memories.flash->length) {
-        length = this->mlxchip->memories.flash->length;
-    }
+    start_length_adjustment(start_addr, length, flash->start, flash->length);
 
     constexpr uint16_t delay = 100;
     uint16_t rcrc_value {};

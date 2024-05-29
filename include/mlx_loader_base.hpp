@@ -133,6 +133,26 @@ class CMlxLoaderBase: public IMlxLoaderBase {
     }
 
  protected:
+    /** Checks whether the addressed hex data matches the memory area
+     *
+     * @param[in]  hex_data  container with addressed hex data.
+     * @param[in]  start  start address from target memory area.
+     * @param[in]  length  length of the target memory area.
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int check_flash_ranges(const intelhex::hex_data& hex_data, const uint32_t start, const uint32_t length) const;
+
+    /** Corrects the start address or the length specification according to the target memory area
+     *
+     * @param[out]  rstart_addr  start address to be checked and corrected.
+     * @param[out]  rlength  length specification to be checked and corrected.
+     * @param[in]  start  start address of the target memory area.
+     * @param[in]  length  length of the target memory area.
+     */
+    void start_length_adjustment(uint32_t& rstart_addr, uint32_t& rlength, const uint32_t start,
+                                 const uint32_t length) const;
+
     const MlxChip * mlxchip {};
     std::vector < uint8_t > unlock_key {};
 
