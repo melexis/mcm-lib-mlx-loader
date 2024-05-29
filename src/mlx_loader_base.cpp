@@ -49,18 +49,14 @@ int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& hex_data) cons
         return FAILURE;
     }
 
-    if (hex_data.max_address() <= this->mlxchip->memories.flash->start) {
-        set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
-        return FAILURE;
-    }
-
-    if (hex_data.min_address() >= (this->mlxchip->memories.flash->start + mlxchip->memories.flash->length)) {
-        set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
-        return FAILURE;
+    const Flash* flash = this->mlxchip->memories.flash;
+    if (auto ret = check_flash_ranges(hex_data, flash->start, flash->length); ret < 0) {
+        return ret;
     }
 
     auto start_addr = hex_data.min_address();
     auto length = hex_data.max_address() + 1 - start_addr;
+    start_length_adjustment(start_addr, length, flash->start, flash->length);
 
     std::vector < uint8_t > hex_content(length);
     std::generate(hex_content.begin(), hex_content.end(), [ =, index = 0]() mutable {
@@ -70,7 +66,7 @@ int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& hex_data) cons
     auto end_addr = hex_data.max_address() + 1;
 
     std::vector < uint8_t > chip_content;
-    uint32_t page_size = this->mlxchip->memories.flash->page;
+    uint32_t page_size = flash->page;
     for (uint32_t addr_2_read = start_addr; addr_2_read < end_addr; addr_2_read += page_size) {
         uint32_t read_end = addr_2_read + page_size;
         read_end = std::min(read_end, end_addr);
@@ -163,18 +159,18 @@ int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, intelhex::hex_data& hex
     auto start_addr = hex_data.min_address();
     auto end_addr = hex_data.max_address() + 1;
 
-    if (start_addr < this->mlxchip->memories.nv_memory->start) {
-        start_addr = this->mlxchip->memories.nv_memory->start;
+    const NvMemory* nv_memory = this->mlxchip->memories.nv_memory;
+    if (start_addr < nv_memory->start) {
+        start_addr = nv_memory->start;
     }
 
-    if (end_addr > this->mlxchip->memories.nv_memory->start + this->mlxchip->memories.nv_memory->length) {
-        end_addr = this->mlxchip->memories.nv_memory->start + this->mlxchip->memories.nv_memory->length;
+    if (end_addr > nv_memory->start + nv_memory->length) {
+        end_addr = nv_memory->start + nv_memory->length;
     }
 
-    start_addr = start_addr - (start_addr % this->mlxchip->memories.nv_memory->page);
-    if (end_addr % this->mlxchip->memories.nv_memory->page) {
-        end_addr = (end_addr - (end_addr % this->mlxchip->memories.nv_memory->page)) +
-                   this->mlxchip->memories.nv_memory->page;
+    start_addr = start_addr - (start_addr % nv_memory->page);
+    if (end_addr % nv_memory->page) {
+        end_addr = (end_addr - (end_addr % nv_memory->page)) + nv_memory->page;
     }
     auto length = end_addr - start_addr;
     std::vector < uint8_t > original_mem(length);
@@ -193,7 +189,7 @@ int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, intelhex::hex_data& hex
         ++address;
     }
 
-    uint32_t page_size = this->mlxchip->memories.nv_memory->page;
+    uint32_t page_size = nv_memory->page;
     for (uint32_t page_addr = 0; page_addr < (end_addr - start_addr); page_addr += page_size) {
         std::vector < uint8_t > new_val(new_content.begin() + page_addr, new_content.begin() + page_addr + page_size);
         std::vector < uint8_t > original_val(original_mem.begin() + page_addr,
@@ -234,3 +230,46 @@ int CMlxLoaderBase::verify_nvmemory_by_hex(uint8_t nad, intelhex::hex_data& hex_
     return FAILURE;
 }
 
+int CMlxLoaderBase::check_flash_ranges(const intelhex::hex_data& hex_data, const uint32_t start,
+                                       const uint32_t length) const {
+    if (this->mlxchip == nullptr) {
+        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
+        return FAILURE;
+    }
+
+    if (hex_data.max_address() <= start) {
+        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
+        return FAILURE;
+    }
+
+    if (hex_data.min_address() >= (start + length)) {
+        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
+        return FAILURE;
+    }
+
+    return SUCCESS;
+}
+
+void CMlxLoaderBase::start_length_adjustment(uint32_t& rstart_addr, uint32_t& rlength, const uint32_t start,
+                                             const uint32_t length) const {
+    if (rstart_addr < start) {
+        rstart_addr = start;
+    }
+
+    if (rlength > length) {
+        rlength = length;
+    }
+}
+
+int CMlxLoaderBase::page_aligned_check(const uint32_t start_addr,
+                                       const uint32_t length,
+                                       const uint32_t hw_mem_start,
+                                       const uint32_t hw_mem_writesize) const {
+    if (((start_addr - hw_mem_start) % hw_mem_writesize != 0) ||
+        (length % hw_mem_writesize != 0)) {
+        set_last_error(ERR_MLX_LOADER_BLOCK_WRITE);
+        return FAILURE;
+    }
+
+    return SUCCESS;
+}

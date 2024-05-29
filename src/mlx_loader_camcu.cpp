@@ -81,30 +81,31 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& hex_data, inte
         return FAILURE;
     }
 
-    if (hex_data.max_address() <= this->mlxchip->memories.flash->start) {
-        set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
-        return FAILURE;
+    const Flash* flash = this->mlxchip->memories.flash;
+    if (auto ret = check_flash_ranges(hex_data, flash->start, flash->length); ret < 0) {
+        return ret;
     }
 
-    if (hex_data.min_address() >= (this->mlxchip->memories.flash->start + mlxchip->memories.flash->length)) {
-        set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
-        return FAILURE;
+    auto start_addr = hex_data.min_address();
+    auto length = hex_data.max_address() + 1 - start_addr;
+    start_length_adjustment(start_addr, length, flash->start, flash->length);
+
+    uint32_t writesize = flash->write_unit;
+    if (auto ret = page_aligned_check(start_addr, length, flash->start, writesize); ret < 0) {
+        return ret;
     }
 
     if (auto ret = write_prog_keys(nad); ret < 0) {
         return ret;
     }
 
-    auto start_addr = hex_data.min_address();
-    auto length = hex_data.max_address() + 1 - start_addr;
-
     uint8_t rloader_state {};
     constexpr uint16_t usDelay = 100;
     constexpr uint16_t usLength = 0;
-    auto write_unit = this->mlxchip->memories.flash->write_unit;
-    for (unsigned i = 0; i < length / write_unit; ++i) {
+
+    for (unsigned i = 0; i < length / writesize; ++i) {
         if ( auto ret =
-                 this->command()->erase_flash(nad, start_addr + (write_unit * i), usLength, usDelay, rloader_state);
+                 this->command()->erase_flash(nad, start_addr + (writesize * i), usLength, usDelay, rloader_state);
              ret < 0) {
             return ret;
         }
@@ -115,7 +116,7 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& hex_data, inte
         return hex_data.get(start_addr + index++);
     });
 
-    return this->command()->write_flash(nad, start_addr, content, this->mlxchip->memories.flash->length);
+    return this->command()->write_flash(nad, start_addr, content, flash->length);
 }
 
 int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_data) const {
@@ -124,18 +125,14 @@ int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_da
         return FAILURE;
     }
 
-    if (hex_data.max_address() <= this->mlxchip->memories.flash->start) {
-        set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
-        return FAILURE;
+    const Flash* flash = this->mlxchip->memories.flash;
+    if (auto ret = check_flash_ranges(hex_data, flash->start, flash->length); ret < 0) {
+        return ret;
     }
 
-    if (hex_data.min_address() >= (this->mlxchip->memories.flash->start + mlxchip->memories.flash->length)) {
-        set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
-        return FAILURE;
-    }
-
-    uint32_t start_addr = hex_data.min_address();
-    auto length = static_cast < uint16_t > (hex_data.max_address() + 1 - start_addr);
+    auto start_addr = hex_data.min_address();
+    auto length = hex_data.max_address() + 1 - start_addr;
+    start_length_adjustment(start_addr, length, flash->start, flash->length);
 
     constexpr uint16_t delay = 100;
     uint16_t rcrc_value {};
@@ -165,29 +162,29 @@ int CMlxLoaderCamcu::write_nvmemory(uint8_t nad,
         return FAILURE;
     }
 
-    if (start_addr < this->mlxchip->memories.nv_memory->start) {
-        set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
+    const NvMemory* nv_memory = this->mlxchip->memories.nv_memory;
+    if (start_addr < nv_memory->start) {
+        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
         return FAILURE;
     }
 
     if ((start_addr + data.size()) >
-        (this->mlxchip->memories.nv_memory->start + this->mlxchip->memories.nv_memory->length)) {
-        set_last_error(ERR_MLX_LOADER_ADDRESS_NOT_MATCH);
+        (nv_memory->start + nv_memory->length)) {
+        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
         return FAILURE;
+    }
+
+    if (auto ret = page_aligned_check(start_addr, data.size(), nv_memory->start, nv_memory->page); ret < 0) {
+        return ret;
     }
 
     if (auto ret = write_prog_keys(nad); ret < 0) {
         return ret;
     }
 
-    auto delay = static_cast < uint16_t > (this->mlxchip->memories.nv_memory->write_time);
-    return this->command()->write_eeprom(nad,
-                                         start_addr,
-                                         data,
-                                         this->mlxchip->memories.nv_memory->page,
-                                         delay);
+    auto delay = static_cast < uint16_t > (nv_memory->write_time);
+    return this->command()->write_eeprom(nad, start_addr, data, nv_memory->page, delay);
 }
-
 
 int CMlxLoaderCamcu::write_prog_keys(uint8_t nad) const {
     std::vector < uint8_t > prog_keys_u8(this->mlxchip->bootloaders.lin_loader->prog_keys.size() * sizeof(uint16_t));

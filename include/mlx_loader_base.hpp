@@ -133,6 +133,39 @@ class CMlxLoaderBase: public IMlxLoaderBase {
     }
 
  protected:
+    /** Checks whether the addressed hex data matches the memory area
+     *
+     * @param[in]  hex_data  container with addressed hex data.
+     * @param[in]  start  start address from target memory area.
+     * @param[in]  length  length of the target memory area.
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int check_flash_ranges(const intelhex::hex_data& hex_data, const uint32_t start, const uint32_t length) const;
+
+    /** Corrects the start address or the length specification according to the target memory area
+     *
+     * @param[out]  rstart_addr  start address to be checked and corrected.
+     * @param[out]  rlength  length specification to be checked and corrected.
+     * @param[in]  start  start address of the target memory area.
+     * @param[in]  length  length of the target memory area.
+     */
+    void start_length_adjustment(uint32_t& rstart_addr, uint32_t& rlength, const uint32_t start,
+                                 const uint32_t length) const;
+
+    /** Checks whether the given memory region, specified by the starting address and length,
+     *  is aligned to the hardware memory page size.
+     *
+     * @param[out]  rstart_addr  start address of the memory write operation.
+     * @param[out]  rlength  length of the date to be written.
+     * @param[in]  start  start address of the target memory area.
+     * @param[in]  length  page or sector size of the target memory area.
+     */
+    int page_aligned_check(const uint32_t start_addr,
+                           const uint32_t length,
+                           const uint32_t hw_mem_start,
+                           const uint32_t hw_mem_writesize) const;
+
     const MlxChip * mlxchip {};
     std::vector < uint8_t > unlock_key {};
 

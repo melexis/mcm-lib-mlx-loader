@@ -329,7 +329,7 @@ int CMlxLoaderCommand::read_flash(const uint8_t nad,
 
 int CMlxLoaderCommand::read_flash_crc(uint8_t nad,
                                       uint32_t address,
-                                      uint16_t length,
+                                      uint32_t length,
                                       uint16_t delay,
                                       uint16_t& rcrc_value) const {
 #ifdef DEBUG
@@ -723,7 +723,7 @@ int CMlxLoaderCommand::send_and_verify(const uint8_t nad,
     return ret;
 }
 
-int CMlxLoaderCommand::check_address_range(uint32_t address, uint16_t length, MemoryType memory) const {
+int CMlxLoaderCommand::check_address_range(uint32_t address, uint32_t length, MemoryType memory) const {
     uint32_t MAX_ADDR {};
     uint32_t MAX_LENGTH {};
 
