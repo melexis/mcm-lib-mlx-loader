@@ -346,7 +346,10 @@ class CMlxLoaderCommand {
      * @returns currently used loader transport layer object.
      */
     CMlxLoaderTransportLayer * transport_layer(void) const {
-        return this->tl_obj.get();
+        if (this->tl_obj) {
+            return this->tl_obj.get();
+        }
+        return nullptr;
     }
 
  private:

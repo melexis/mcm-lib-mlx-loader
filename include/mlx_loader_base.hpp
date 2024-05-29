@@ -129,7 +129,10 @@ class CMlxLoaderBase: public IMlxLoaderBase {
      * @returns currently used loader command object.
      */
     CMlxLoaderCommand * command(void) const final {
-        return this->cmd_obj.get();
+      if (this->cmd_obj) {
+         return this->cmd_obj.get();
+      }
+      return nullptr;
     }
 
  protected:
