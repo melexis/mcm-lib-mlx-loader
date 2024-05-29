@@ -153,6 +153,14 @@ class CMlxLoader {
      */
     int write_nvram_from_hex(intelhex::hex_data& hexdata) const;
 
+    /** Verify the EEPROM/NVRAM content with the content from a hex file
+     *
+     * @param[in]  hex_data  container with data to be compared.
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int verify_nvmemory_by_hex(intelhex::hex_data& hexdata) const;
+
     /** getter for the loader transport layer object
      *
      * @returns currently used loader transport layer object.

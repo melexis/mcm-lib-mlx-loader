@@ -122,7 +122,7 @@ class CMlxLoaderBase: public IMlxLoaderBase {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int verify_nvmemory_by_hex(uint8_t nad, const intelhex::hex_data& hex_data) final;
+    int verify_nvmemory_by_hex(uint8_t nad, intelhex::hex_data& hex_data) const final;
 
     /** getter for the loader command object
      *

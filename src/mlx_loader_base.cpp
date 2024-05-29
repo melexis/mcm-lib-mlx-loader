@@ -209,7 +209,28 @@ int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, intelhex::hex_data& hex
     return FAILURE;
 }
 
-int CMlxLoaderBase::verify_nvmemory_by_hex(uint8_t nad, const intelhex::hex_data& hex_data) {
+int CMlxLoaderBase::verify_nvmemory_by_hex(uint8_t nad, intelhex::hex_data& hex_data) const {
+    std::vector < uint8_t > nvmemory_content(this->mlxchip->memories.nv_memory->length);
+    if (auto ret =
+            this->read_nvmemory(nad, this->mlxchip->memories.nv_memory->start,
+                                this->mlxchip->memories.nv_memory->length, nvmemory_content);
+        ret < 0) {
+        return ret;
+    }
+
+    uint32_t address = this->mlxchip->memories.nv_memory->start;
+    for (uint8_t byte_value : nvmemory_content) {
+        if (hex_data.is_set(address)) {
+            if (byte_value != hex_data.get(address)) {
+                set_last_error(ERR_BTL_VERIFICATION_FAILED);
+                return FAILURE;
+            }
+        } else {
+            /* this byte was not specified in the hex file, don't care... */
+        }
+
+        ++address;
+    }
     return FAILURE;
 }
 
