@@ -91,7 +91,7 @@ class CMlxLoader {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int write_flash(intelhex::hex_data& hexdata, intelhex::hex_data& ldr_hex) const;
+    int write_flash(intelhex::hex_data& hexdata, const intelhex::hex_data* ldr_hex = nullptr) const;
 
     /** Verify the flash content of a chip
      *

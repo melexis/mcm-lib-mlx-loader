@@ -52,7 +52,7 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int write_flash(uint8_t nad, intelhex::hex_data& hex_data, intelhex::hex_data& ldr_hex) const final;
+    int write_flash(uint8_t nad, intelhex::hex_data& hex_data, const intelhex::hex_data* ldr_hex = nullptr) const final;
 
     /** Verify the flash content of a chip using the HW BIST module
      *
