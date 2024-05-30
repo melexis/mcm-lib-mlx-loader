@@ -422,7 +422,7 @@ class CMlxLoaderCommand {
      */
     int set_adr_length(std::vector < uint8_t >& snd,
                        uint32_t address,
-                       uint16_t size,
+                       uint32_t size,
                        MemoryType memory_type,
                        MemoryOperation memory_operation) const;
 

@@ -55,6 +55,10 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
                                        std::vector < uint8_t >& rextra,
                                        bool skip_response,
                                        uint16_t delay) const {
+    if (this->transport_layer() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_TL_OBJECT_EXPECTED);
+        return FAILURE;
+    }
     std::vector < uint8_t > epm_data = {SID_READ_BY_ID, 0x33, 0x13, 0x00, 0xFE, 0xCA};
 
     int retval = this->transport_layer()->ld_send_message(nad, epm_data.data(), epm_data.size(), true);
@@ -116,6 +120,10 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
 }
 
 int CMlxLoaderCommand::restart(uint8_t nad, uint8_t new_state) const {
+    if (this->transport_layer() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_TL_OBJECT_EXPECTED);
+        return FAILURE;
+    }
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_RESTART, new_state};
     if (auto ret = this->transport_layer()->ld_send_message(nad, snd.data(), snd.size(), false); ret < 0) {
         return ret;
@@ -152,6 +160,10 @@ int CMlxLoaderCommand::status(uint8_t nad,
 }
 
 int CMlxLoaderCommand::set_key(uint8_t nad, const std::vector < uint8_t >& unlock_key) const {
+    if (this->transport_layer() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_TL_OBJECT_EXPECTED);
+        return FAILURE;
+    }
     constexpr uint8_t UNLOCK_KEY_LENGTH = 8U;
 
     if (unlock_key.size() > UNLOCK_KEY_LENGTH) {
@@ -166,12 +178,16 @@ int CMlxLoaderCommand::set_key(uint8_t nad, const std::vector < uint8_t >& unloc
 }
 
 int CMlxLoaderCommand::switch_to_fast_protocol(uint8_t nad, uint32_t& rfast_baud, uint8_t& rloader_state) const {
+    if (this->transport_layer() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_TL_OBJECT_EXPECTED);
+        return FAILURE;
+    }
     constexpr uint8_t FST_PRT_RSP_LENGTH = 3U;
     constexpr uint8_t FST_PRT_RSP_IDX_STATUS   = 1U;
     constexpr uint8_t FST_PRT_RSP_IDX_BAUDRATE = 2U;
     constexpr uint16_t BAUDRATE_CALC_FACTOR = 1000U;
 
-    const uint8_t baud = static_cast < uint8_t > (rfast_baud / BAUDRATE_CALC_FACTOR);
+    const auto baud = static_cast < uint8_t > (rfast_baud / BAUDRATE_CALC_FACTOR);
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_FAST_PROT, baud};
     std::vector < uint8_t > rcv;
     if (auto ret = send_and_verify(nad, snd, rcv); ret < 0) {
@@ -183,10 +199,11 @@ int CMlxLoaderCommand::switch_to_fast_protocol(uint8_t nad, uint32_t& rfast_baud
         return FAILURE;
     }
 
-    if (auto ret = tl_obj->switch_physical_layer(mlx::loader_pl_t::fast); ret < 0) {
+    if (auto ret = this->transport_layer()->switch_physical_layer(mlx::loader_pl_t::fast); ret < 0) {
         return ret;
     }
-    if (auto ret = tl_obj->set_fast_baudrate(rcv[FST_PRT_RSP_IDX_BAUDRATE] * BAUDRATE_CALC_FACTOR); ret < 0) {
+    if (auto ret = this->transport_layer()->set_fast_baudrate(rcv[FST_PRT_RSP_IDX_BAUDRATE] * BAUDRATE_CALC_FACTOR);
+        ret < 0) {
         return ret;
     }
 
@@ -197,8 +214,12 @@ int CMlxLoaderCommand::switch_to_fast_protocol(uint8_t nad, uint32_t& rfast_baud
 }
 
 int CMlxLoaderCommand::switch_to_slow_protocol(uint8_t nad, uint16_t slow_baud) const {
+    if (this->transport_layer() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_TL_OBJECT_EXPECTED);
+        return FAILURE;
+    }
     constexpr uint16_t BAUDRATE_CALC_FACTOR = 1000U;
-    const uint8_t baud = static_cast < uint8_t > (slow_baud / BAUDRATE_CALC_FACTOR);
+    const auto baud = static_cast < uint8_t > (slow_baud / BAUDRATE_CALC_FACTOR);
     std::vector < uint8_t > slowprot_req_data = {SID_DATA_DUMP, CMD_SLOW_PROT, baud};
 
     if (auto ret = this->transport_layer()->ld_send_message(nad,
@@ -208,10 +229,10 @@ int CMlxLoaderCommand::switch_to_slow_protocol(uint8_t nad, uint16_t slow_baud) 
         return ret;
     }
 
-    if (auto ret = tl_obj->switch_physical_layer(mlx::loader_pl_t::lin); ret < 0) {
+    if (auto ret = this->transport_layer()->switch_physical_layer(mlx::loader_pl_t::lin); ret < 0) {
         return ret;
     }
-    if (auto ret = tl_obj->set_lin_baudrate(slow_baud); ret < 0) {
+    if (auto ret =  this->transport_layer()->set_lin_baudrate(slow_baud); ret < 0) {
         return ret;
     }
 
@@ -274,6 +295,10 @@ int CMlxLoaderCommand::write_flash(uint8_t nad,
 }
 
 int CMlxLoaderCommand::write_data(uint8_t nad, const std::vector < uint8_t >& data, uint16_t delay) const {
+    if (this->transport_layer() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_TL_OBJECT_EXPECTED);
+        return FAILURE;
+    }
     bool direct_response = false;
     if ((has_write_data_lin_direct_response &&
          (this->transport_layer()->get_current_physical_layer() == mlx::loader_pl_t::lin)) ||
@@ -662,7 +687,7 @@ uint16_t CMlxLoaderCommand::unpack_uint16(const uint8_t* data) const {
 
 int CMlxLoaderCommand::set_adr_length(std::vector < uint8_t > &snd,
                                       uint32_t address,
-                                      uint16_t length,
+                                      uint32_t length,
                                       MemoryType memory_type,
                                       MemoryOperation memory_operation) const {
     if (memory_type == MemoryType::Flash && length == ZERO) {
@@ -697,6 +722,11 @@ int CMlxLoaderCommand::send_and_verify(const uint8_t nad,
                                        std::vector < uint8_t >& rcv,
                                        uint16_t delay,
                                        bool direct_response) const {
+    if (this->transport_layer() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_TL_OBJECT_EXPECTED);
+        return FAILURE;
+    }
+
     if (auto ret = this->transport_layer()->ld_send_message(nad, data.data(), data.size(), direct_response); ret < 0) {
         return ret;
     }
