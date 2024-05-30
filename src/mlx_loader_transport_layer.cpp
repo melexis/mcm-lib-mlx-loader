@@ -63,9 +63,13 @@ int CMlxLoaderTransportLayer::switch_physical_layer(mlx::loader_pl_t new_pl) {
 
     switch (new_pl) {
         case mlx::loader_pl_t::lin:
-            this->current_pl = mlx::loader_pl_t::lin;
-            this->lin_phy()->setup();
-            retval = 0;
+            if (this->lin_phy() != nullptr) {
+                this->current_pl = mlx::loader_pl_t::lin;
+                this->lin_phy()->setup();
+                retval = 0;
+            } else {
+                set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
+            }
             break;
         case mlx::loader_pl_t::fast:
             if (this->fast_phy() != nullptr) {
@@ -88,6 +92,16 @@ int CMlxLoaderTransportLayer::ld_send_message(uint8_t nad,
                                               const uint8_t * data,
                                               size_t data_length,
                                               bool expect_response) {
+    if (this->lin_phy() != nullptr) {
+        set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
+        return constants::FAILURE;
+    }
+
+    if (this->fast_phy() != nullptr) {
+        set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
+        return constants::FAILURE;
+    }
+
     int retval = -1;
 
     if (this->current_pl == mlx::loader_pl_t::lin) {
@@ -102,6 +116,16 @@ int CMlxLoaderTransportLayer::ld_send_message(uint8_t nad,
 }
 
 int CMlxLoaderTransportLayer::ld_receive_message(uint8_t nad, uint8_t ** resp_data) {
+    if (this->lin_phy() != nullptr) {
+        set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
+        return constants::FAILURE;
+    }
+
+    if (this->fast_phy() != nullptr) {
+        set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
+        return constants::FAILURE;
+    }
+
     int retval = -1;
 
     if (this->current_pl == mlx::loader_pl_t::lin) {

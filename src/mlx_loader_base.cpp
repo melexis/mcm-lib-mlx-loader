@@ -39,6 +39,10 @@ int CMlxLoaderBase::teardown(uint8_t nad) {
 }
 
 int CMlxLoaderBase::unlock_device(uint8_t nad, const std::vector < uint8_t >& unlock_key) {
+    if (this->command() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
+        return FAILURE;
+    }
     this->unlock_key = unlock_key;
     return this->command()->set_key(nad, this->unlock_key);
 }
@@ -46,6 +50,11 @@ int CMlxLoaderBase::unlock_device(uint8_t nad, const std::vector < uint8_t >& un
 int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& hex_data) const {
     if (this->mlxchip == nullptr) {
         set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
+        return FAILURE;
+    }
+
+    if (this->command() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
         return FAILURE;
     }
 
@@ -99,6 +108,11 @@ int CMlxLoaderBase::read_nvmemory(uint8_t nad, uint32_t start_addr, uint16_t nr_
         return FAILURE;
     }
 
+    if (this->command() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
+        return FAILURE;
+    }
+
     for (auto start_nr = 0; start_nr < nr_bytes; start_nr += mlxchip->memories.nv_memory->page) {
         uint16_t end_nr = start_nr + mlxchip->memories.nv_memory->page;
         end_nr = std::min(end_nr, nr_bytes);
@@ -134,15 +148,15 @@ int CMlxLoaderBase::verify_nvmemory(uint8_t nad, uint32_t start_addr, const std:
 }
 
 int CMlxLoaderBase::read_nvmemory_to_hex(uint8_t nad, intelhex::hex_data& rhex_data) {
+    const NvMemory* nv_memory = this->mlxchip->memories.nv_memory;
     std::vector < uint8_t > rnvmemory_content;
     if (auto ret =
-            read_nvmemory(nad, mlxchip->memories.nv_memory->start, mlxchip->memories.nv_memory->length,
-                          rnvmemory_content);
+            read_nvmemory(nad, nv_memory->start, nv_memory->length, rnvmemory_content);
         ret < 0) {
         return ret;
     }
 
-    size_t address = this->mlxchip->memories.nv_memory->start;
+    size_t address = nv_memory->start;
     for (const auto& value : rnvmemory_content) {
         rhex_data[address] = value;
         ++address;
@@ -206,15 +220,15 @@ int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, intelhex::hex_data& hex
 }
 
 int CMlxLoaderBase::verify_nvmemory_by_hex(uint8_t nad, intelhex::hex_data& hex_data) const {
-    std::vector < uint8_t > nvmemory_content(this->mlxchip->memories.nv_memory->length);
+    const NvMemory* nv_memory = this->mlxchip->memories.nv_memory;
+    std::vector < uint8_t > nvmemory_content(nv_memory->length);
     if (auto ret =
-            this->read_nvmemory(nad, this->mlxchip->memories.nv_memory->start,
-                                this->mlxchip->memories.nv_memory->length, nvmemory_content);
+            this->read_nvmemory(nad, nv_memory->start, nv_memory->length, nvmemory_content);
         ret < 0) {
         return ret;
     }
 
-    uint32_t address = this->mlxchip->memories.nv_memory->start;
+    uint32_t address = nv_memory->start;
     for (uint8_t byte_value : nvmemory_content) {
         if (hex_data.is_set(address)) {
             if (byte_value != hex_data.get(address)) {
