@@ -101,7 +101,10 @@ class CMlxLoaderTransportLayer {
      * @returns currently used FAST physical layer object.
      */
     CFastProtocol * fast_phy(void) const {
-        return this->fast_prot_obj.get();
+        if (this->fast_prot_obj) {
+            return this->fast_prot_obj.get();
+        }
+        return nullptr;
     }
 
     /** getter for the LIN physical layer object
@@ -109,7 +112,10 @@ class CMlxLoaderTransportLayer {
      * @returns currently used LIN physical layer object.
      */
     CLinProtocol * lin_phy(void) const {
-        return this->lin_prot_obj.get();
+        if (this->lin_prot_obj) {
+            return this->lin_prot_obj.get();
+        }
+        return nullptr;
     }
 
  private:

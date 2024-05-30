@@ -46,7 +46,7 @@ class CLinDevice {
 class CMlxLoader {
  public:
     /** constructor */
-    CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr < CFastProtocol > fast_obj);
+    explicit CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr < CFastProtocol > fast_obj);
     explicit CMlxLoader(std::shared_ptr < CLinProtocol > (lin_obj)) :
         CMlxLoader(std::move(lin_obj), nullptr) { }
 
