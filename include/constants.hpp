@@ -26,7 +26,7 @@ namespace mlx {
         mulan2,
         mulan3,
         mlx812xy,
-        camcu,
+        camcu
     };
 
     enum class loader_pl_t {
