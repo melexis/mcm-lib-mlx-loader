@@ -92,12 +92,12 @@ int CMlxLoaderTransportLayer::ld_send_message(uint8_t nad,
                                               const uint8_t * data,
                                               size_t data_length,
                                               bool expect_response) {
-    if (this->lin_phy() != nullptr) {
+    if (this->lin_phy() == nullptr) {
         set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
         return constants::FAILURE;
     }
 
-    if (this->fast_phy() != nullptr) {
+    if (this->fast_phy() == nullptr) {
         set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
         return constants::FAILURE;
     }
@@ -116,12 +116,12 @@ int CMlxLoaderTransportLayer::ld_send_message(uint8_t nad,
 }
 
 int CMlxLoaderTransportLayer::ld_receive_message(uint8_t nad, uint8_t ** resp_data) {
-    if (this->lin_phy() != nullptr) {
+    if (this->lin_phy() == nullptr) {
         set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
         return constants::FAILURE;
     }
 
-    if (this->fast_phy() != nullptr) {
+    if (this->fast_phy() == nullptr) {
         set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
         return constants::FAILURE;
     }
