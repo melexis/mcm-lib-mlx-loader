@@ -97,7 +97,7 @@ class IMlxLoaderBase {
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[in]  hex_data  hex data to be programmed.
-     * @retval  >=0  operation was successful.
+     * @retval   0  the data are equal.
      * @retval  -1  otherwise.
      */
     virtual int verify_flash(uint8_t nad, intelhex::hex_data& hex_data) const = 0;
@@ -118,7 +118,7 @@ class IMlxLoaderBase {
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[in]  start_addr  address to start verifying data from.
-     * @param[in]  data  data to be verified in the memory.
+     * @param[in]  data  Pointer to the comparison data for the verification.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
