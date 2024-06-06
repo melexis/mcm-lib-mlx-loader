@@ -95,8 +95,8 @@ class CMlxLoader {
 
     /** Verify the flash content of a chip
      *
-     * @param[in]  hexdata  containing the application hex data.
-     * @retval  >=0  operation was successful.
+     * @param[in]  hexdata comparison data for the verification.
+     * @retval  >=0  the data are equal.
      * @retval  -1  otherwise.
      */
     int verify_flash(intelhex::hex_data& hexdata) const;
