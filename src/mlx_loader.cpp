@@ -133,7 +133,7 @@ int CMlxLoader::load_hex_file(const std::string& pathname, intelhex::hex_data& r
     return utilities::load_hex_file(pathname, rhexdata);
 }
 
-int CMlxLoader::write_flash(intelhex::hex_data& hexdata, intelhex::hex_data& ldr_hex) const {
+int CMlxLoader::write_flash(intelhex::hex_data& hexdata, const intelhex::hex_data* ldr_hex) const {
     if (this->loader() == nullptr) {
         set_last_error(ERR_MLX_LOADER_OBJECT_EXPECTED);
         return FAILURE;

@@ -75,7 +75,7 @@ int CMlxLoaderCamcu::setup(uint8_t nad,
     return SUCCESS;
 }
 
-int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& hex_data, intelhex::hex_data& ldr_hex) const {
+int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& hex_data, const intelhex::hex_data* ldr_hex) const {
     if (this->mlxchip == nullptr) {
         set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
         return FAILURE;
