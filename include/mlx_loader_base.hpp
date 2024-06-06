@@ -91,7 +91,7 @@ class CMlxLoaderBase: public IMlxLoaderBase {
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[in]  start_addr  address to start verifying data from.
-     * @param[in]  data  Pointer to the comparison data for the verification .
+     * @param[in]  data  pointer to the comparison data for the verification.
      * @retval   0  the data are equal.
      * @retval  -1  otherwise.
      */
