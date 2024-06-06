@@ -131,8 +131,8 @@ class CMlxLoader {
     /** Verify the EEPROM/NVRAM content
      *
      * @param[in]  start_addr  address to start verifying data from.
-     * @param[in]  data  data to be verified in the memory.
-     * @retval  >=0  operation was successful.
+     * @param[in]  data  pointer to the comparison data for the verification.
+     * @retval   0  the data are equal.
      * @retval  -1  otherwise.
      */
     int verify_nvram(uint32_t start_addr, const std::vector < uint8_t >& data) const;
