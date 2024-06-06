@@ -64,7 +64,7 @@ uint16_t CMlxLoaderTransportLayer::get_lin_baudrate() const {
 
 uint32_t CMlxLoaderTransportLayer::get_fast_baudrate() const {
     uint32_t fast_baud = {};
-    this->fast_phy()->get_baudrate(&fast_baud);
+    (void)this->fast_phy()->get_baudrate(&fast_baud);
     return fast_baud;
 }
 
