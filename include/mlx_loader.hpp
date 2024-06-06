@@ -37,8 +37,6 @@
 class CLinDevice {
  public:
     uint8_t nad;
-    uint32_t lin_baudrate;
-    uint32_t fast_baudrate;
     mlx::loader_pl_t protocol_typ;
     mlx::LoaderPlatform platform;
 };

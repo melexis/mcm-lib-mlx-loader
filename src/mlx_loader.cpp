@@ -38,8 +38,6 @@ CMlxLoader::CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr
     this->cmd_obj = std::make_shared < CMlxLoaderCommand > (this->tl_obj);
 
     lin_device.nad = 0x7Fu;
-    lin_device.lin_baudrate = 9600u;
-    lin_device.fast_baudrate = 50000u;
     lin_device.protocol_typ = mlx::loader_pl_t::fast;
     lin_device.platform = mlx::LoaderPlatform::unknown;
 }
@@ -106,7 +104,7 @@ int CMlxLoader::setup(uint8_t nad,
         return ret;
     }
 
-    uint32_t rfast_baud = lin_device.fast_baudrate;
+    uint32_t rfast_baud = this->transport_layer()->get_fast_baudrate();
     uint8_t rloader_state {};
     if (lin_device.protocol_typ == mlx::loader_pl_t::fast) {
         this->command()->switch_to_fast_protocol(lin_device.nad, rfast_baud, rloader_state);
