@@ -122,7 +122,7 @@ class CMlxLoader {
     /** Write EEPROM/NVRAM content
      *
      * @param[in]  start_addr  address to start writing data from.
-     * @param[out]  data  to be written to the memory.
+     * @param[in]  data  to be written to the memory.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
