@@ -21,7 +21,7 @@
 
 #include <map>
 
-#include "./error_handler.hpp"
+#include "error_handler.hpp"
 
 std::map < int, const char * > error_code_map = {
     {ERR_UNKNOWN, "Unknown error message"},

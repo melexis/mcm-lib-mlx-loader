@@ -19,8 +19,8 @@
  * @details declarations of the MumClient Error Handler.
  */
 
-#ifndef ERROR_HANDLER_H_
-#define ERROR_HANDLER_H_
+#ifndef ERROR_HANDLER_HPP_
+#define ERROR_HANDLER_HPP_
 
 #define ERR_UNKNOWN -0x1
 #define ERR_INV_POINTER -0x2
@@ -126,4 +126,4 @@ int get_last_error(void);
  */
 const char * format_last_error(void);
 
-#endif  // ERROR_HANDLER_H_
+#endif  // ERROR_HANDLER_HPP_
