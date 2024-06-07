@@ -20,10 +20,10 @@
  */
 
 #pragma once
-#include <intelhex.h>
 #include <cstdint>
 #include <vector>
 
+#include "intelhex.h"
 #include "mlx_loader_command.hpp"
 
 class IMlxLoaderBase {
