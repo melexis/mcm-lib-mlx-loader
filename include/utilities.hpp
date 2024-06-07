@@ -28,7 +28,7 @@
 #include <cstdint>
 
 #include "intelhex.h"
-#include "./error_handler.h"
+#include "./error_handler.hpp"
 #include "constants.hpp"
 
 namespace utilities {

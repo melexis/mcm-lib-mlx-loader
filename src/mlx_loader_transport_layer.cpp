@@ -23,7 +23,7 @@
 #include <memory>
 #include <utility>
 
-#include "./error_handler.h"
+#include "./error_handler.hpp"
 
 #include "mlx_loader_transport_layer.hpp"
 #include "constants.hpp"

@@ -1,0 +1,129 @@
+/**
+ * @file
+ * @brief MumClient Error Handler
+ * @internal
+ *
+ * @copyright (C) 2021-2022 Melexis N.V.
+ *
+ * Melexis N.V. is supplying this code for use with Melexis N.V. processor based microcontrollers only.
+ *
+ * THIS SOFTWARE IS PROVIDED "AS IS".  NO WARRANTIES, WHETHER EXPRESS, IMPLIED OR STATUTORY,
+ * INCLUDING, BUT NOT LIMITED TO, IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+ * A PARTICULAR PURPOSE APPLY TO THIS SOFTWARE.  MELEXIS N.V. SHALL NOT IN ANY CIRCUMSTANCES,
+ * BE LIABLE FOR SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, FOR ANY REASON WHATSOEVER.
+ *
+ * @endinternal
+ *
+ * @ingroup library
+ *
+ * @details declarations of the MumClient Error Handler.
+ */
+
+#ifndef ERROR_HANDLER_H_
+#define ERROR_HANDLER_H_
+
+#define ERR_UNKNOWN -0x1
+#define ERR_INV_POINTER -0x2
+#define ERR_BUFF_ALLOC_FAILED -0x3
+#define ERR_INV_DATA_LENGTH -0x4
+#define ERR_VALUE_OUT_OF_RANGE -0x5
+
+#define ERR_NETW_HOST -0x1000
+#define ERR_NETW_WSA -0x1001
+#define ERR_NETW_CONNECT_FAILED -0x1002
+#define ERR_NETW_SET_OPT_FAILED -0x1003
+
+#define ERR_COMM_NOT_EXPECTED -0x5000
+#define ERR_COMM_TIMEOUT -0x5001
+#define ERR_COMM_TX -0x5002
+#define ERR_COMM_RX -0x5003
+#define ERR_COMM_INVALID_CRC -0x5004
+#define ERR_COMM_INCORRECT_COMMAND -0x5005
+#define ERR_COMM_INCORRECT_SUBCOMMAND -0x5006
+
+#define ERR_BTL_FILE_NOT_FOUND -0x7000
+#define ERR_BTL_FILE_NOT_LOADED -0x7001
+#define ERR_BTL_CHIP_NOT_SUPPORTED -0x7002
+#define ERR_BTL_MISSING_DATA -0x7003
+#define ERR_BTL_VERIFICATION_FAILED -0x7004
+#define ERR_BTL_MEMORY_ACTION_NOT_SUPPORTED -0x7005
+#define ERR_BTL_PHY_UNKNOWN -0x7006
+#define ERR_BTL_PHY_NOT_AVAILABLE -0x7007
+#define ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL -0x7008
+
+#define ERR_MLX_LOADER_INV_RESP_LEN -0x8000
+#define ERR_MLX_LOADER_INV_RSID -0x8001
+#define ERR_MLX_LOADER_ADDR_INCORRECT -0x8002
+#define ERR_MLX_LOADER_LENGTH_INCORRECT -0x8003
+#define ERR_MLX_LOADER_RESPONSE_LENGTH_INCORRECT -0x8004
+#define ERR_MLX_LOADER_CRC_NOT_FINISHED  -0x8005
+#define ERR_MLX_LOADER_CRC_LENGTH  -0x8006
+#define ERR_MLX_LOADER_TOO_MUCH_DATA -0x8007
+#define ERR_MLX_LOADER_WRITE_DATA_SIZE -0x8008
+#define ERR_MLX_LOADER_WRONG_MEMORY_TYP -0x8009
+#define ERR_MLX_LOADER_VALUE_EXPECTED  -0x800A
+
+#define ERR_MLX_LOADER_ADDRESS_ALIGNMENT -0x800B
+#define ERR_MLX_LOADER_PARAM_INCORRECT -0x800C
+#define ERR_MLX_LOADER_UNKOWN_PLTF -0x800D
+#define ERR_MLX_LOADER_OBJECT_EXPECTED -0x800E
+#define ERR_MLX_LOADER_BLOCK_WRITE -0x800F
+#define ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM -0x8010
+#define ERR_MLX_LOADER_CMD_OBJECT_EXPECTED -0x8011
+#define ERR_MLX_LOADER_TL_OBJECT_EXPECTED -0x8012
+#define ERR_MLX_LOADER_COM_OBJECT_EXPECTED -0x8013
+
+/* -0x8100..-0x810F reserved for MLX16 errors */
+/* -0x8110..-0x811F reserved for MLX4 errors */
+
+
+/** Set last error
+ *
+ * @args[in]  code     the error code.
+ * @args[in]  message  message as to be reported for this error code.
+ */
+void set_last_error(int code, const char * message);
+
+/** Set last error
+ *
+ * @args[in]  code  the error code.
+ */
+void set_last_error(int code);
+
+/** Set last error to correspond to a MUM reported error
+ *
+ * @args[in]  code  the error code as reported by the MUM.
+ */
+void set_last_error_mum(int code);
+
+/** Set last error to correspond to a communication layer reported error
+ *
+ * @args[in]  code  the error code as reported by the communication layer.
+ */
+void set_last_error_comm(int code);
+
+/** Set last error to correspond to a melexis loader mlx16 reported error
+ *
+ * @args[in]  code  the error code as reported by the mlx16.
+ */
+void set_last_error_mlx_loader_mlx16(int code);
+
+/** Set last error to correspond to a melexis loader mlx4 reported error
+ *
+ * @args[in]  code  the error code as reported by the mlx4.
+ */
+void set_last_error_mlx_loader_mlx4(int code);
+
+/** Get the last reported error code
+ *
+ * @returns  the last known error code.
+ */
+int get_last_error(void);
+
+/** Get the last reported error message
+ *
+ * @returns  the last known error message.
+ */
+const char * format_last_error(void);
+
+#endif  // ERROR_HANDLER_H_
