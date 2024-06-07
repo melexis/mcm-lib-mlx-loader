@@ -37,8 +37,6 @@
 class CLinDevice {
  public:
     uint8_t nad;
-    uint32_t lin_baudrate;
-    uint32_t fast_baudrate;
     mlx::loader_pl_t protocol_typ;
     mlx::LoaderPlatform platform;
 };
@@ -86,7 +84,7 @@ class CMlxLoader {
 
     /** Upload a new application to the flash memory of a chip
      *
-     * @param[in]  hexdata  containing the application hex data.
+     * @param[in]  hexdata  application hex data to be programmed.
      * @param[in]  ldr_hex  the loader hex to be programmed.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
@@ -95,8 +93,8 @@ class CMlxLoader {
 
     /** Verify the flash content of a chip
      *
-     * @param[in]  hexdata  containing the application hex data.
-     * @retval  >=0  operation was successful.
+     * @param[in]  hexdata comparison data for the verification.
+     * @retval  >=0  the data are equal.
      * @retval  -1  otherwise.
      */
     int verify_flash(intelhex::hex_data& hexdata) const;
@@ -122,7 +120,7 @@ class CMlxLoader {
     /** Write EEPROM/NVRAM content
      *
      * @param[in]  start_addr  address to start writing data from.
-     * @param[out]  data  to be written to the memory.
+     * @param[in]  data  to be written to the memory.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
@@ -131,8 +129,8 @@ class CMlxLoader {
     /** Verify the EEPROM/NVRAM content
      *
      * @param[in]  start_addr  address to start verifying data from.
-     * @param[in]  data  data to be verified in the memory.
-     * @retval  >=0  operation was successful.
+     * @param[in]  data  pointer to the comparison data for the verification.
+     * @retval   0  the data are equal.
      * @retval  -1  otherwise.
      */
     int verify_nvram(uint32_t start_addr, const std::vector < uint8_t >& data) const;
@@ -153,10 +151,10 @@ class CMlxLoader {
      */
     int write_nvram_from_hex(intelhex::hex_data& hexdata) const;
 
-    /** Verify the EEPROM/NVRAM content with the content from a hex file
+    /** Verify the EEPROM/NVRAM content with the content from a hex container
      *
      * @param[in]  hex_data  container with data to be compared.
-     * @retval  >=0  operation was successful.
+     * @retval  0 the data are equal.
      * @retval  -1  otherwise.
      */
     int verify_nvmemory_by_hex(intelhex::hex_data& hexdata) const;

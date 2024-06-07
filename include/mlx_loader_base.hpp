@@ -91,8 +91,8 @@ class CMlxLoaderBase: public IMlxLoaderBase {
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[in]  start_addr  address to start verifying data from.
-     * @param[in]  data  data to be verified in the memory.
-     * @retval  >=0  operation was successful.
+     * @param[in]  data  pointer to the comparison data for the verification.
+     * @retval   0  the data are equal.
      * @retval  -1  otherwise.
      */
     int verify_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const final;
@@ -115,11 +115,11 @@ class CMlxLoaderBase: public IMlxLoaderBase {
      */
     int write_nvmemory_from_hex(uint8_t nad, intelhex::hex_data& hex_data) const final;
 
-    /** Verify the EEPROM/NVRAM content with the content from a hex file
+    /** Verify the EEPROM/NVRAM content with the content from a hex container
      *
      * @param[in]  nad  slave node address to setup the bootloader for.
      * @param[in]  hex_data  container with data to be compared.
-     * @retval  >=0  operation was successful.
+     * @retval  0  the data are equal.
      * @retval  -1  otherwise.
      */
     int verify_nvmemory_by_hex(uint8_t nad, intelhex::hex_data& hex_data) const final;

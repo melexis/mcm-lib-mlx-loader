@@ -55,6 +55,18 @@ class CMlxLoaderTransportLayer {
      */
     int set_fast_baudrate(uint32_t value);
 
+    /** get the currently set lin baudrate
+     *
+     * @retval  currently set lin baudrate
+     */
+    uint16_t get_lin_baudrate() const;
+
+    /** get the currently set fast baudrate
+     *
+     * @retval  currently set fast baudrate
+     */
+    uint32_t get_fast_baudrate() const;
+
     /** switch the currently used physical layer
      *
      * @param[in]  new_pl  new physical layer to enable.
