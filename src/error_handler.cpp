@@ -1,0 +1,189 @@
+/**
+ * @file
+ * @brief Errors class
+ * @internal
+ *
+ * @copyright (C) 2021-2022 Melexis N.V.
+ *
+ * Melexis N.V. is supplying this code for use with Melexis N.V. processor based microcontrollers only.
+ *
+ * THIS SOFTWARE IS PROVIDED "AS IS".  NO WARRANTIES, WHETHER EXPRESS, IMPLIED OR STATUTORY,
+ * INCLUDING, BUT NOT LIMITED TO, IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+ * A PARTICULAR PURPOSE APPLY TO THIS SOFTWARE.  MELEXIS N.V. SHALL NOT IN ANY CIRCUMSTANCES,
+ * BE LIABLE FOR SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, FOR ANY REASON WHATSOEVER.
+ *
+ * @endinternal
+ *
+ * @ingroup library
+ *
+ * @details implementations of the errors class.
+ */
+
+#include <map>
+
+#include "error_handler.hpp"
+
+std::map < int, const char * > error_code_map = {
+    {ERR_UNKNOWN, "Unknown error message"},
+    {ERR_INV_POINTER, "Invalid pointer provided"},
+    {ERR_BUFF_ALLOC_FAILED, "Buffer allocation failed"},
+    {ERR_INV_DATA_LENGTH, "Provided data has unexpected length"},
+    {ERR_VALUE_OUT_OF_RANGE, "Provided value is out of allowed range"},
+    {ERR_NETW_CONNECT_FAILED, "Connecting to MUM failed"},
+    {ERR_NETW_SET_OPT_FAILED, "Failed setting socket options"},
+    {ERR_COMM_NOT_EXPECTED, "Unexpected response from MUM"},
+    {ERR_COMM_TIMEOUT, "Timeout while waiting for MUM response"},
+    {ERR_COMM_TX, "Failure while sending data to MUM"},
+    {ERR_COMM_RX, "Failure while receiving data from MUM"},
+    {ERR_COMM_INVALID_CRC, "Invalid checksum found in MUM response"},
+    {ERR_COMM_INCORRECT_COMMAND, "Incorrect command in MUM response"},
+    {ERR_COMM_INCORRECT_SUBCOMMAND, "Incorrect subcommand in MUM response"},
+    {ERR_BTL_FILE_NOT_FOUND, "File not found"},
+    {ERR_BTL_FILE_NOT_LOADED, "File not loaded"},
+    {ERR_BTL_CHIP_NOT_SUPPORTED, "Chip is currently not supported"},
+    {ERR_BTL_MISSING_DATA, "Missing data in file for operation requested"},
+    {ERR_BTL_VERIFICATION_FAILED, "Verification failed"},
+    {ERR_BTL_MEMORY_ACTION_NOT_SUPPORTED, "Requested memory action is not supported for the connected chip"},
+    {ERR_BTL_PHY_UNKNOWN, "Requested physical layer is not supported"},
+    {ERR_BTL_PHY_NOT_AVAILABLE, "Requested physical layer is not available for usage"},
+    {ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL, "Chip does not supported current selected protocol"},
+
+    {ERR_MLX_LOADER_INV_RESP_LEN, "Melexis loader received an unexpected response length"},
+    {ERR_MLX_LOADER_INV_RSID, "Melexis loader received an unexpected RSID"},
+    {ERR_MLX_LOADER_ADDR_INCORRECT, "Incorrect address provided"},
+    {ERR_MLX_LOADER_LENGTH_INCORRECT, "Incorrect length provided"},
+    {ERR_MLX_LOADER_RESPONSE_LENGTH_INCORRECT, "Incorrect response length"},
+    {ERR_MLX_LOADER_CRC_NOT_FINISHED, "Crc calculation was not finished yet"},
+    {ERR_MLX_LOADER_CRC_LENGTH, "Chip reported an incorrect crc calculation length"},
+    {ERR_MLX_LOADER_TOO_MUCH_DATA, "Too much data provided"},
+    {ERR_MLX_LOADER_WRITE_DATA_SIZE, "Size of the data to be written does not match"},
+    {ERR_MLX_LOADER_WRONG_MEMORY_TYP, "Wrong memory type provided"},
+    {ERR_MLX_LOADER_VALUE_EXPECTED, "Value expected"},
+    {ERR_MLX_LOADER_ADDRESS_ALIGNMENT, "Address or length does not match block size"},
+    {ERR_MLX_LOADER_PARAM_INCORRECT, "Function parameter incorrect"},
+    {ERR_MLX_LOADER_UNKOWN_PLTF, "Platform could not be auto detected or platform is not yet supported"},
+    {ERR_MLX_LOADER_OBJECT_EXPECTED, "Loader object has not been initialised"},
+    {ERR_MLX_LOADER_BLOCK_WRITE, "Memory can only be written in blocks"},
+    {ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM, "Memory operation request outside of memory boundaries"},
+    {ERR_MLX_LOADER_CMD_OBJECT_EXPECTED, "Command object has not been initialised"},
+    {ERR_MLX_LOADER_TL_OBJECT_EXPECTED, "Transport layer object has not been initialised"},
+    {ERR_MLX_LOADER_COM_OBJECT_EXPECTED, "Communication object has not been initialised"}
+};
+int last_error = 0;
+const char unknown_err_message[] = "No error known";
+const char * error_string = unknown_err_message;
+
+std::map < int, const char * > mum_error_code_map = {
+    {0, "MUM reported operation was successful"},
+    {1, "MUM reported error: operation failed"},
+    {0x10, "MUM reported error: an unknown command was received"},
+    {0x11, "MUM reported error: an invalid object was detected"},
+    {0x12, "MUM reported error: an invalid data length was provided"},
+    {0x13, "MUM reported error: invalid data was provided"},
+    {0x14, "MUM reported error: request is not supported"},
+};
+
+std::map < int, const char * > comm_error_code_map = {
+    {0, "operation was successful"},
+    {1, "collision was detected"},
+    {2, "stopbit error was detected"},
+    {3, "timeout occured during receiving"},
+    {4, "checksum error was detected"},
+    {5, "bus driving error"},
+    {10, "incorrect response frame id was received"},
+    {11, "internal server error occurred during handling"},
+    {12, "unknown error"},
+    {0x81u, "tl error: an unexpected response was received (cf in sf)"},
+    {0x82u, "tl error: an invalid nad was received"},
+    {0x83u, "tl error: an invalid pci was received"},
+    {0x84u, "tl error: an invalid frame counter was received"},
+    {0x85u, "tl error: invalid data length"},
+    {0x86u, "tl error: internal error"},
+    {0x87u, "tl error: unknown error"},
+};
+
+std::map < int, const char * > mlx_loader_mlx16_error_code_map = {
+    {0x0, "Request exceeds page size"},
+    {0x1, "Table does not exist"},
+    {0x2, "To many data frames received"},
+    {0x3, "Frame counter error"},
+    {0x4, "Unable to enter fast protocol mode"},
+    {0x5, "Writing to flash/eeprom failed"},
+    {0x6, "Out of bounds error"},
+    {0x7, "Start address not page aligned"},
+    {0xB, "Invalid PCI byte"},
+    {0xC, "Too many continuous frames"},
+    {0xD, "Incorrect operation"},
+    {0xE, "Not in programming mode"},
+    {0xF, "No error"},
+};
+
+std::map < int, const char * > mlx_loader_mlx4_error_code_map = {
+    {0x0, "No error"},
+    {0x1, "Bus short state has been detected"},
+    {0x2, "LIN task crashed"},
+    {0x3, "Parity error in ID field received"},
+    {0x4, "Checksum error in received message"},
+    {0x5, "Data collision during transmit cycle"},
+    {0x6, "Stop or start bit error while receiving data"},
+    {0x7, "Stop bit error on the ID field"},
+    {0x8, "Sync field timing error"},
+    {0x9, "Message received but buffer is full"},
+    {0xA, "Short detected on LIN bus"},
+    {0xB, "Response timeout"},
+    {0xC, "Break in frame"},
+    {0xF, "Wakeup pulse while entering in sleep state"},
+};
+
+void set_last_error(int code, const char * message) {
+    last_error = code;
+    error_string = message;
+}
+
+void set_last_error(int code) {
+    if (error_code_map.count(code)) {
+        set_last_error(code, error_code_map[code]);
+    } else {
+        set_last_error(code, unknown_err_message);
+    }
+}
+
+void set_last_error_mum(int code) {
+    if (mum_error_code_map.count(code)) {
+        set_last_error(code, mum_error_code_map[code]);
+    } else {
+        set_last_error(code, unknown_err_message);
+    }
+}
+
+void set_last_error_comm(int code) {
+    if (comm_error_code_map.count(code)) {
+        set_last_error(code, comm_error_code_map[code]);
+    } else {
+        set_last_error(code, unknown_err_message);
+    }
+}
+
+void set_last_error_mlx_loader_mlx16(int code) {
+    if (mlx_loader_mlx16_error_code_map.count(code)) {
+        set_last_error(-0x8100 - code, mlx_loader_mlx16_error_code_map[code]);
+    } else {
+        set_last_error(code, unknown_err_message);
+    }
+}
+
+void set_last_error_mlx_loader_mlx4(int code) {
+    if (mlx_loader_mlx4_error_code_map.count(code)) {
+        set_last_error(-0x8110 - code, mlx_loader_mlx4_error_code_map[code]);
+    } else {
+        set_last_error(code, unknown_err_message);
+    }
+}
+
+int get_last_error(void) {
+    return last_error;
+}
+
+const char * format_last_error(void) {
+    return error_string;
+}
