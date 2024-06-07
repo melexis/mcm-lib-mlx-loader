@@ -22,10 +22,12 @@
 #define UTILITIES_HPP_
 
 #include <sys/stat.h>
-#include <intelhex.h>
 #include <string>
 #include <iomanip>
 #include <vector>
+#include <cstdint>
+
+#include "intelhex.h"
 #include "./error_handler.h"
 #include "constants.hpp"
 
