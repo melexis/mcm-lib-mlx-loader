@@ -73,8 +73,8 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
         } else {
             uint8_t * epm_response = nullptr;
             retval = this->transport_layer()->ld_receive_message(nad, &epm_response);
+            size_t epm_resp_len = retval;
             if (retval >= 0) {
-                size_t epm_resp_len = retval;
                 std::vector < uint8_t > rcv(epm_response, epm_response + epm_resp_len);
                 retval = this->check_for_error_resp(SID_READ_BY_ID, rcv);
 
@@ -106,7 +106,7 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
                     /* empty */
                 }
 
-                rextra.assign(&epm_response[1], epm_response + retval - 1);
+                rextra.assign(&epm_response[1], epm_response + epm_resp_len - 1);
                 retval = loader_state;
             }
 
