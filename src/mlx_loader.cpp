@@ -114,13 +114,10 @@ int CMlxLoader::setup(uint8_t nad,
 }
 
 int CMlxLoader::teardown() const {
-    if (this->loader() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_OBJECT_EXPECTED);
-        return FAILURE;
-    }
-
-    if (auto ret = this->loader()->teardown(lin_device.nad); ret < 0) {
-        return ret;
+    if (this->loader() != nullptr) {
+        if (auto ret = this->loader()->teardown(lin_device.nad); ret < 0) {
+            return ret;
+        }
     }
 
     constexpr uint8_t INVALID_STATE = 0xFF;
