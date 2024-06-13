@@ -76,10 +76,10 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
             if (retval >= 0) {
                 size_t epm_resp_len = retval;
                 std::vector < uint8_t > rcv(epm_response, epm_response + epm_resp_len);
-                retval = this->check_for_error_resp(SID_DATA_DUMP, rcv);
+                retval = this->check_for_error_resp(SID_READ_BY_ID, rcv);
 
                 if (retval >= 0) {
-                    if (epm_resp_len == 6) {
+                    if (epm_resp_len != 6) {
                         /* Incorrect enter programming mode response length */
                         set_last_error(ERR_MLX_LOADER_INV_RESP_LEN);
                         retval = FAILURE;
