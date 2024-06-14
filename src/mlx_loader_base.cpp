@@ -188,12 +188,12 @@ int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, intelhex::hex_data& hex
         end_addr = (end_addr - (end_addr % nv_memory->page)) + nv_memory->page;
     }
     auto length = end_addr - start_addr;
-    std::vector < uint8_t > original_mem(length);
+    std::vector < uint8_t > original_mem;
     if (auto ret = read_nvmemory(nad, start_addr, length, original_mem); ret < 0) {
         return ret;
     }
 
-    std::vector < uint8_t > new_content(original_mem.size());
+    std::vector < uint8_t > new_content;
     uint32_t address = start_addr;
     for (uint8_t byte_value : original_mem) {
         if (hex_data.is_set(address)) {
@@ -222,7 +222,7 @@ int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, intelhex::hex_data& hex
 
 int CMlxLoaderBase::verify_nvmemory_by_hex(uint8_t nad, intelhex::hex_data& hex_data) const {
     const NvMemory* nv_memory = this->mlxchip->memories.nv_memory;
-    std::vector < uint8_t > nvmemory_content(nv_memory->length);
+    std::vector < uint8_t > nvmemory_content;
     if (auto ret =
             this->read_nvmemory(nad, nv_memory->start, nv_memory->length, nvmemory_content);
         ret < 0) {
