@@ -150,7 +150,8 @@ int CMlxLoaderBase::verify_nvmemory(uint8_t nad, uint32_t start_addr, const std:
 int CMlxLoaderBase::read_nvmemory_to_hex(uint8_t nad, intelhex::hex_data& rhex_data) {
     const NvMemory* nv_memory = this->mlxchip->memories.nv_memory;
     std::vector < uint8_t > rnvmemory_content;
-    if (auto ret =
+    int ret = constants::FAILURE;
+    if (ret =
             read_nvmemory(nad, nv_memory->start, nv_memory->length, rnvmemory_content);
         ret < 0) {
         return ret;
@@ -158,10 +159,10 @@ int CMlxLoaderBase::read_nvmemory_to_hex(uint8_t nad, intelhex::hex_data& rhex_d
 
     size_t address = nv_memory->start;
     for (const auto& value : rnvmemory_content) {
-        rhex_data[address] = value;
+        rhex_data.set(address, value);
         ++address;
     }
-    return constants::SUCCESS;
+    return ret;
 }
 
 int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, intelhex::hex_data& hex_data) const {
