@@ -102,17 +102,11 @@ void set_last_error_mum(int code);
  */
 void set_last_error_comm(int code);
 
-/** Set last error to correspond to a melexis loader mlx16 reported error
+/** Set last error to correspond to a melexis loader chip reported error
  *
- * @args[in]  code  the error code as reported by the mlx16.
+ * @args[in]  code  the error code as reported by the chip.
  */
-void set_last_error_mlx_loader_mlx16(int code);
-
-/** Set last error to correspond to a melexis loader mlx4 reported error
- *
- * @args[in]  code  the error code as reported by the mlx4.
- */
-void set_last_error_mlx_loader_mlx4(int code);
+void set_last_error_mlx_loader_chip(int code);
 
 /** Get the last reported error code
  *

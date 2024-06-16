@@ -20,6 +20,7 @@
  */
 
 #include <map>
+#include <string>
 
 #include "error_handler.hpp"
 
@@ -72,6 +73,7 @@ std::map < int, const char * > error_code_map = {
 int last_error = 0;
 const char unknown_err_message[] = "No error known";
 const char * error_string = unknown_err_message;
+std::string var_error_msg;
 
 std::map < int, const char * > mum_error_code_map = {
     {0, "MUM reported operation was successful"},
@@ -164,20 +166,25 @@ void set_last_error_comm(int code) {
     }
 }
 
-void set_last_error_mlx_loader_mlx16(int code) {
-    if (mlx_loader_mlx16_error_code_map.count(code)) {
-        set_last_error(-0x8100 - code, mlx_loader_mlx16_error_code_map[code]);
-    } else {
-        set_last_error(code, unknown_err_message);
-    }
-}
+void set_last_error_mlx_loader_chip(int code) {
+    int mlx16_error = (code >> 4) & 0xF;
+    int mlx4_error = code & 0xF;
+    var_error_msg = "Chip reported errors: MLX16 - ";
 
-void set_last_error_mlx_loader_mlx4(int code) {
-    if (mlx_loader_mlx4_error_code_map.count(code)) {
-        set_last_error(-0x8110 - code, mlx_loader_mlx4_error_code_map[code]);
+    if (mlx_loader_mlx16_error_code_map.count(mlx16_error)) {
+        var_error_msg.append(mlx_loader_mlx16_error_code_map[mlx16_error]);
     } else {
-        set_last_error(code, unknown_err_message);
+        var_error_msg.append("Unknown error");
     }
+
+    var_error_msg.append("; MLX4 - ");
+    if (mlx_loader_mlx4_error_code_map.count(mlx4_error)) {
+        var_error_msg.append(mlx_loader_mlx4_error_code_map[mlx4_error]);
+    } else {
+        var_error_msg.append("Unknown error");
+    }
+
+    set_last_error(-0x8100 - code, var_error_msg.c_str());
 }
 
 int get_last_error(void) {
