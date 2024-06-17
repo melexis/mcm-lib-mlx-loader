@@ -121,7 +121,7 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& hex_data, cons
         return hex_data.get(start_addr + index++);
     });
 
-    return this->command()->write_flash(nad, start_addr, content, flash->length);
+    return this->command()->write_flash(nad, start_addr, content, flash->page);
 }
 
 int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_data) const {
@@ -155,7 +155,7 @@ int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_da
         return hex_data.get(start_addr + index++);
     });
 
-    uint16_t hex_crc = Crc::calc_16_bit_crc(content.data(), content.size());
+    uint16_t hex_crc = Crc::calc_16_bit_crc(content.data(), content.size(), 0xFFFFu);
 
     if (hex_crc != rcrc_value) {
         set_last_error(ERR_BTL_VERIFICATION_FAILED);
@@ -206,15 +206,13 @@ int CMlxLoaderCamcu::write_prog_keys(uint8_t nad) const {
         set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
         return FAILURE;
     }
-    std::vector < uint8_t > prog_keys_u8(this->mlxchip->bootloaders.lin_loader->prog_keys.size() * sizeof(uint16_t));
-    auto prog_keys_u8_Iter = prog_keys_u8.begin();
+    std::vector < uint8_t > prog_keys_u8;
     std::for_each(this->mlxchip->bootloaders.lin_loader->prog_keys.begin(),
                   this->mlxchip->bootloaders.lin_loader->prog_keys.end(),
                   [&](uint16_t element) {
-        for (size_t i = 0; i < sizeof(uint16_t); ++i) {
-            *(prog_keys_u8_Iter++) =
-                static_cast < uint8_t > ((element >> (8 * (sizeof(uint16_t) - 1 - i))) & MASK_0XFF);
-        }
+        /* prog keys are little endian, other comm is big */
+        prog_keys_u8.push_back((uint8_t)((element >> 0) & MASK_0XFF));
+        prog_keys_u8.push_back((uint8_t)((element >> 8) & MASK_0XFF));
     });
 
     return this->command()->write_ram(nad,
