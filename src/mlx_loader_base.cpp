@@ -34,8 +34,13 @@ CMlxLoaderBase::CMlxLoaderBase(std::shared_ptr < CMlxLoaderCommand > command_obj
     cmd_obj(std::move(command_obj)) { }
 
 int CMlxLoaderBase::teardown(uint8_t nad) {
-    this->unlock_key.clear();
-    return constants::SUCCESS;
+    int ret = constants::SUCCESS;
+    if (!unlock_key.empty()) {
+        std::fill(this->unlock_key.begin(), this->unlock_key.end(), 0);
+        ret = this->unlock_device(nad, this->unlock_key);
+        this->unlock_key.clear();
+    }
+    return ret;
 }
 
 int CMlxLoaderBase::unlock_device(uint8_t nad, const std::vector < uint8_t >& unlock_key) {
