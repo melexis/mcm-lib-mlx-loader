@@ -38,7 +38,6 @@ class CLinDevice {
  public:
     uint8_t nad;
     mlx::loader_pl_t protocol_typ;
-    mlx::LoaderPlatform platform;
 };
 
 class CMlxLoader {

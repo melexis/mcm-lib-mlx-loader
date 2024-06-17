@@ -39,7 +39,6 @@ CMlxLoader::CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr
 
     lin_device.nad = 0x7Fu;
     lin_device.protocol_typ = mlx::loader_pl_t::fast;
-    lin_device.platform = mlx::LoaderPlatform::unknown;
 }
 
 int CMlxLoader::setup(uint8_t nad,
@@ -61,42 +60,43 @@ int CMlxLoader::setup(uint8_t nad,
         return ret;
     }
 
-    if (platform == mlx::LoaderPlatform::mlx812xy) {
-        rplatform = mlx::LoaderPlatform::mlx812xy;
-    }
 #ifdef DEBUG
     std::ios_base::fmtflags original_flags = std::cout.flags();
     std::cout << "Detected platform type :" <<  rplatform << std::endl;
     std::cout.flags(original_flags);
 #endif
 
-    if (rplatform == mlx::LoaderPlatform::unknown) {
-        set_last_error(ERR_MLX_LOADER_UNKOWN_PLTF);
-        return FAILURE;
+    if (platform == mlx::LoaderPlatform::unknown) {
+        /* user requested platform to be detected based on EPM response */
+        if (rplatform == mlx::LoaderPlatform::unknown) {
+            set_last_error(ERR_MLX_LOADER_UNKOWN_PLTF);
+            return FAILURE;
+        }
+        platform = rplatform;
     }
 
-    lin_device.platform = rplatform;
-
-    switch (rplatform) {
+    switch (platform) {
         case mlx::LoaderPlatform::camcu:
             this->ldr_obj = std::make_unique < CMlxLoaderCamcu > (this->cmd_obj);
             break;
+#if 0
         case mlx::LoaderPlatform::mulan2:
-            // this->ldr_obj = std::make_unique < CMlxLoaderMulan2 > (this->cmd_obj);
+            this->ldr_obj = std::make_unique < CMlxLoaderMulan2 > (this->cmd_obj);
             break;
         case mlx::LoaderPlatform::mulan3:
-            // this->ldr_obj = std::make_unique < CMlxLoaderMulan3 > (this->cmd_obj);
+            this->ldr_obj = std::make_unique < CMlxLoaderMulan3 > (this->cmd_obj);
             break;
         case mlx::LoaderPlatform::mlx812xy:
-            // this->ldr_obj = std::make_unique < CMlxLoader812xy > (this->cmd_obj);
+            this->ldr_obj = std::make_unique < CMlxLoader812xy > (this->cmd_obj);
             break;
+#endif
         default:
             // Nothing
             break;
     }
 
     if (this->loader() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_OBJECT_EXPECTED);
+        set_last_error(ERR_MLX_LOADER_UNKOWN_PLTF);
         return FAILURE;
     }
 
