@@ -445,8 +445,8 @@ int CMlxLoaderCommand::write_memory(uint8_t nad,
         std::endl;
     std::cout.flags(original_flags);
 #endif
-    auto current_address = address;
-    auto current_array_pos = ZERO;
+    uint32_t current_address = address;
+    uint32_t current_array_pos = ZERO;
 
     while (current_address < end_address) {
         auto block_size = end_address - current_address;
@@ -690,7 +690,7 @@ int CMlxLoaderCommand::set_adr_length(std::vector < uint8_t > &snd,
                                       uint32_t length,
                                       MemoryType memory_type,
                                       MemoryOperation memory_operation) const {
-    if (memory_type == MemoryType::Flash && length == ZERO) {
+    if ((memory_type == MemoryType::Flash) && (memory_operation != MemoryOperation::erase) && (length == ZERO)) {
         set_last_error(ERR_MLX_LOADER_LENGTH_INCORRECT);
         return FAILURE;
     }
@@ -832,8 +832,8 @@ int CMlxLoaderCommand::parse_status_response(const std::vector < uint8_t >& data
             break;
         case 6:
             loader_state = data[IDX_LOADER_STATE];
-            size = *reinterpret_cast < const uint16_t * > (&data.at(IDX_SIZE));
-            time = *reinterpret_cast < const uint16_t * > (&data.at(IDX_TIME));
+            size = unpack_uint16(&data.at(IDX_SIZE));
+            time = unpack_uint16(&data.at(IDX_TIME));
             retval = SUCCESS;
             break;
         default:
