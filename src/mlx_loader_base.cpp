@@ -164,7 +164,7 @@ int CMlxLoaderBase::read_nvmemory_to_hex(uint8_t nad, intelhex::hex_data& rhex_d
 
     size_t address = nv_memory->start;
     for (const auto& value : rnvmemory_content) {
-        rhex_data.set(address, value);
+        rhex_data.set(address, value, true);
         ++address;
     }
     return ret;
