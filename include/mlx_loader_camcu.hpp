@@ -81,9 +81,6 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
      * @retval  -1  otherwise.
      */
     int write_prog_keys(uint8_t nad) const;
-
-    bool has_write_data_lin_direct_response {};
-    bool has_write_data_fast_direct_response {};
 };
 
 #endif  // MLX_LOADER_CAMCU_HPP_
