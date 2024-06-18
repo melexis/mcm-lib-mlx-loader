@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief Melexis loader mulan3 class
+ * @brief Melexis loader mulan base class
  * @internal
  *
  * @copyright (C) 2024 Melexis N.V.
@@ -16,7 +16,7 @@
  *
  * @ingroup library
  *
- * @details implementations of the Melexis loader mulan3 class.
+ * @details implementations of the Melexis loader mulan base class.
  */
 
 #include <utility>
@@ -96,7 +96,7 @@ int CMlxLoaderMulanBase::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& he
 
     const Flash* flash = this->mlxchip->memories.flash;
 
-    const uint16_t usDelay = get_read_flash_delay();
+    const uint16_t usDelay = get_read_flash_crc_delay();
     uint16_t rcrc_value {};
     if (auto ret = this->command()->read_flash_crc(nad, flash->start, flash->length, usDelay, rcrc_value); ret < 0) {
         return ret;

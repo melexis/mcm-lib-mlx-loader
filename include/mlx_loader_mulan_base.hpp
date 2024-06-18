@@ -42,7 +42,7 @@ class CMlxLoaderMulanBase: public CMlxLoaderBase {
      *
      * @retval  -1  delay time.
      */
-    virtual uint32_t get_read_flash_delay() const = 0;
+    virtual uint32_t get_read_flash_crc_delay() const = 0;
 
     /** setup the bootloader
      *
