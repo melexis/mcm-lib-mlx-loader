@@ -67,7 +67,8 @@ std::map < int, const char * > error_code_map = {
     {ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM, "Memory operation request outside of memory boundaries"},
     {ERR_MLX_LOADER_CMD_OBJECT_EXPECTED, "Command object has not been initialised"},
     {ERR_MLX_LOADER_TL_OBJECT_EXPECTED, "Transport layer object has not been initialised"},
-    {ERR_MLX_LOADER_COM_OBJECT_EXPECTED, "Communication object has not been initialised"}
+    {ERR_MLX_LOADER_COM_OBJECT_EXPECTED, "Communication object has not been initialised"},
+    {ERR_MLX_LOADER_NEEDS_FULL_MEMORY_CONTENT, "Hex file needs to contain full memory content"}
 };
 int last_error = 0;
 const char unknown_err_message[] = "No error known";
