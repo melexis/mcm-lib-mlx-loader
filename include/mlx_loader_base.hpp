@@ -37,18 +37,6 @@ class CMlxLoaderBase: public IMlxLoaderBase {
     /** destructor */
     virtual ~CMlxLoaderBase() = default;
 
-    /** setup the bootloader
-     *
-     * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  enter_prog_resp  enter programming mode extra info received from slave.
-     * @param[in]  unlock_key  value of the protection key to be used.
-     * @retval  0   operation was successful.
-     * @retval  -1  otherwise.
-     */
-    virtual int setup(uint8_t nad,
-                      const std::vector < uint8_t >& enter_prog_resp,
-                      const std::vector < uint8_t >& unlock_key) = 0;
-
     /** teardown the bootloader
      *
      * @param[in]  nad  slave node address to setup the bootloader for.

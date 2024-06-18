@@ -19,8 +19,8 @@
  * @details declarations of the Melexis loader mulan base class.
  */
 
-#ifndef MLX_LOADER_MULAN3_HPP_
-#define MLX_LOADER_MULAN3_HPP_
+#ifndef MLX_LOADER_MULAN_BASE_HPP_
+#define MLX_LOADER_MULAN_BASE_HPP_
 
 #include <memory>
 #include <vector>
@@ -52,7 +52,7 @@ class CMlxLoaderMulanBase: public CMlxLoaderBase {
      * @retval  0   operation was successful.
      * @retval  -1  otherwise.
      */
-    virtual int setup(uint8_t nad,
+    int setup(uint8_t nad,
                       const std::vector < uint8_t >& enter_prog_resp,
                       const std::vector < uint8_t >& unlock_key) final;
 
