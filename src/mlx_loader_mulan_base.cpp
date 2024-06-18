@@ -1,0 +1,147 @@
+/**
+ * @file
+ * @brief Melexis loader mulan3 class
+ * @internal
+ *
+ * @copyright (C) 2024 Melexis N.V.
+ *
+ * Melexis N.V. is supplying this code for use with Melexis N.V. processor based microcontrollers only.
+ *
+ * THIS SOFTWARE IS PROVIDED "AS IS".  NO WARRANTIES, WHETHER EXPRESS, IMPLIED OR STATUTORY,
+ * INCLUDING, BUT NOT LIMITED TO, IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+ * A PARTICULAR PURPOSE APPLY TO THIS SOFTWARE.  MELEXIS N.V. SHALL NOT IN ANY CIRCUMSTANCES,
+ * BE LIABLE FOR SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, FOR ANY REASON WHATSOEVER.
+ *
+ * @endinternal
+ *
+ * @ingroup library
+ *
+ * @details implementations of the Melexis loader mulan3 class.
+ */
+
+#include <utility>
+#include <numeric>
+#include <algorithm>
+#include <cstring>
+#include <memory>
+#include <vector>
+
+#include "mlx_loader_mulan_base.hpp"
+#include "error_handler.hpp"
+#include "constants.hpp"
+#include "crc.hpp"
+
+using constants::ZERO;
+using constants::ONE;
+
+CMlxLoaderMulanBase::CMlxLoaderMulanBase(std::shared_ptr < CMlxLoaderCommand > command_obj) :
+    CMlxLoaderBase(std::move(command_obj)) {}
+
+int CMlxLoaderMulanBase::setup(uint8_t nad,
+                               const std::vector < uint8_t >& enter_prog_resp,
+                               const std::vector < uint8_t >& unlock_key) {
+    if (enter_prog_resp.size() < sizeof(uint16_t)) {
+        set_last_error(ERR_MLX_LOADER_LENGTH_INCORRECT);
+        return constants::FAILURE;
+    }
+
+    if (this->command() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
+        return constants::FAILURE;
+    }
+
+    uint16_t project_id {};
+    std::memcpy(&project_id, enter_prog_resp.data(), sizeof(project_id));
+
+    this->mlxchip = get_mulan_chip(project_id);
+    if (this->mlxchip == nullptr) {
+        set_last_error(ERR_BTL_CHIP_NOT_SUPPORTED);
+        return constants::FAILURE;
+    }
+
+    if (!unlock_key.empty()) {
+        if (auto ret = this->unlock_device(nad, unlock_key); ret < 0) {
+            return ret;
+        }
+    }
+
+    constexpr uint8_t table_number = 8;
+    constexpr uint16_t table_length = 1;
+    uint8_t rloader_state {};
+    std::vector < uint8_t > resp;
+    if (auto ret = this->command()->read_table(nad, table_number, table_length, rloader_state, resp); ret < 0) {
+        return ret;
+    }
+
+    if (resp[ZERO] == ONE) {
+        this->slave_timeout = true;
+    }
+
+    this->has_write_data_lin_direct_response = this->mlxchip->bootloaders.lin_loader->write_data_lin_resp;
+    this->has_write_data_fast_direct_response = this->mlxchip->bootloaders.lin_loader->write_data_fast_resp;
+
+    return constants::SUCCESS;
+}
+
+int CMlxLoaderMulanBase::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_data) const {
+    if (this->mlxchip == nullptr) {
+        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
+        return constants::FAILURE;
+    }
+
+    if (this->command() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
+        return constants::FAILURE;
+    }
+
+    const Flash* flash = this->mlxchip->memories.flash;
+
+    const uint16_t usDelay = get_read_flash_delay();
+    uint16_t rcrc_value {};
+    if (auto ret = this->command()->read_flash_crc(nad, flash->start, flash->length, usDelay, rcrc_value); ret < 0) {
+        return ret;
+    }
+
+    std::vector < uint8_t > content(flash->length);
+    std::generate(content.begin(), content.end(), [ =, index = 0]() mutable {
+        return hex_data.get(flash->start + index++);
+    });
+
+    uint16_t hex_crc = Crc::calc_16_bit_crc(content.data(), content.size(), 0xFFFFu);
+
+    if (hex_crc != rcrc_value) {
+        set_last_error(ERR_BTL_VERIFICATION_FAILED);
+        return constants::FAILURE;
+    }
+    return constants::SUCCESS;
+}
+
+int CMlxLoaderMulanBase::write_nvmemory(uint8_t nad,
+                                        uint32_t start_addr,
+                                        const std::vector < uint8_t >& data) const {
+    if (this->mlxchip == nullptr) {
+        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
+        return constants::FAILURE;
+    }
+
+    if (this->command() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
+        return constants::FAILURE;
+    }
+
+    const NvMemory* nv_memory = this->mlxchip->memories.nv_memory;
+
+    if (start_addr < nv_memory->start) {
+        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
+        return constants::FAILURE;
+    }
+
+    if ((start_addr + data.size()) >
+        (nv_memory->start + nv_memory->length)) {
+        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
+        return constants::FAILURE;
+    }
+
+    uint16_t usDelay = static_cast < uint16_t > (nv_memory->write_time);
+    return this->command()->write_eeprom(nad, start_addr, data, nv_memory->page, usDelay);
+}
