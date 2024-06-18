@@ -64,7 +64,6 @@ class CMlxLoaderMulan3: public CMlxLoaderMulanBase {
     int write_prog_keys(uint8_t nad) const;
 
  private:
-    bool slave_timeout {};
 };
 
 #endif  // MLX_LOADER_MULAN3_HPP_
