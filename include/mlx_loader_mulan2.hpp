@@ -1,0 +1,60 @@
+/**
+ * @file
+ * @brief Melexis loader mulan2 class
+ * @internal
+ *
+ * @copyright (C) 2024 Melexis N.V.
+ *
+ * Melexis N.V. is supplying this code for use with Melexis N.V. processor based microcontrollers only.
+ *
+ * THIS SOFTWARE IS PROVIDED "AS IS".  NO WARRANTIES, WHETHER EXPRESS, IMPLIED OR STATUTORY,
+ * INCLUDING, BUT NOT LIMITED TO, IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+ * A PARTICULAR PURPOSE APPLY TO THIS SOFTWARE.  MELEXIS N.V. SHALL NOT IN ANY CIRCUMSTANCES,
+ * BE LIABLE FOR SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, FOR ANY REASON WHATSOEVER.
+ *
+ * @endinternal
+ *
+ * @ingroup library
+ *
+ * @details declarations of the Melexis loader mulan2 class.
+ */
+
+#ifndef MLX_LOADER_MULAN2_HPP_
+#define MLX_LOADER_MULAN2_HPP_
+
+#include <memory>
+#include <vector>
+
+#include "mlx_loader_mulan_base.hpp"
+
+class CMlxLoaderMulan2: public CMlxLoaderMulanBase {
+ public:
+    /** constructor */
+    explicit CMlxLoaderMulan2(std::shared_ptr < CMlxLoaderCommand > command_obj);
+
+    /** function to get the mulan2 or mulan3 chip description class
+     *
+     * @param[in]  project_id  chip identifier
+     */
+    const MlxChip * get_mulan_chip(uint16_t project_id) final;
+
+    /** function to get the platform specific delay time for the function read_flash_crc
+     *
+     * @retval  -1  delay time.
+     */
+    uint32_t get_read_flash_crc_delay() const final;
+
+    /** Upload a new application to the flash memory of a chip
+     *
+     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @param[in]  hex_data  application hex data to be programmed.
+     * @param[in]  ldr_hex  the loader hex to be programmed.
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int write_flash(uint8_t nad, intelhex::hex_data& hex_data, const intelhex::hex_data* ldr_hex = nullptr) const final;
+
+ private:
+};
+
+#endif  // MLX_LOADER_MULAN2_HPP_
