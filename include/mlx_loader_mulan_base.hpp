@@ -53,8 +53,8 @@ class CMlxLoaderMulanBase: public CMlxLoaderBase {
      * @retval  -1  otherwise.
      */
     int setup(uint8_t nad,
-                      const std::vector < uint8_t >& enter_prog_resp,
-                      const std::vector < uint8_t >& unlock_key) final;
+              const std::vector < uint8_t >& enter_prog_resp,
+              const std::vector < uint8_t >& unlock_key) final;
 
     /** Verify the flash content of a chip using the HW BIST module
      *
