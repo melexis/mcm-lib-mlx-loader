@@ -25,6 +25,7 @@
 #include <cstring>
 #include <memory>
 #include <vector>
+#include <string>
 
 #include "error_handler.hpp"
 #include "mlx_chips.hpp"
@@ -38,15 +39,15 @@ using constants::ONE;
 // helper function to retrieve mulan3-specific chip data
 // this function has to be implemented somewhere else later and is only included here temporarily
 // to avoid compiler errors
-const MlxChip * get_mulan3_chip(uint16_t project_id) {
+const MlxChip * get_mulan3_chip(const std::string& identifier) {
     return nullptr;
 }
 
 CMlxLoaderMulan3::CMlxLoaderMulan3(std::shared_ptr < CMlxLoaderCommand > command_obj) :
     CMlxLoaderMulanBase(std::move(command_obj)) {}
 
-const MlxChip * CMlxLoaderMulan3::get_mulan_chip(uint16_t project_id) {
-    return get_mulan3_chip(project_id);
+const MlxChip * CMlxLoaderMulan3::get_mulan_chip(const std::string& identifier) const {
+    return get_mulan3_chip(identifier);
 }
 
 uint32_t CMlxLoaderMulan3::get_read_flash_crc_delay() const {

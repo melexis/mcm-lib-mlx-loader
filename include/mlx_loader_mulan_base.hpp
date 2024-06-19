@@ -24,6 +24,7 @@
 
 #include <memory>
 #include <vector>
+#include <string>
 
 #include "mlx_loader_base.hpp"
 
@@ -34,9 +35,9 @@ class CMlxLoaderMulanBase: public CMlxLoaderBase {
 
     /** function to get the mulan2 or mulan3 chip description class
      *
-     * @param[in]  project_id  chip identifier
+     * @param[in]  identifier detected MULAN2 platform or detected MULAN3 chip
      */
-    virtual const MlxChip * get_mulan_chip(uint16_t project_id) = 0;
+    virtual const MlxChip * get_mulan_chip(const std::string& identifier) const = 0;
 
     /** function to get the platform specific delay time for the function read_flash_crc
      *

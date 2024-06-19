@@ -24,6 +24,7 @@
 
 #include <memory>
 #include <vector>
+#include <string>
 
 #include "mlx_loader_mulan_base.hpp"
 
@@ -34,9 +35,9 @@ class CMlxLoaderMulan3: public CMlxLoaderMulanBase {
 
     /** function to get the mulan2 or mulan3 chip description class
      *
-     * @param[in]  project_id  chip identifier
+     * @param[in]  identifier detected MULAN2 platform or detected MULAN3 chip
      */
-    const MlxChip * get_mulan_chip(uint16_t project_id) final;
+    const MlxChip * get_mulan_chip(const std::string& identifier) const final;
 
     /** function to get the platform specific delay time for the function read_flash_crc
      *
@@ -46,7 +47,7 @@ class CMlxLoaderMulan3: public CMlxLoaderMulanBase {
 
     /** Upload a new application to the flash memory of a chip
      *
-     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @param[in]  nad  slave node address.
      * @param[in]  hex_data  application hex data to be programmed.
      * @param[in]  ldr_hex  the loader hex to be programmed.
      * @retval  >=0  operation was successful.
@@ -57,13 +58,11 @@ class CMlxLoaderMulan3: public CMlxLoaderMulanBase {
  protected:
     /** write programming keys
      *
-     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @param[in]  nad  slave node address.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
     int write_prog_keys(uint8_t nad) const;
-
- private:
 };
 
 #endif  // MLX_LOADER_MULAN3_HPP_

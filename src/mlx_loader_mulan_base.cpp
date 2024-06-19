@@ -40,20 +40,20 @@ CMlxLoaderMulanBase::CMlxLoaderMulanBase(std::shared_ptr < CMlxLoaderCommand > c
 int CMlxLoaderMulanBase::setup(uint8_t nad,
                                const std::vector < uint8_t >& enter_prog_resp,
                                const std::vector < uint8_t >& unlock_key) {
-    if (enter_prog_resp.size() < sizeof(uint16_t)) {
-        set_last_error(ERR_MLX_LOADER_LENGTH_INCORRECT);
-        return constants::FAILURE;
-    }
-
     if (this->command() == nullptr) {
         set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
         return constants::FAILURE;
     }
 
-    uint16_t project_id {};
-    std::memcpy(&project_id, enter_prog_resp.data(), sizeof(project_id));
+    std::string identifier {};
+    if (enter_prog_resp.size() >= 4) {
+        identifier = "v" + std::to_string(enter_prog_resp[0]) + "." +
+                     std::to_string(enter_prog_resp[1]) + "." +
+                     std::to_string(enter_prog_resp[2]) + "." +
+                     std::to_string(enter_prog_resp[3]);
+    }
 
-    this->mlxchip = get_mulan_chip(project_id);
+    this->mlxchip = get_mulan_chip(identifier);
     if (this->mlxchip == nullptr) {
         set_last_error(ERR_BTL_CHIP_NOT_SUPPORTED);
         return constants::FAILURE;
