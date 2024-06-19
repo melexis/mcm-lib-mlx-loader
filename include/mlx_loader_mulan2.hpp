@@ -24,6 +24,7 @@
 
 #include <memory>
 #include <vector>
+#include <string>
 
 #include "mlx_loader_mulan_base.hpp"
 
@@ -34,13 +35,14 @@ class CMlxLoaderMulan2: public CMlxLoaderMulanBase {
 
     /** function to get the mulan2 or mulan3 chip description class
      *
-     * @param[in]  project_id  chip identifier
+     * @param[in]  identifier detected MULAN2 platform or detected MULAN3 chip
+     * @returns   mulan chip description class
      */
-    const MlxChip * get_mulan_chip(uint16_t project_id) final;
+    const MlxChip * get_mulan_chip(const std::string& identifier) const final;
 
     /** function to get the platform specific delay time for the function read_flash_crc
      *
-     * @retval  -1  delay time.
+     * @returns  flash crc calculation time [msec].
      */
     uint32_t get_read_flash_crc_delay() const final;
 
@@ -53,8 +55,6 @@ class CMlxLoaderMulan2: public CMlxLoaderMulanBase {
      * @retval  -1  otherwise.
      */
     int write_flash(uint8_t nad, intelhex::hex_data& hex_data, const intelhex::hex_data* ldr_hex = nullptr) const final;
-
- private:
 };
 
 #endif  // MLX_LOADER_MULAN2_HPP_

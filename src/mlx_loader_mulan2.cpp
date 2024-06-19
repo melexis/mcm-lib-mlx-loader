@@ -25,6 +25,7 @@
 #include <cstring>
 #include <memory>
 #include <vector>
+#include <string>
 
 #include "./error_handler.hpp"
 #include "./mlx_chips.hpp"
@@ -45,8 +46,8 @@ const MlxChip * get_mulan2_chip(uint16_t project_id) {
 CMlxLoaderMulan2::CMlxLoaderMulan2(std::shared_ptr < CMlxLoaderCommand > command_obj) :
     CMlxLoaderMulanBase(std::move(command_obj)) {}
 
-const MlxChip * CMlxLoaderMulan2::get_mulan_chip(uint16_t project_id) {
-    return get_mulan2_chip(project_id);
+const MlxChip * CMlxLoaderMulan3::get_mulan_chip(const std::string& identifier) const {
+    return get_mulan2_chip(identifier);
 }
 
 uint32_t CMlxLoaderMulan2::get_read_flash_crc_delay() const {
