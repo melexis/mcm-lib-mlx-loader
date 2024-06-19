@@ -73,40 +73,50 @@
 #define ERR_MLX_LOADER_TL_OBJECT_EXPECTED -0x8012
 #define ERR_MLX_LOADER_COM_OBJECT_EXPECTED -0x8013
 
-/* -0x8100..-0x810F reserved for MLX16 errors */
-/* -0x8110..-0x811F reserved for MLX4 errors */
+
+/* -0x9000..-0x97FF reserved for MUM reported errors */
+#define ERR_MUM_REPORTED -0x9000
+/* -0x9800..-0x98FF reserved for communication layer reported errors */
+#define ERR_COMM_LAYER_REPORTED -0x9800
+/* -0x9900..-0x99FF reserved for MLX loader chip reported errors */
+#define ERR_MLX_LOADER_CHIP_REPORTED -0x9900
 
 
 /** Set last error
  *
  * @args[in]  code     the error code.
  * @args[in]  message  message as to be reported for this error code.
+ * @returns  unique error code as can be provided to the library user.
  */
-void set_last_error(int code, const char * message);
+int set_last_error(int code, const char * message);
 
 /** Set last error
  *
  * @args[in]  code  the error code.
+ * @returns  unique error code as can be provided to the library user.
  */
-void set_last_error(int code);
+int set_last_error(int code);
 
 /** Set last error to correspond to a MUM reported error
  *
  * @args[in]  code  the error code as reported by the MUM.
+ * @returns  unique error code as can be provided to the library user.
  */
-void set_last_error_mum(int code);
+int set_last_error_mum(int code);
 
 /** Set last error to correspond to a communication layer reported error
  *
  * @args[in]  code  the error code as reported by the communication layer.
+ * @returns  unique error code as can be provided to the library user.
  */
-void set_last_error_comm(int code);
+int set_last_error_comm(int code);
 
 /** Set last error to correspond to a melexis loader chip reported error
  *
  * @args[in]  code  the error code as reported by the chip.
+ * @returns  unique error code as can be provided to the library user.
  */
-void set_last_error_mlx_loader_chip(int code);
+int set_last_error_mlx_loader_chip(int code);
 
 /** Get the last reported error code
  *
