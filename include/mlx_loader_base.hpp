@@ -172,6 +172,9 @@ class CMlxLoaderBase: public IMlxLoaderBase {
     const MlxChip * mlxchip {};
     std::vector < uint8_t > unlock_key {};
 
+    bool has_write_data_lin_direct_response {};
+    bool has_write_data_fast_direct_response {};
+
  private:
     std::shared_ptr < CMlxLoaderCommand > cmd_obj {};
 };
