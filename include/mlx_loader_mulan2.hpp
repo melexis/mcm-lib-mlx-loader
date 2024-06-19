@@ -48,7 +48,7 @@ class CMlxLoaderMulan2: public CMlxLoaderMulanBase {
 
     /** Upload a new application to the flash memory of a chip
      *
-     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @param[in]  nad  slave node address.
      * @param[in]  hex_data  application hex data to be programmed.
      * @param[in]  ldr_hex  the loader hex to be programmed.
      * @retval  >=0  operation was successful.
