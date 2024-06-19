@@ -25,6 +25,7 @@
 #include <cstring>
 #include <memory>
 #include <vector>
+#include <string>
 
 #include "error_handler.hpp"
 #include "mlx_chips.hpp"
