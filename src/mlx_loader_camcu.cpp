@@ -19,12 +19,11 @@
  * @details implementations of the Melexis loader camcu class.
  */
 
-#include <utility>
-#include <numeric>
-#include <algorithm>
 #include <cstring>
+#include <algorithm>
 #include <memory>
 #include <vector>
+#include <cstdint>
 
 #include "./error_handler.hpp"
 #include "./mlx_chips.hpp"

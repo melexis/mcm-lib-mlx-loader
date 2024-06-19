@@ -24,6 +24,7 @@
 
 #include <memory>
 #include <vector>
+#include <cstdint>
 
 #include "mlx_loader_base.hpp"
 

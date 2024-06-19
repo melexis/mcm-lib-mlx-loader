@@ -25,6 +25,7 @@
 #include <memory>
 #include <vector>
 #include <string>
+#include <cstdint>
 
 #include "mlx_loader_mulan_base.hpp"
 

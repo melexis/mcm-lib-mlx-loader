@@ -19,13 +19,11 @@
  * @details implementations of the Melexis loader mulan3 class.
  */
 
-#include <utility>
-#include <numeric>
 #include <algorithm>
-#include <cstring>
 #include <memory>
 #include <vector>
 #include <string>
+#include <cstdint>
 
 #include "error_handler.hpp"
 #include "mlx_chips.hpp"
