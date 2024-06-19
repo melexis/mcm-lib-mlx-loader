@@ -34,9 +34,9 @@ class CMlxLoaderMulan3: public CMlxLoaderMulanBase {
 
     /** function to get the mulan2 or mulan3 chip description class
      *
-     * @param[in]  project_id  chip identifier
+     * @param[in]  identifier detected MULAN2 platform or detected MULAN3 chip
      */
-    const MlxChip * get_mulan_chip(uint16_t project_id) final;
+    const MlxChip * get_mulan_chip(const std::string& identifier) const final;
 
     /** function to get the platform specific delay time for the function read_flash_crc
      *
@@ -62,8 +62,6 @@ class CMlxLoaderMulan3: public CMlxLoaderMulanBase {
      * @retval  -1  otherwise.
      */
     int write_prog_keys(uint8_t nad) const;
-
- private:
 };
 
 #endif  // MLX_LOADER_MULAN3_HPP_
