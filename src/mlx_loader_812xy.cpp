@@ -23,7 +23,7 @@
 #include <vector>
 #include <algorithm>
 
-#include "./error_handler.hpp"
+#include "error_handler.hpp"
 #include "mlx_loader_812xy.hpp"
 #include "constants.hpp"
 #include "crc.hpp"
