@@ -32,6 +32,8 @@
 
 class CMlxLoaderCommand {
  public:
+    static constexpr uint16_t OPERATION_FINISH_DELAY = 50;
+
     enum class MemoryType {
         Flash,
         Eeprom,
@@ -499,7 +501,6 @@ class CMlxLoaderCommand {
     static constexpr uint8_t PROT_EXT_CMD_ERASE_ENTIRE_FLASH = 0xF0u;
 
     static constexpr uint8_t IDX_RSID = 0U;
-    static constexpr uint16_t OPERATION_FINISH_DELAY = 50 
 };
 
 #endif  // MLX_LOADER_COMMAND_HPP_

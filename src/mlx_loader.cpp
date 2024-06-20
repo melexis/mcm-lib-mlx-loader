@@ -61,7 +61,8 @@ int CMlxLoader::setup(uint8_t nad,
 
     // enter programming mode, mlx812xy bootloader does not send a response when entering programming mode
     std::vector < uint8_t > rextra;
-    if (auto ret = this->cmd_obj->enter_prog_mode(lin_device.nad, rplatform, rextra, CMlxLoaderCommand::OPERATION_FINISH_DELAY, skip_response); ret < 0) {
+    if (auto ret = this->cmd_obj->enter_prog_mode(lin_device.nad, rplatform, rextra,
+                                                  CMlxLoaderCommand::OPERATION_FINISH_DELAY, skip_response); ret < 0) {
         return ret;
     }
 
