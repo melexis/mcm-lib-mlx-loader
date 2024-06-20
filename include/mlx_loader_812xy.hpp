@@ -38,7 +38,7 @@ class CMlxLoader812xy: public CMlxLoaderBase {
      *
      * @param[in]  identifier detected 812xy platform/chip
      */
-    const MlxChip * get_mulan_chip(const std::string& identifier);
+    const MlxChip * get_mulan_chip(const std::string& identifier) const;
 
     /** function to get the platform specific delay time for the function read_flash_crc
      *
