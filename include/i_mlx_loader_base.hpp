@@ -68,7 +68,6 @@ class IMlxLoaderBase {
      * @param[in]  nad  slave node address to program.
      * @param[in]  hex_data  application hex data to be programmed.
      * @param[in]  ldr_hex  the loader hex to be programmed.
-     * @param[in]  fast_baudrate  applicable FAST protocol bus speed when not 0.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
