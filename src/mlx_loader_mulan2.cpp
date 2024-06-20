@@ -18,6 +18,7 @@
  *
  * @details implementations of the Melexis loader mulan2 class.
  */
+#include <utility>
 #include <algorithm>
 #include <memory>
 #include <vector>
@@ -195,7 +196,6 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
         }
 
         if (boProgramming) {
-
             auto next_state = rloader_state.value() + 1;
 
             if (auto ret = this->command()->status(nad, rloader_state, rblock_size, ropp_time); ret < 0) {

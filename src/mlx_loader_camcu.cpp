@@ -19,6 +19,7 @@
  * @details implementations of the Melexis loader camcu class.
  */
 
+#include <utility>
 #include <cstring>
 #include <algorithm>
 #include <memory>

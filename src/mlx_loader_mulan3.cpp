@@ -19,6 +19,7 @@
  * @details implementations of the Melexis loader mulan3 class.
  */
 
+#include <utility>
 #include <algorithm>
 #include <memory>
 #include <vector>
