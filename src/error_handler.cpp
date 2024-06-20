@@ -20,6 +20,7 @@
  */
 
 #include <map>
+#include <string>
 
 #include "error_handler.hpp"
 
@@ -69,9 +70,6 @@ std::map < int, const char * > error_code_map = {
     {ERR_MLX_LOADER_TL_OBJECT_EXPECTED, "Transport layer object has not been initialised"},
     {ERR_MLX_LOADER_COM_OBJECT_EXPECTED, "Communication object has not been initialised"}
 };
-int last_error = 0;
-const char unknown_err_message[] = "No error known";
-const char * error_string = unknown_err_message;
 
 std::map < int, const char * > mum_error_code_map = {
     {0, "MUM reported operation was successful"},
@@ -135,55 +133,75 @@ std::map < int, const char * > mlx_loader_mlx4_error_code_map = {
     {0xF, "Wakeup pulse while entering in sleep state"},
 };
 
-void set_last_error(int code, const char * message) {
-    last_error = code;
-    error_string = message;
+const char unknown_err_message[] = "No error known";
+
+typedef struct error_data_s {
+    int last_error;
+    const char * error_string;
+    std::string var_error_msg;
+} error_data_t;
+
+error_data_t error_data = {
+    .last_error = 0,
+    .error_string = unknown_err_message,
+    .var_error_msg = unknown_err_message
+};
+
+int set_last_error(int code, const char * message) {
+    error_data.last_error = code;
+    error_data.error_string = message;
+    return error_data.last_error;
 }
 
-void set_last_error(int code) {
+int set_last_error(int code) {
+    const char * message = unknown_err_message;
     if (error_code_map.count(code)) {
-        set_last_error(code, error_code_map[code]);
-    } else {
-        set_last_error(code, unknown_err_message);
+        message = error_code_map[code];
     }
+    return set_last_error(code, message);
 }
 
-void set_last_error_mum(int code) {
+int set_last_error_mum(int code) {
+    const char * message = unknown_err_message;
     if (mum_error_code_map.count(code)) {
-        set_last_error(code, mum_error_code_map[code]);
-    } else {
-        set_last_error(code, unknown_err_message);
+        message = mum_error_code_map[code];
     }
+    return set_last_error(ERR_MUM_REPORTED - code, message);
 }
 
-void set_last_error_comm(int code) {
+int set_last_error_comm(int code) {
+    const char * message = unknown_err_message;
     if (comm_error_code_map.count(code)) {
-        set_last_error(code, comm_error_code_map[code]);
-    } else {
-        set_last_error(code, unknown_err_message);
+        message = comm_error_code_map[code];
     }
+    return set_last_error(ERR_COMM_LAYER_REPORTED - code, message);
 }
 
-void set_last_error_mlx_loader_mlx16(int code) {
-    if (mlx_loader_mlx16_error_code_map.count(code)) {
-        set_last_error(-0x8100 - code, mlx_loader_mlx16_error_code_map[code]);
-    } else {
-        set_last_error(code, unknown_err_message);
-    }
-}
+int set_last_error_mlx_loader_chip(int code) {
+    int mlx16_error = (code >> 4) & 0xF;
+    int mlx4_error = code & 0xF;
+    error_data.var_error_msg = "Chip reported errors: MLX16 - ";
 
-void set_last_error_mlx_loader_mlx4(int code) {
-    if (mlx_loader_mlx4_error_code_map.count(code)) {
-        set_last_error(-0x8110 - code, mlx_loader_mlx4_error_code_map[code]);
+    if (mlx_loader_mlx16_error_code_map.count(mlx16_error)) {
+        error_data.var_error_msg.append(mlx_loader_mlx16_error_code_map[mlx16_error]);
     } else {
-        set_last_error(code, unknown_err_message);
+        error_data.var_error_msg.append("Unknown error");
     }
+
+    error_data.var_error_msg.append("; MLX4 - ");
+    if (mlx_loader_mlx4_error_code_map.count(mlx4_error)) {
+        error_data.var_error_msg.append(mlx_loader_mlx4_error_code_map[mlx4_error]);
+    } else {
+        error_data.var_error_msg.append("Unknown error");
+    }
+
+    return set_last_error(ERR_MLX_LOADER_CHIP_REPORTED - code, error_data.var_error_msg.c_str());
 }
 
 int get_last_error(void) {
-    return last_error;
+    return error_data.last_error;
 }
 
 const char * format_last_error(void) {
-    return error_string;
+    return error_data.error_string;
 }

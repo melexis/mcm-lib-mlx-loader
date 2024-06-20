@@ -824,8 +824,7 @@ int CMlxLoaderCommand::parse_status_response(const std::vector < uint8_t >& data
              */
             loader_state = data[IDX_LOADER_STATE] & MASK_LOADER_STATE;
             if ((data[IDX_LOADER_STATE] & MASK_ERROR_BIT) != 0) {
-                set_last_error_mlx_loader_mlx16((data[IDX_START_DATA] >> 4) & MASK_0X0F);
-                set_last_error_mlx_loader_mlx4(data[IDX_START_DATA] & MASK_0X0F);
+                set_last_error_mlx_loader_chip(data[IDX_START_DATA]);
             } else {
                 retval = SUCCESS;
             }
