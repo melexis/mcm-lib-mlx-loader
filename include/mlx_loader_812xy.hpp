@@ -58,6 +58,19 @@ class CMlxLoader812xy: public CMlxLoaderBase {
               const std::vector < uint8_t >& enter_prog_resp,
               const std::vector < uint8_t >& unlock_key) final;
 
+    /** Upload a new application to the flash memory of a chip
+     *
+     * @param[in]  nad  slave node address to program.
+     * @param[in]  hex_data  application hex data to be programmed.
+     * @param[in]  ldr_hex  the loader hex to be programmed.
+     * @param[in]  fast_baudrate  applicable FAST protocol bus speed when not 0.
+     * @retval  >=0  operation was successful.
+     * @retval  -1  otherwise.
+     */
+    int write_flash(uint8_t nad,
+                    intelhex::hex_data& hex_data,
+                    const intelhex::hex_data* ldr_hex = nullptr) const final;
+                    
     /** Verify the flash content of a chip using the HW BIST module
      *
      * @param[in]  nad  slave node address.
@@ -78,7 +91,8 @@ class CMlxLoader812xy: public CMlxLoaderBase {
     int write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const final;
 
  protected:
-    bool slave_timeout {};
+    static constexpr uint16_t FLASH_CRC_CALC_TIME = 250;
+    static constexpr uint16_t ERASE_ENTIRE_FLASH_DELAY = 2000;
 };
 
 #endif  // MLX_LOADER_812XY_HPP_

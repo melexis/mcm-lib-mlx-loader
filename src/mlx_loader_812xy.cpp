@@ -26,6 +26,7 @@
 #include "./error_handler.hpp"
 #include "mlx_loader_812xy.hpp"
 #include "constants.hpp"
+#include "crc.hpp"
 
 using constants::FAILURE;
 using constants::SUCCESS;
@@ -70,6 +71,93 @@ int CMlxLoader812xy::setup(uint8_t nad,
     this->has_write_data_fast_direct_response = this->mlxchip->bootloaders.lin_loader->write_data_fast_resp;
 
     return SUCCESS;
+}
+
+int CMlxLoader812xy::write_flash(uint8_t nad,
+                                 intelhex::hex_data& hex_data,
+                                 const intelhex::hex_data* ldr_hex) const {
+    if (this->mlxchip == nullptr) {
+        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
+        return FAILURE;
+    }
+
+    if (this->command() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
+        return FAILURE;
+    }
+
+    const Flash* flash = this->mlxchip->memories.flash;
+    if (auto ret = check_flash_ranges(hex_data, flash->start, flash->length); ret < 0) {
+        return ret;
+    }
+
+    auto start_addr = hex_data.min_address();
+    auto length = hex_data.max_address() + 1 - start_addr;
+    start_length_adjustment(start_addr, length, flash->start, flash->length);
+
+    if ((start_addr != flash->start) || (length != flash->length)) {
+        set_last_error(ERR_MLX_LOADER_NEEDS_FULL_MEMORY_CONTENT);
+        return constants::FAILURE;
+    }
+
+    std::vector < uint8_t > content(length);
+    std::generate(content.begin(), content.end(), [ =, index = 0]() mutable {
+        return hex_data.get(start_addr + index++);
+    });
+
+    // erase flash
+    uint8_t rloader_state {};
+    if (auto ret = this->command()->erase_entire_flash(nad, ERASE_ENTIRE_FLASH_DELAY, rloader_state); ret < 0) {
+        return ret;
+    }
+    //write flash
+    return this->command()->write_flash(nad, start_addr, content, flash->page, flash->write_time);
+}
+
+int CMlxLoader812xy::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_data) const {
+    if (this->mlxchip == nullptr) {
+        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
+        return FAILURE;
+    }
+
+    if (this->command() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
+        return FAILURE;
+    }
+
+    const Flash* flash = this->mlxchip->memories.flash;
+    if (auto ret = check_flash_ranges(hex_data, flash->start, flash->length); ret < 0) {
+        return ret;
+    }
+
+    auto start_addr = hex_data.min_address();
+    auto length = hex_data.max_address() + 1 - start_addr;
+    start_length_adjustment(start_addr, length, flash->start, flash->length);
+
+    if ((start_addr != flash->start) || (length != flash->length)) {
+        set_last_error(ERR_MLX_LOADER_NEEDS_FULL_MEMORY_CONTENT);
+        return constants::FAILURE;
+    }
+
+    constexpr uint16_t delay = CMlxLoader812xy::FLASH_CRC_CALC_TIME;
+    uint16_t rcrc_value {};
+    if (auto ret = this->command()->read_flash_crc(nad, start_addr, length, delay, rcrc_value); ret < 0) {
+        return ret;
+    }
+
+    std::vector < uint8_t > content(length);
+    std::generate(content.begin(), content.end(), [ =, index = 0]() mutable {
+        return hex_data.get(start_addr + index++);
+    });
+
+    uint16_t hex_crc = Crc::calc_16_bit_crc(content.data(), content.size(), 0xFFFFu);
+
+    if (hex_crc != rcrc_value) {
+        set_last_error(ERR_BTL_VERIFICATION_FAILED);
+        return constants::FAILURE;
+    }
+
+    return constants::SUCCESS;
 }
 
 int CMlxLoader812xy::write_nvmemory(uint8_t nad,
