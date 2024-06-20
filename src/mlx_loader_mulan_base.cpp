@@ -20,11 +20,11 @@
  */
 
 #include <utility>
-#include <numeric>
 #include <algorithm>
-#include <cstring>
 #include <memory>
 #include <vector>
+#include <string>
+#include <cstdint>
 
 #include "mlx_loader_mulan_base.hpp"
 #include "error_handler.hpp"

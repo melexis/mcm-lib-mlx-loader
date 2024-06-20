@@ -53,8 +53,8 @@ CMlxLoaderCommand::CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer 
 int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
                                        mlx::LoaderPlatform& rplatform,
                                        std::vector < uint8_t >& rextra,
-                                       bool skip_response,
-                                       uint16_t delay) const {
+                                       uint16_t delay,
+                                       bool skip_response) const {
     if (this->transport_layer() == nullptr) {
         set_last_error(ERR_MLX_LOADER_TL_OBJECT_EXPECTED);
         return FAILURE;
