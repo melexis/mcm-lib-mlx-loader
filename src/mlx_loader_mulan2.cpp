@@ -56,8 +56,7 @@ uint32_t CMlxLoaderMulan2::get_read_flash_crc_delay() const {
 
 int CMlxLoaderMulan2::write_flash(uint8_t nad,
                                   intelhex::hex_data& hex_data,
-                                  const intelhex::hex_data* ldr_hex,
-                                  uint32_t fast_baudrate) const {
+                                  const intelhex::hex_data* ldr_hex) const {
     if (ldr_hex == nullptr) {
         set_last_error(ERR_MLX_LOADER_LDR_HEX_FILE_MISSING);
         return constants::FAILURE;
@@ -211,7 +210,7 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
                 return constants::FAILURE;
             }
 
-            if (this->command()->transport_layer()->get_current_physical_layer() == mlx::loader_pl_t::fast)) {
+            if (this->command()->transport_layer()->get_current_physical_layer() == mlx::loader_pl_t::fast) {
                 next_state = 0xFF;
             }
 
@@ -235,9 +234,10 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
             }
 
             // switch back to fast protocol
-            if (fast_baudrate > 0) {
+            if (this->command()->transport_layer()->get_current_physical_layer() == mlx::loader_pl_t::fast) {
+                uint32_t rfast_baud = this->command()->transport_layer()->get_fast_baudrate();
                 uint8_t rloader_state {};
-                this->command()->switch_to_fast_protocol(nad, fast_baudrate, rloader_state);
+                this->command()->switch_to_fast_protocol(nad, rfast_baud, rloader_state);
             }
         }
     }

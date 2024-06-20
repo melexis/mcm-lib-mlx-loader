@@ -73,7 +73,7 @@ class IMlxLoaderBase {
      * @retval  -1  otherwise.
      */
     virtual int write_flash(uint8_t nad, intelhex::hex_data& hex_data,
-                            const intelhex::hex_data* ldr_hex = nullptr, uint32_t fast_baudrate = 0) const = 0;
+                            const intelhex::hex_data* ldr_hex = nullptr) const = 0;
 
     /** Verify the flash content of a chip using the HW BIST module
      *

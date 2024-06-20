@@ -57,8 +57,7 @@ class CMlxLoaderMulan3: public CMlxLoaderMulanBase {
      */
     int write_flash(uint8_t nad,
                     intelhex::hex_data& hex_data,
-                    const intelhex::hex_data* ldr_hex = nullptr,
-                    uint32_t fast_baudrate = 0) const final;
+                    const intelhex::hex_data* ldr_hex = nullptr) const final;
 
  protected:
     /** write programming keys
