@@ -210,6 +210,7 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
                 return constants::FAILURE;
             }
 
+            mlx::loader_pl_t expected_phy = this->command()->transport_layer()->get_current_physical_layer();
             if (this->command()->transport_layer()->get_current_physical_layer() == mlx::loader_pl_t::fast) {
                 next_state = 0xFF;
             }
@@ -234,7 +235,7 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
             }
 
             // switch back to fast protocol
-            if (this->command()->transport_layer()->get_current_physical_layer() == mlx::loader_pl_t::fast) {
+            if (expected_phy == mlx::loader_pl_t::fast) {
                 uint32_t rfast_baud = this->command()->transport_layer()->get_fast_baudrate();
                 uint8_t rloader_state {};
                 this->command()->switch_to_fast_protocol(nad, rfast_baud, rloader_state);
