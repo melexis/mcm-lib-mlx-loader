@@ -157,6 +157,8 @@ class CMlxLoaderBase: public IMlxLoaderBase {
                            const uint32_t hw_mem_start,
                            const uint32_t hw_mem_writesize) const;
 
+    int check_full_memory_content(uint32_t start_addr, uint32_t length, const uint32_t flash_start,
+                                  const uint32_t flash_length) const
     const MlxChip * mlxchip {};
     std::vector < uint8_t > unlock_key {};
 

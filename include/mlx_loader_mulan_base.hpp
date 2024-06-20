@@ -37,6 +37,7 @@ class CMlxLoaderMulanBase: public CMlxLoaderBase {
     /** function to get the mulan2 or mulan3 chip description class
      *
      * @param[in]  identifier detected MULAN2 platform or detected MULAN3 chip
+     * @returns   mulan chip description class
      */
     virtual const MlxChip * get_mulan_chip(const std::string& identifier) const = 0;
 

@@ -31,18 +31,16 @@
 using constants::FAILURE;
 using constants::SUCCESS;
 
-// helper function to retrieve mulan3-specific chip data
 // this function has to be implemented somewhere else later and is only included here temporarily
 // to avoid compiler errors
 const MlxChip * get_812xy_chip(const std::string& identifier) {
     return nullptr;
 }
 
-
 CMlxLoader812xy::CMlxLoader812xy(std::shared_ptr < CMlxLoaderCommand > command_obj) :
     CMlxLoaderBase(std::move(command_obj)) {}
 
-const MlxChip * CMlxLoader812xy::get_mulan_chip(const std::string& identifier) const {
+const MlxChip * CMlxLoader812xy::get_812xy_chip(const std::string& identifier) const {
     return get_812xy_chip(identifier);
 }
 
@@ -54,8 +52,8 @@ int CMlxLoader812xy::setup(uint8_t nad,
         return constants::FAILURE;
     }
 
-    std::string identifier = "MLX81206A04";
-    this->mlxchip = get_mulan_chip(identifier);
+    const std::string identifier = "MLX81206A04";
+    this->mlxchip = get_812xy_mulan_chip(identifier);
     if (this->mlxchip == nullptr) {
         set_last_error(ERR_BTL_CHIP_NOT_SUPPORTED);
         return constants::FAILURE;
@@ -95,10 +93,9 @@ int CMlxLoader812xy::write_flash(uint8_t nad,
     auto length = hex_data.max_address() + 1 - start_addr;
     start_length_adjustment(start_addr, length, flash->start, flash->length);
 
-    if ((start_addr != flash->start) || (length != flash->length)) {
-        set_last_error(ERR_MLX_LOADER_NEEDS_FULL_MEMORY_CONTENT);
-        return constants::FAILURE;
-    }
+    if (auto ret = check_full_memory_content(start_addr, length, flash->start, flash->length); ret < 0) {
+        return ret;
+    } 
 
     std::vector < uint8_t > content(length);
     std::generate(content.begin(), content.end(), [ =, index = 0]() mutable {
@@ -134,9 +131,8 @@ int CMlxLoader812xy::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_da
     auto length = hex_data.max_address() + 1 - start_addr;
     start_length_adjustment(start_addr, length, flash->start, flash->length);
 
-    if ((start_addr != flash->start) || (length != flash->length)) {
-        set_last_error(ERR_MLX_LOADER_NEEDS_FULL_MEMORY_CONTENT);
-        return constants::FAILURE;
+    if (auto ret = check_full_memory_content(start_addr, length, flash->start, flash->length); ret < 0) {
+        return ret;
     }
 
     constexpr uint16_t delay = CMlxLoader812xy::FLASH_CRC_CALC_TIME;

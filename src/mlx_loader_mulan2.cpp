@@ -36,7 +36,7 @@
 using constants::ZERO;
 using constants::ONE;
 
-// helper function to retrieve mulan3-specific chip data
+// helper function to retrieve mulan2-specific chip data
 // this function has to be implemented somewhere else later and is only included here temporarily
 // to avoid compiler errors
 const MlxChip * get_mulan2_chip(const std::string& identifier) {
@@ -92,10 +92,10 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
 
     start_addr = hex_data.min_address();
     length = hex_data.max_address() + 1 - flash->start;
-    if ((start_addr != flash->start) || (length != flash->length)) {
-        set_last_error(ERR_MLX_LOADER_NEEDS_FULL_MEMORY_CONTENT);
-        return constants::FAILURE;
-    }
+
+    if (auto ret = check_full_memory_content(start_addr, length, flash->start, flash->length); ret < 0) {
+        return ret;
+    } 
 
     std::vector < uint8_t > app_flash_block1(flash->length / 2);
     std::generate(app_flash_block1.begin(), app_flash_block1.end(), [ =, index = 0]() mutable {

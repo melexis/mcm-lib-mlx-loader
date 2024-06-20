@@ -70,10 +70,10 @@ int CMlxLoaderMulan3::write_flash(uint8_t nad,
 
     auto start_addr = hex_data.min_address();
     auto length = hex_data.max_address() + 1 - flash->start;
-    if ((start_addr != flash->start) || (length != flash->length)) {
-        set_last_error(ERR_MLX_LOADER_NEEDS_FULL_MEMORY_CONTENT);
-        return constants::FAILURE;
-    }
+
+    if (auto ret = check_full_memory_content(start_addr, length, flash->start, flash->length); ret < 0) {
+        return ret;
+    } 
 
     if (auto ret = write_prog_keys(nad); ret < 0) {
         return ret;

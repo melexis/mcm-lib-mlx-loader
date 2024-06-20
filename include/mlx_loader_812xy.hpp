@@ -34,17 +34,12 @@ class CMlxLoader812xy: public CMlxLoaderBase {
     /** constructor */
     explicit CMlxLoader812xy(std::shared_ptr < CMlxLoaderCommand > command_obj);
 
-    /** function to get the mulan2 or mulan3 chip description class
+    /** function to get the 812xy chip description class
      *
      * @param[in]  identifier detected 812xy platform/chip
+     * @returns   812xy chip description class
      */
-    const MlxChip * get_mulan_chip(const std::string& identifier) const;
-
-    /** function to get the platform specific delay time for the function read_flash_crc
-     *
-     * @retval  -1  delay time.
-     */
-    virtual uint32_t get_read_flash_crc_delay() const = 0;
+    const MlxChip * get_812xy_chip(const std::string& identifier) const;
 
     /** setup the bootloader
      *
@@ -63,7 +58,6 @@ class CMlxLoader812xy: public CMlxLoaderBase {
      * @param[in]  nad  slave node address to program.
      * @param[in]  hex_data  application hex data to be programmed.
      * @param[in]  ldr_hex  the loader hex to be programmed.
-     * @param[in]  fast_baudrate  applicable FAST protocol bus speed when not 0.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */

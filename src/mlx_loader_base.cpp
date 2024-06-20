@@ -293,3 +293,13 @@ int CMlxLoaderBase::page_aligned_check(const uint32_t start_addr,
 
     return constants::SUCCESS;
 }
+
+int CMlxLoaderBase::check_full_memory_content(uint32_t start_addr, uint32_t length, const uint32_t flash_start,
+                                              const uint32_t flash_length) const {
+    if ((start_addr != flash_start) || (length != flash_length)) {
+        set_last_error(ERR_MLX_LOADER_NEEDS_FULL_MEMORY_CONTENT);
+        return constants::FAILURE;
+    }
+
+    return constants::SUCCESS;
+}
