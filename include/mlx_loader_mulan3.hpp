@@ -25,6 +25,7 @@
 #include <memory>
 #include <vector>
 #include <string>
+#include <cstdint>
 
 #include "mlx_loader_mulan_base.hpp"
 
@@ -48,13 +49,15 @@ class CMlxLoaderMulan3: public CMlxLoaderMulanBase {
 
     /** Upload a new application to the flash memory of a chip
      *
-     * @param[in]  nad  slave node address.
+     * @param[in]  nad  slave node address to program.
      * @param[in]  hex_data  application hex data to be programmed.
      * @param[in]  ldr_hex  the loader hex to be programmed.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int write_flash(uint8_t nad, intelhex::hex_data& hex_data, const intelhex::hex_data* ldr_hex = nullptr) const final;
+    int write_flash(uint8_t nad,
+                    intelhex::hex_data& hex_data,
+                    const intelhex::hex_data* ldr_hex = nullptr) const final;
 
  protected:
     /** write programming keys
@@ -64,6 +67,8 @@ class CMlxLoaderMulan3: public CMlxLoaderMulanBase {
      * @retval  -1  otherwise.
      */
     int write_prog_keys(uint8_t nad) const;
+
+    static constexpr uint16_t FLASH_CRC_CALC_TIME = 200;
 };
 
 #endif  // MLX_LOADER_MULAN3_HPP_
