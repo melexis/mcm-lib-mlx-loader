@@ -140,12 +140,7 @@ int CMlxLoader::write_flash(intelhex::hex_data& hexdata, const intelhex::hex_dat
         return FAILURE;
     }
 
-    if (lin_device.protocol_typ == mlx::loader_pl_t::fast) {
-        uint32_t fast_baud = this->transport_layer()->get_fast_baudrate();
-        return this->loader()->write_flash(lin_device.nad, hexdata, ldr_hex, fast_baud);
-    } else {
-        return this->loader()->write_flash(lin_device.nad, hexdata, ldr_hex);
-    }
+    return this->loader()->write_flash(lin_device.nad, hexdata, ldr_hex);
 }
 
 int CMlxLoader::verify_flash(intelhex::hex_data& hexdata) const {
