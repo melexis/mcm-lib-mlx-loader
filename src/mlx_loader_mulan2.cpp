@@ -95,7 +95,7 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
 
     if (auto ret = check_full_memory_content(start_addr, length, flash->start, flash->length); ret < 0) {
         return ret;
-    } 
+    }
 
     std::vector < uint8_t > app_flash_block1(flash->length / 2);
     std::generate(app_flash_block1.begin(), app_flash_block1.end(), [ =, index = 0]() mutable {

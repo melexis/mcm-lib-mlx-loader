@@ -157,8 +157,25 @@ class CMlxLoaderBase: public IMlxLoaderBase {
                            const uint32_t hw_mem_start,
                            const uint32_t hw_mem_writesize) const;
 
+    /**
+     * @brief Checks if the specified memory range matches the full flash memory content.
+     *
+     * This function compares the provided start address and length with the
+     * flash memory start address and length. If they do not match, it sets
+     * the last error to indicate that the full memory content is needed and
+     * returns a failure code.
+     *
+     * @param start_addr The starting address of the memory range to check.
+     * @param length The length of the memory range to check.
+     * @param flash_start The starting address of the flash memory.
+     * @param flash_length The length of the flash memory.
+     * @return An integer indicating success or failure.
+     * @retval constants::SUCCESS if the memory range matches the full flash memory content.
+     * @retval constants::FAILURE if the memory range does not match the full flash memory content.
+     */
     int check_full_memory_content(uint32_t start_addr, uint32_t length, const uint32_t flash_start,
-                                  const uint32_t flash_length) const
+                                  const uint32_t flash_length) const;
+
     const MlxChip * mlxchip {};
     std::vector < uint8_t > unlock_key {};
 

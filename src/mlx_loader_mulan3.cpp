@@ -73,7 +73,7 @@ int CMlxLoaderMulan3::write_flash(uint8_t nad,
 
     if (auto ret = check_full_memory_content(start_addr, length, flash->start, flash->length); ret < 0) {
         return ret;
-    } 
+    }
 
     if (auto ret = write_prog_keys(nad); ret < 0) {
         return ret;

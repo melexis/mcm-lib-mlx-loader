@@ -111,7 +111,8 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad,
 
     for (unsigned i = 0; i < length / writesize; ++i) {
         if ( auto ret =
-                 this->command()->erase_flash(nad, start_addr + (writesize * i), usLength, ERASE_FLASH_DELAY, rloader_state);
+                 this->command()->erase_flash(nad, start_addr + (writesize * i), usLength, ERASE_FLASH_DELAY,
+                                              rloader_state);
              ret < 0) {
             return ret;
         }

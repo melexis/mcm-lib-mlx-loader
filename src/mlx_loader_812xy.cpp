@@ -53,7 +53,7 @@ int CMlxLoader812xy::setup(uint8_t nad,
     }
 
     const std::string identifier = "MLX81206A04";
-    this->mlxchip = get_812xy_mulan_chip(identifier);
+    this->mlxchip = get_812xy_chip(identifier);
     if (this->mlxchip == nullptr) {
         set_last_error(ERR_BTL_CHIP_NOT_SUPPORTED);
         return constants::FAILURE;
@@ -95,7 +95,7 @@ int CMlxLoader812xy::write_flash(uint8_t nad,
 
     if (auto ret = check_full_memory_content(start_addr, length, flash->start, flash->length); ret < 0) {
         return ret;
-    } 
+    }
 
     std::vector < uint8_t > content(length);
     std::generate(content.begin(), content.end(), [ =, index = 0]() mutable {
