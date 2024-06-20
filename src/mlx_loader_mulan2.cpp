@@ -28,7 +28,6 @@
 #include <thread>
 
 #include "./error_handler.hpp"
-#include "./mlx_chips.hpp"
 #include "mlx_loader_mulan2.hpp"
 #include "crc.hpp"
 #include "constants.hpp"

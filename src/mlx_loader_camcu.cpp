@@ -27,7 +27,6 @@
 #include <cstdint>
 
 #include "./error_handler.hpp"
-#include "./mlx_chips.hpp"
 #include "mlx_loader_camcu.hpp"
 #include "crc.hpp"
 #include "constants.hpp"
