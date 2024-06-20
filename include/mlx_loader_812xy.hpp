@@ -70,7 +70,7 @@ class CMlxLoader812xy: public CMlxLoaderBase {
     int write_flash(uint8_t nad,
                     intelhex::hex_data& hex_data,
                     const intelhex::hex_data* ldr_hex = nullptr) const final;
-                    
+
     /** Verify the flash content of a chip using the HW BIST module
      *
      * @param[in]  nad  slave node address.

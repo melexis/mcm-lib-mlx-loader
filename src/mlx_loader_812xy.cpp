@@ -110,7 +110,7 @@ int CMlxLoader812xy::write_flash(uint8_t nad,
     if (auto ret = this->command()->erase_entire_flash(nad, ERASE_ENTIRE_FLASH_DELAY, rloader_state); ret < 0) {
         return ret;
     }
-    //write flash
+    // write flash
     return this->command()->write_flash(nad, start_addr, content, flash->page, flash->write_time);
 }
 
