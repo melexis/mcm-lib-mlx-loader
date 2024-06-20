@@ -63,8 +63,8 @@ class CMlxLoaderCommand {
     int enter_prog_mode(uint8_t nad,
                         mlx::LoaderPlatform& rplatform,
                         std::vector < uint8_t >& rextra,
-                        bool skip_response = false,
-                        uint16_t delay = 50) const;
+                        uint16_t delay = OPERATION_FINISH_DELAY,
+                        bool skip_response = false) const;
 
     /** request the chip to restart
      *
@@ -163,7 +163,7 @@ class CMlxLoaderCommand {
 
     /** request the chip to write a certain area of the flash
      *
-     * @param[in]  nad  slave node address.
+     * @param[in]  nad  slave node address to program.
      * @param[in]  address  address to start writing from (20-bits) [0x00000 .. 0xFFFFF].
      * @param[in]  data  data to be written.
      * @param[in]  block  size to respect when writing data (in nr of bytes).
@@ -499,6 +499,7 @@ class CMlxLoaderCommand {
     static constexpr uint8_t PROT_EXT_CMD_ERASE_ENTIRE_FLASH = 0xF0u;
 
     static constexpr uint8_t IDX_RSID = 0U;
+    static constexpr uint16_t OPERATION_FINISH_DELAY = 50 
 };
 
 #endif  // MLX_LOADER_COMMAND_HPP_

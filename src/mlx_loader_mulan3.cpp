@@ -49,11 +49,13 @@ const MlxChip * CMlxLoaderMulan3::get_mulan_chip(const std::string& identifier) 
 }
 
 uint32_t CMlxLoaderMulan3::get_read_flash_crc_delay() const {
-    constexpr uint16_t usDelay = 200;
-    return usDelay;
+    return CMlxLoaderMulan3::FLASH_CRC_CALC_TIME;
 }
 
-int CMlxLoaderMulan3::write_flash(uint8_t nad, intelhex::hex_data& hex_data, const intelhex::hex_data* ldr_hex) const {
+int CMlxLoaderMulan3::write_flash(uint8_t nad,
+                                  intelhex::hex_data& hex_data,
+                                  const intelhex::hex_data* ldr_hex,
+                                  uint32_t fast_baudrate) const {
     if (this->mlxchip == nullptr) {
         set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
         return constants::FAILURE;

@@ -65,14 +65,15 @@ class IMlxLoaderBase {
 
     /** Upload a new application to the flash memory of a chip
      *
-     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @param[in]  nad  slave node address to program.
      * @param[in]  hex_data  application hex data to be programmed.
      * @param[in]  ldr_hex  the loader hex to be programmed.
+     * @param[in]  fast_baudrate  applicable FAST protocol bus speed when not 0.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
     virtual int write_flash(uint8_t nad, intelhex::hex_data& hex_data,
-                            const intelhex::hex_data* ldr_hex = nullptr) const = 0;
+                            const intelhex::hex_data* ldr_hex = nullptr, uint32_t fast_baudrate = 0) const = 0;
 
     /** Verify the flash content of a chip using the HW BIST module
      *

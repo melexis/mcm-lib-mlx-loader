@@ -50,6 +50,7 @@ int CMlxLoader::setup(uint8_t nad,
     lin_device.nad = nad;
     lin_device.protocol_typ = protocol_typ;
 
+    // make sure the transport layer is in LIN mode
     this->tl_obj->switch_physical_layer(mlx::loader_pl_t::lin);
 
     bool skip_response = false;
@@ -57,8 +58,10 @@ int CMlxLoader::setup(uint8_t nad,
     if (platform == mlx::LoaderPlatform::mlx812xy) {
         skip_response = true;
     }
+
+    // enter programming mode, mlx812xy bootloader does not send a response when entering programming mode
     std::vector < uint8_t > rextra;
-    if (auto ret = this->cmd_obj->enter_prog_mode(lin_device.nad, rplatform, rextra, skip_response); ret < 0) {
+    if (auto ret = this->cmd_obj->enter_prog_mode(lin_device.nad, rplatform, rextra, CMlxLoaderCommand::OPERATION_FINISH_DELAY, skip_response); ret < 0) {
         return ret;
     }
 
@@ -136,7 +139,12 @@ int CMlxLoader::write_flash(intelhex::hex_data& hexdata, const intelhex::hex_dat
         return FAILURE;
     }
 
-    return this->loader()->write_flash(lin_device.nad, hexdata, ldr_hex);
+    if (lin_device.protocol_typ == mlx::loader_pl_t::fast) {
+        uint32_t fast_baud = this->transport_layer()->get_fast_baudrate();
+        return this->loader()->write_flash(lin_device.nad, hexdata, ldr_hex, fast_baud);
+    } else {
+        return this->loader()->write_flash(lin_device.nad, hexdata, ldr_hex);
+    }
 }
 
 int CMlxLoader::verify_flash(intelhex::hex_data& hexdata) const {

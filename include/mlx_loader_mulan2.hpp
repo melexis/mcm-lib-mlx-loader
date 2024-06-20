@@ -49,13 +49,25 @@ class CMlxLoaderMulan2: public CMlxLoaderMulanBase {
 
     /** Upload a new application to the flash memory of a chip
      *
-     * @param[in]  nad  slave node address.
+     * @param[in]  nad  slave node address to program.
      * @param[in]  hex_data  application hex data to be programmed.
      * @param[in]  ldr_hex  the loader hex to be programmed.
+     * @param[in]  fast_baudrate applicable FAST protocol bus speed when not 0.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int write_flash(uint8_t nad, intelhex::hex_data& hex_data, const intelhex::hex_data* ldr_hex = nullptr) const final;
+    int write_flash(uint8_t nad,
+                    intelhex::hex_data& hex_data,
+                    const intelhex::hex_data* ldr_hex = nullptr,
+                    uint32_t fast_baudrate = 0) const final;
+
+ protected:
+    static constexpr uint16_t FLASH_CRC_CALC_TIME = 250;
+    static constexpr uint16_t TIME_ENTER_PROG = 65;
+    static constexpr uint16_t TIME_RESTART = 65;
+    static constexpr uint16_t ADR_VECTOR_START = 0xBF00;
+    static constexpr uint16_t ADR_DISABLE_USER_PRG = 0xBF66;
+    static constexpr uint16_t ADR_ENABLE_USER_PRG = 0xBF66;
 };
 
 #endif  // MLX_LOADER_MULAN2_HPP_
