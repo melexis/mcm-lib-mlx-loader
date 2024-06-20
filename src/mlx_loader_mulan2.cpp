@@ -58,7 +58,6 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
                                   intelhex::hex_data& hex_data,
                                   const intelhex::hex_data* ldr_hex,
                                   uint32_t fast_baudrate) const {
-
     if (ldr_hex == nullptr) {
         set_last_error(ERR_MLX_LOADER_LDR_HEX_FILE_MISSING);
         return constants::FAILURE;
