@@ -211,7 +211,7 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
                 return constants::FAILURE;
             }
 
-            if (fast_baudrate > 0) {
+            if (this->command()->transport_layer()->get_current_physical_layer() == mlx::loader_pl_t::fast)) {
                 next_state = 0xFF;
             }
 
