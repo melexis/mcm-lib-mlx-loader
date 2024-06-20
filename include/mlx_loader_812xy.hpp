@@ -19,8 +19,8 @@
  * @details declarations of the Melexis loader 812xy class.
  */
 
-#ifndef MLX_LOADER_MULAN_BASE_HPP_
-#define MLX_LOADER_MULAN_BASE_HPP_
+#ifndef MLX_LOADER_812XY_HPP_
+#define MLX_LOADER_812XY_HPP_
 
 #include <memory>
 #include <vector>
@@ -81,4 +81,4 @@ class CMlxLoader812xy: public CMlxLoaderBase {
     bool slave_timeout {};
 };
 
-#endif  // MLX_LOADER_MULAN_BASE_HPP_
+#endif  // MLX_LOADER_812XY_HPP_
