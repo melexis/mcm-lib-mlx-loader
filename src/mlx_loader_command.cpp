@@ -22,12 +22,11 @@
 #include <chrono>
 #include <thread>
 #include <utility>
-#include <array>
 #include <algorithm>
 #include <iostream>
 #include <iomanip>
 
-#include "./error_handler.hpp"
+#include "error_handler.hpp"
 #include "mlx_loader_command.hpp"
 #include "constants.hpp"
 
