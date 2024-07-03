@@ -75,11 +75,13 @@ namespace utilities {
         constexpr uint8_t FILL_PATTERN = 0xFF;
         std::vector < uint8_t > content(length);
         std::generate(content.begin(), content.end(), [&, index = 0]() mutable {
-            if (hex_data.is_set(start_addr + index)) {
-                return hex_data.get(start_addr + index++);
+            uint32_t addr = start_addr + index;
+            if (hex_data.is_set(addr)) {
+                ++index;
+                return hex_data.get(addr);
             } else {
                 ++index;
-                return static_cast < uint8_t > (FILL_PATTERN);
+                return FILL_PATTERN;
             }
         });
         return content;
