@@ -46,7 +46,7 @@ CMlxLoaderMulan3::CMlxLoaderMulan3(std::shared_ptr < CMlxLoaderCommand > command
     CMlxLoaderMulanBase(std::move(command_obj)) {}
 
 const MlxChip * CMlxLoaderMulan3::get_mulan_chip(const std::string& identifier) const {
-    return get_mulan3_chip(identifier);
+    return ::get_mulan3_chip(identifier);
 }
 
 uint32_t CMlxLoaderMulan3::get_read_flash_crc_delay() const {

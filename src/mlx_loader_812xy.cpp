@@ -41,7 +41,7 @@ CMlxLoader812xy::CMlxLoader812xy(std::shared_ptr < CMlxLoaderCommand > command_o
     CMlxLoaderBase(std::move(command_obj)) {}
 
 const MlxChip * CMlxLoader812xy::get_812xy_chip(const std::string& identifier) const {
-    return get_812xy_chip(identifier);
+    return ::get_812xy_chip(identifier);
 }
 
 int CMlxLoader812xy::setup(uint8_t nad,
