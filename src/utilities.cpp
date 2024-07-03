@@ -78,14 +78,14 @@ namespace utilities {
             if (hex_data.is_set(start_addr + index)) {
                 return hex_data.get(start_addr + index++);
             } else {
-                if ((start_addr + index) % 2) {
+                ++index;
+                if ((start_addr + index - 1) % 2) {
                     // uneven address
                     return static_cast < uint8_t > (fill_pattern >> 8);
                 } else {
                     // even address
                     return static_cast < uint8_t > (fill_pattern & 0xFF);
                 }
-                ++index;
             }
         });
         return content;
