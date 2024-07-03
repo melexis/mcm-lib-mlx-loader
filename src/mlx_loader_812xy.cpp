@@ -21,12 +21,12 @@
 #include <utility>
 #include <memory>
 #include <vector>
-#include <algorithm>
 
 #include "error_handler.hpp"
 #include "mlx_loader_812xy.hpp"
 #include "constants.hpp"
 #include "crc.hpp"
+#include "utilities.hpp"
 
 using constants::FAILURE;
 using constants::SUCCESS;
@@ -97,10 +97,7 @@ int CMlxLoader812xy::write_flash(uint8_t nad,
         return ret;
     }
 
-    std::vector < uint8_t > content(length);
-    std::generate(content.begin(), content.end(), [ =, index = 0]() mutable {
-        return hex_data.get(start_addr + index++);
-    });
+    std::vector < uint8_t > content = utilities::generateVectorFromHexData(hex_data, start_addr, length);
 
     // erase flash
     uint8_t rloader_state {};
@@ -141,10 +138,7 @@ int CMlxLoader812xy::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_da
         return ret;
     }
 
-    std::vector < uint8_t > content(length);
-    std::generate(content.begin(), content.end(), [ =, index = 0]() mutable {
-        return hex_data.get(start_addr + index++);
-    });
+    std::vector < uint8_t > content = utilities::generateVectorFromHexData(hex_data, start_addr, length);
 
     uint16_t hex_crc = Crc::calc_16_bit_crc(content.data(), content.size(), 0xFFFFu);
 
