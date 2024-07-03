@@ -54,20 +54,17 @@ namespace utilities {
      * @param hex_data The Intel HEX data from which the vector will be generated.
      * @param start_addr The starting address from which to read the data.
      * @param length The length of the vector to be generated in bytes.
-     * @param fill_pattern The fill pattern for unset addresses (default: 0xFFFF).
      *
      * @return std::vector<uint8_t> A vector containing the generated data.
      *
      * @details This function creates a vector of the specified length from the Intel HEX data.
      * For each address, it checks if data is present (using hex_data.is_set()).
      * If data is present, it is copied into the vector.
-     * If no data is present, the fill pattern is used, where the upper byte is used
-     * for odd addresses and the lower byte for even addresses.
+     * If no data is present, the fill pattern 0xFF is used.
      */
     std::vector < uint8_t > generateVectorFromHexData(intelhex::hex_data& hex_data,
                                                       uint32_t start_addr,
-                                                      size_t length,
-                                                      uint16_t fill_pattern = 0xFFFF);
+                                                      size_t length);
 };  // namespace utilities
 
 #endif  // UTILITIES_HPP_

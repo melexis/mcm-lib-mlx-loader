@@ -71,21 +71,15 @@ namespace utilities {
 
     std::vector < uint8_t > generateVectorFromHexData(intelhex::hex_data& hex_data,
                                                       uint32_t start_addr,
-                                                      size_t length,
-                                                      uint16_t fill_pattern) {
+                                                      size_t length) {
+        constexpr uint8_t FILL_PATTERN = 0xFF;
         std::vector < uint8_t > content(length);
         std::generate(content.begin(), content.end(), [&, index = 0]() mutable {
             if (hex_data.is_set(start_addr + index)) {
                 return hex_data.get(start_addr + index++);
             } else {
                 ++index;
-                if ((start_addr + index - 1) % 2) {
-                    // uneven address
-                    return static_cast < uint8_t > (fill_pattern >> 8);
-                } else {
-                    // even address
-                    return static_cast < uint8_t > (fill_pattern & 0xFF);
-                }
+                return static_cast < uint8_t > (FILL_PATTERN);
             }
         });
         return content;
