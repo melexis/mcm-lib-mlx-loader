@@ -31,6 +31,7 @@
 #include "mlx_loader_mulan2.hpp"
 #include "crc.hpp"
 #include "constants.hpp"
+#include "utilities.hpp"
 
 using constants::ZERO;
 using constants::ONE;
@@ -84,10 +85,9 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
     const uint32_t ulStartPos = flash->start + flash->length / 2;
 
     intelhex::hex_data* loader_hex = const_cast < intelhex::hex_data * > (ldr_hex);
-    std::vector < uint8_t > ldr_flash_block1(flash->length / 2);
-    std::generate(ldr_flash_block1.begin(), ldr_flash_block1.end(), [ =, index = 0]() mutable {
-        return loader_hex->get(ulStartPos + index++);
-    });
+    intelhex::hex_data& loader_hex_ref = *loader_hex;
+    std::vector < uint8_t >
+    ldr_flash_block1 = utilities::generateVectorFromHexData(loader_hex_ref, ulStartPos, (flash->length / 2));
 
     start_addr = hex_data.min_address();
     length = hex_data.max_address() + 1 - flash->start;
@@ -96,20 +96,14 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
         return ret;
     }
 
-    std::vector < uint8_t > app_flash_block1(flash->length / 2);
-    std::generate(app_flash_block1.begin(), app_flash_block1.end(), [ =, index = 0]() mutable {
-        return hex_data.get(flash->start + index++);
-    });
+    std::vector < uint8_t >
+    app_flash_block1 = utilities::generateVectorFromHexData(hex_data, flash->start, (flash->length / 2));
 
-    std::vector < uint8_t > app_flash_block2(flash->length / 2);
-    std::generate(app_flash_block2.begin(), app_flash_block2.end(), [ =, index = 0]() mutable {
-        return hex_data.get(ulStartPos + index++);
-    });
+    std::vector < uint8_t >
+    app_flash_block2 = utilities::generateVectorFromHexData(hex_data, ulStartPos, (flash->length / 2));
 
-    std::vector < uint8_t > app_vector(flash->page);
-    std::generate(app_vector.begin(), app_vector.end(), [ =, index = 0]() mutable {
-        return hex_data.get(ADR_VECTOR_START + index++);
-    });
+    std::vector < uint8_t >
+    app_vector = utilities::generateVectorFromHexData(hex_data, ADR_VECTOR_START, (flash->page));
 
     std::optional < uint8_t > rloader_state;
     std::optional < uint16_t > rblock_size;
