@@ -86,8 +86,8 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
 
     intelhex::hex_data* loader_hex = const_cast < intelhex::hex_data * > (ldr_hex);
     intelhex::hex_data& loader_hex_ref = *loader_hex;
-    std::vector < uint8_t >
-    ldr_flash_block1 = utilities::generateVectorFromHexData(loader_hex_ref, ulStartPos, (flash->length / 2));
+    std::vector < uint8_t > ldr_flash_block1 = utilities::generateVectorFromHexData(
+        loader_hex_ref, ulStartPos, (flash->length / 2));
 
     start_addr = hex_data.min_address();
     length = hex_data.max_address() + 1 - flash->start;
