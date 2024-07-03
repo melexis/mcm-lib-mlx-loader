@@ -22,15 +22,15 @@
 #include <utility>
 #include <vector>
 
-#include "./mlx_loader_transport_layer.hpp"
-#include "./mlx_loader_command.hpp"
-#include "./error_handler.hpp"
-
+#include "mlx_loader_transport_layer.hpp"
+#include "mlx_loader_command.hpp"
+#include "error_handler.hpp"
 #include "mlx_loader.hpp"
 #include "constants.hpp"
 #include "utilities.hpp"
 #include "mlx_loader_mulan3.hpp"
 #include "mlx_loader_mulan2.hpp"
+#include "mlx_loader_camcu.hpp"
 
 using constants::FAILURE;
 using constants::SUCCESS;

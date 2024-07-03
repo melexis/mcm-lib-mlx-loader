@@ -113,6 +113,7 @@ int CMlxLoaderMulanBase::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& he
         set_last_error(ERR_BTL_VERIFICATION_FAILED);
         return constants::FAILURE;
     }
+
     return constants::SUCCESS;
 }
 

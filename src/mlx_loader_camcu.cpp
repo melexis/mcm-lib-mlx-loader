@@ -26,8 +26,7 @@
 #include <vector>
 #include <cstdint>
 
-#include "./error_handler.hpp"
-#include "./mlx_chips.hpp"
+#include "error_handler.hpp"
 #include "mlx_loader_camcu.hpp"
 #include "crc.hpp"
 #include "constants.hpp"
@@ -107,12 +106,12 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad,
     }
 
     uint8_t rloader_state {};
-    constexpr uint16_t usDelay = 100;
     constexpr uint16_t usLength = 0;
 
     for (unsigned i = 0; i < length / writesize; ++i) {
         if ( auto ret =
-                 this->command()->erase_flash(nad, start_addr + (writesize * i), usLength, usDelay, rloader_state);
+                 this->command()->erase_flash(nad, start_addr + (writesize * i), usLength, ERASE_FLASH_DELAY,
+                                              rloader_state);
              ret < 0) {
             return ret;
         }
@@ -146,9 +145,8 @@ int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_da
     auto length = hex_data.max_address() + 1 - start_addr;
     start_length_adjustment(start_addr, length, flash->start, flash->length);
 
-    constexpr uint16_t delay = 100;
     uint16_t rcrc_value {};
-    if (auto ret = this->command()->read_flash_crc(nad, start_addr, length, delay, rcrc_value); ret < 0) {
+    if (auto ret = this->command()->read_flash_crc(nad, start_addr, length, FLASH_CRC_CALC_TIME, rcrc_value); ret < 0) {
         return ret;
     }
 

@@ -23,7 +23,7 @@
 #include <vector>
 #include <algorithm>
 
-#include "./error_handler.hpp"
+#include "error_handler.hpp"
 #include "mlx_loader_base.hpp"
 #include "constants.hpp"
 
@@ -250,19 +250,19 @@ int CMlxLoaderBase::verify_nvmemory_by_hex(uint8_t nad, intelhex::hex_data& hex_
     return constants::SUCCESS;
 }
 
-int CMlxLoaderBase::check_flash_ranges(const intelhex::hex_data& hex_data, const uint32_t start,
-                                       const uint32_t length) const {
+int CMlxLoaderBase::check_flash_ranges(const intelhex::hex_data& hex_data, const uint32_t flash_start,
+                                       const uint32_t flash_length) const {
     if (this->mlxchip == nullptr) {
         set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
         return constants::FAILURE;
     }
 
-    if (hex_data.max_address() <= start) {
+    if (hex_data.max_address() <= flash_start) {
         set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
         return constants::FAILURE;
     }
 
-    if (hex_data.min_address() >= (start + length)) {
+    if (hex_data.min_address() >= (flash_start + flash_length)) {
         set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
         return constants::FAILURE;
     }
@@ -270,14 +270,14 @@ int CMlxLoaderBase::check_flash_ranges(const intelhex::hex_data& hex_data, const
     return constants::SUCCESS;
 }
 
-void CMlxLoaderBase::start_length_adjustment(uint32_t& rstart_addr, uint32_t& rlength, const uint32_t start,
-                                             const uint32_t length) const {
-    if (rstart_addr < start) {
-        rstart_addr = start;
+void CMlxLoaderBase::start_length_adjustment(uint32_t& rstart_addr, uint32_t& rlength, const uint32_t flash_start,
+                                             const uint32_t flash_length) const {
+    if (rstart_addr < flash_start) {
+        rstart_addr = flash_start;
     }
 
-    if (rlength > length) {
-        rlength = length;
+    if (rlength > flash_length) {
+        rlength = flash_length;
     }
 }
 
@@ -288,6 +288,16 @@ int CMlxLoaderBase::page_aligned_check(const uint32_t start_addr,
     if (((start_addr - hw_mem_start) % hw_mem_writesize != 0) ||
         (length % hw_mem_writesize != 0)) {
         set_last_error(ERR_MLX_LOADER_BLOCK_WRITE);
+        return constants::FAILURE;
+    }
+
+    return constants::SUCCESS;
+}
+
+int CMlxLoaderBase::check_full_memory_content(uint32_t start_addr, uint32_t length, const uint32_t flash_start,
+                                              const uint32_t flash_length) const {
+    if ((start_addr != flash_start) || (length != flash_length)) {
+        set_last_error(ERR_MLX_LOADER_NEEDS_FULL_MEMORY_CONTENT);
         return constants::FAILURE;
     }
 

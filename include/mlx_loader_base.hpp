@@ -39,7 +39,7 @@ class CMlxLoaderBase: public IMlxLoaderBase {
 
     /** teardown the bootloader
      *
-     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @param[in]  nad  slave node address.
      * @retval  0   operation was successful.
      * @retval  -1  otherwise.
      */
@@ -47,7 +47,9 @@ class CMlxLoaderBase: public IMlxLoaderBase {
 
     /** Unlock a flash read/write protected device
      *
-     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @note  This function shall be called before any access
+     *        to the nvmemory or read from flash.
+     * @param[in]  nad  slave node address.
      * @param[in]  unlock_key  value of the protection key to be used.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
@@ -56,16 +58,16 @@ class CMlxLoaderBase: public IMlxLoaderBase {
 
     /** Verify the flash content of a chip
      *
-     * @param[in]  nad  slave node address to setup the bootloader for.
-     * @param[in]  hex_data  hex data to be verified.
-     * @retval  >=0  operation was successful.
+     * @param[in]  nad  slave node address.
+     * @param[in]  hex_data  comparison data for the verification.
+     * @retval  >=0  the data are equal.
      * @retval  -1  otherwise.
      */
     int verify_flash(uint8_t nad, intelhex::hex_data& hex_data) const final;
 
     /** Read EEPROM/NVRAM content
      *
-     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @param[in]  nad  slave node address.
      * @param[in]  start_addr  address to start reading data from.
      * @param[in]  nr_bytes  number of bytes to read.
      * @param[out]  rdata  bytes which where read.
@@ -77,9 +79,9 @@ class CMlxLoaderBase: public IMlxLoaderBase {
 
     /** Verify the EEPROM/NVRAM content
      *
-     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @param[in]  nad  slave node addres.
      * @param[in]  start_addr  address to start verifying data from.
-     * @param[in]  data  pointer to the comparison data for the verification.
+     * @param[in]  data  comparison data for the verification.
      * @retval   0  the data are equal.
      * @retval  -1  otherwise.
      */
@@ -87,7 +89,7 @@ class CMlxLoaderBase: public IMlxLoaderBase {
 
     /** Read the EEPROM/NVRAM content and write to a hex container
      *
-     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @param[in]  nad  slave node address.
      * @param[out]  rhex_data  container for data to be read.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
@@ -96,7 +98,7 @@ class CMlxLoaderBase: public IMlxLoaderBase {
 
     /** Write EEPROM/NVRAM memory using a given hex container
      *
-     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @param[in]  nad  slave node address.
      * @param[in]  hex_data  container with data to be written.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
@@ -105,7 +107,7 @@ class CMlxLoaderBase: public IMlxLoaderBase {
 
     /** Verify the EEPROM/NVRAM content with the content from a hex container
      *
-     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @param[in]  nad  slave node address.
      * @param[in]  hex_data  container with data to be compared.
      * @retval  0  the data are equal.
      * @retval  -1  otherwise.
@@ -156,6 +158,25 @@ class CMlxLoaderBase: public IMlxLoaderBase {
                            const uint32_t length,
                            const uint32_t hw_mem_start,
                            const uint32_t hw_mem_writesize) const;
+
+    /**
+     * @brief Checks if the specified memory range matches the full flash memory content.
+     *
+     * This function compares the provided start address and length with the
+     * flash memory start address and length. If they do not match, it sets
+     * the last error to indicate that the full memory content is needed and
+     * returns a failure code.
+     *
+     * @param start_addr The starting address of the memory range to check.
+     * @param length The length of the memory range to check.
+     * @param flash_start The starting address of the flash memory.
+     * @param flash_length The length of the flash memory.
+     * @return An integer indicating success or failure.
+     * @retval constants::SUCCESS if the memory range matches the full flash memory content.
+     * @retval constants::FAILURE if the memory range does not match the full flash memory content.
+     */
+    int check_full_memory_content(uint32_t start_addr, uint32_t length, const uint32_t flash_start,
+                                  const uint32_t flash_length) const;
 
     const MlxChip * mlxchip {};
     std::vector < uint8_t > unlock_key {};
