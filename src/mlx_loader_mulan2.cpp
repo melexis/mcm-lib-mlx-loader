@@ -75,7 +75,6 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
     const Flash* flash = this->mlxchip->memories.flash;
 
     uint32_t start_addr = ldr_hex->min_address();
-    uint32_t length = ldr_hex->max_address() + 1 - start_addr;
 
     if (start_addr != (flash->start + flash->length / 2)) {
         set_last_error(ERR_MLX_LOADER_LDR_INVALID_START_ADDR);
@@ -90,7 +89,7 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
         loader_hex_ref, ulStartPos, (flash->length / 2));
 
     start_addr = hex_data.min_address();
-    length = hex_data.max_address() + 1 - flash->start;
+    uint32_t length = hex_data.max_address() + 1 - flash->start;
 
     if (auto ret = check_full_memory_content(start_addr, length, flash->start, flash->length); ret < 0) {
         return ret;
