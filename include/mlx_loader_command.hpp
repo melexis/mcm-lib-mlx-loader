@@ -414,13 +414,16 @@ class CMlxLoaderCommand {
      * @param[in]  address  the address that must be in the valid memory area
      * @param[in]  length  the length, which must not be greater than the available memory area
      * @param[in]  memory  typ of the memory (eeprom or flash)
+     * @param[in]  operation  typ of operation (read, write, erease)
      */
-    int check_address_range(uint32_t address, uint32_t length, MemoryType memory) const;
+    int check_address_range(uint32_t address, uint32_t length, MemoryType memory, MemoryOperation operation) const;
 
     /** Inserts the address and the length into the send data.
      * @param[in out]  snd  send data.
      * @param[in]  address  16 bit address Value to be appended to the send data
      * @param[in]  size     length to be appended to the send data
+     * @param[in]  memory_type  typ of the memory (eeprom or flash)
+     * @param[in]  operation  typ of operation (read, write, erease)
      */
     int set_adr_length(std::vector < uint8_t >& snd,
                        uint32_t address,
