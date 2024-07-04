@@ -26,6 +26,7 @@
 #include "error_handler.hpp"
 #include "mlx_loader_base.hpp"
 #include "constants.hpp"
+#include "utilities.hpp"
 
 using constants::FAILURE;
 using constants::SUCCESS;
@@ -72,10 +73,7 @@ int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& hex_data) cons
     auto length = hex_data.max_address() + 1 - start_addr;
     start_length_adjustment(start_addr, length, flash->start, flash->length);
 
-    std::vector < uint8_t > hex_content(length);
-    std::generate(hex_content.begin(), hex_content.end(), [ =, index = 0]() mutable {
-        return hex_data.get(start_addr + index++);
-    });
+    std::vector < uint8_t > hex_content = utilities::generateVectorFromHexData(hex_data, start_addr, length);
 
     auto end_addr = hex_data.max_address() + 1;
 

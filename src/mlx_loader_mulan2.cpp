@@ -31,6 +31,7 @@
 #include "mlx_loader_mulan2.hpp"
 #include "crc.hpp"
 #include "constants.hpp"
+#include "utilities.hpp"
 
 using constants::ZERO;
 using constants::ONE;
@@ -46,7 +47,7 @@ CMlxLoaderMulan2::CMlxLoaderMulan2(std::shared_ptr < CMlxLoaderCommand > command
     CMlxLoaderMulanBase(std::move(command_obj)) {}
 
 const MlxChip * CMlxLoaderMulan2::get_mulan_chip(const std::string& identifier) const {
-    return get_mulan2_chip(identifier);
+    return ::get_mulan2_chip(identifier);
 }
 
 uint32_t CMlxLoaderMulan2::get_read_flash_crc_delay() const {
@@ -74,7 +75,6 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
     const Flash* flash = this->mlxchip->memories.flash;
 
     uint32_t start_addr = ldr_hex->min_address();
-    uint32_t length = ldr_hex->max_address() + 1 - start_addr;
 
     if (start_addr != (flash->start + flash->length / 2)) {
         set_last_error(ERR_MLX_LOADER_LDR_INVALID_START_ADDR);
@@ -84,32 +84,25 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
     const uint32_t ulStartPos = flash->start + flash->length / 2;
 
     intelhex::hex_data* loader_hex = const_cast < intelhex::hex_data * > (ldr_hex);
-    std::vector < uint8_t > ldr_flash_block1(flash->length / 2);
-    std::generate(ldr_flash_block1.begin(), ldr_flash_block1.end(), [ =, index = 0]() mutable {
-        return loader_hex->get(ulStartPos + index++);
-    });
+    intelhex::hex_data& loader_hex_ref = *loader_hex;
+    std::vector < uint8_t > ldr_flash_block1 = utilities::generateVectorFromHexData(
+        loader_hex_ref, ulStartPos, (flash->length / 2));
 
     start_addr = hex_data.min_address();
-    length = hex_data.max_address() + 1 - flash->start;
+    uint32_t length = hex_data.max_address() + 1 - flash->start;
 
     if (auto ret = check_full_memory_content(start_addr, length, flash->start, flash->length); ret < 0) {
         return ret;
     }
 
-    std::vector < uint8_t > app_flash_block1(flash->length / 2);
-    std::generate(app_flash_block1.begin(), app_flash_block1.end(), [ =, index = 0]() mutable {
-        return hex_data.get(flash->start + index++);
-    });
+    std::vector < uint8_t >
+    app_flash_block1 = utilities::generateVectorFromHexData(hex_data, flash->start, (flash->length / 2));
 
-    std::vector < uint8_t > app_flash_block2(flash->length / 2);
-    std::generate(app_flash_block2.begin(), app_flash_block2.end(), [ =, index = 0]() mutable {
-        return hex_data.get(ulStartPos + index++);
-    });
+    std::vector < uint8_t >
+    app_flash_block2 = utilities::generateVectorFromHexData(hex_data, ulStartPos, (flash->length / 2));
 
-    std::vector < uint8_t > app_vector(flash->page);
-    std::generate(app_vector.begin(), app_vector.end(), [ =, index = 0]() mutable {
-        return hex_data.get(ADR_VECTOR_START + index++);
-    });
+    std::vector < uint8_t >
+    app_vector = utilities::generateVectorFromHexData(hex_data, ADR_VECTOR_START, (flash->page));
 
     std::optional < uint8_t > rloader_state;
     std::optional < uint16_t > rblock_size;

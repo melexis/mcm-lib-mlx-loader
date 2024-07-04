@@ -28,8 +28,7 @@
 #include <cstdint>
 
 #include "intelhex.h"
-#include "./error_handler.hpp"
-#include "constants.hpp"
+
 
 namespace utilities {
     /** Read an intelhex file
@@ -39,18 +38,7 @@ namespace utilities {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int load_hex_file(const std::string& pathname, intelhex::hex_data& rhex_file) {
-        struct stat buffer;
-        if (stat(pathname.c_str(), &buffer) == 0) {
-            rhex_file.clear();
-            rhex_file.load(pathname);
-            rhex_file.compact();
-        } else {
-            set_last_error(ERR_BTL_FILE_NOT_FOUND);
-            return constants::FAILURE;
-        }
-        return constants::SUCCESS;
-    }
+    int load_hex_file(const std::string& pathname, intelhex::hex_data& rhex_file);
 
     /** Compares two vectors of uint8_t and prints the differences.
      *
@@ -58,36 +46,25 @@ namespace utilities {
      * @param[in]  v2 The second vector to compare.
      * @retval  void
      */
-    void printVectorDiff(const std::vector < uint8_t >& v1, const std::vector < uint8_t >& v2) {
-        if (v1.size() != v2.size()) {
-            std::cerr << "Error: Vectors are not of the same length." << std::endl;
-            return;
-        }
+    void printVectorDiff(const std::vector < uint8_t >& v1, const std::vector < uint8_t >& v2);
 
-        bool differences_found = false;
-        auto it1 = v1.begin();
-        auto it2 = v2.begin();
-
-        std::ios_base::fmtflags original_flags = std::cout.flags();
-        while (it1 != v1.end() && it2 != v2.end()) {
-            if (*it1 != *it2) {
-                differences_found = true;
-                std::cout << "Difference at position: " << std::distance(v1.begin(), it1) << std::endl;
-                std::cout << "Vector 1: 0x" << std::hex << std::setw(2) << std::setfill('0')
-                          << static_cast < int > (*it1) << std::endl;
-                std::cout << "Vector 2: 0x" << std::hex << std::setw(2) << std::setfill('0')
-                          << static_cast < int > (*it2) << std::endl;
-            }
-            ++it1;
-            ++it2;
-        }
-        std::cout.flags(original_flags);
-
-        if (!differences_found) {
-            std::cout << "No differences found." << std::endl;
-        }
-    }
-
+    /**
+     * @brief Generates a vector from Intel HEX data with fill pattern.
+     *
+     * @param hex_data The Intel HEX data from which the vector will be generated.
+     * @param start_addr The starting address from which to read the data.
+     * @param length The length of the vector to be generated in bytes.
+     *
+     * @return std::vector<uint8_t> A vector containing the generated data.
+     *
+     * @details This function creates a vector of the specified length from the Intel HEX data.
+     * For each address, it checks if data is present (using hex_data.is_set()).
+     * If data is present, it is copied into the vector.
+     * If no data is present, the fill pattern 0xFF is used.
+     */
+    std::vector < uint8_t > generateVectorFromHexData(intelhex::hex_data& hex_data,
+                                                      uint32_t start_addr,
+                                                      size_t length);
 };  // namespace utilities
 
 #endif  // UTILITIES_HPP_

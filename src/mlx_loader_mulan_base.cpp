@@ -30,6 +30,7 @@
 #include "error_handler.hpp"
 #include "constants.hpp"
 #include "crc.hpp"
+#include "utilities.hpp"
 
 using constants::ZERO;
 using constants::ONE;
@@ -102,10 +103,7 @@ int CMlxLoaderMulanBase::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& he
         return ret;
     }
 
-    std::vector < uint8_t > content(flash->length);
-    std::generate(content.begin(), content.end(), [ =, index = 0]() mutable {
-        return hex_data.get(flash->start + index++);
-    });
+    std::vector < uint8_t > content = utilities::generateVectorFromHexData(hex_data, flash->start, flash->length);
 
     uint16_t hex_crc = Crc::calc_16_bit_crc(content.data(), content.size(), 0xFFFFu);
 

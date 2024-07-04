@@ -30,6 +30,7 @@
 #include "mlx_loader_camcu.hpp"
 #include "crc.hpp"
 #include "constants.hpp"
+#include "utilities.hpp"
 
 using constants::FAILURE;
 using constants::SUCCESS;
@@ -117,10 +118,7 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad,
         }
     }
 
-    std::vector < uint8_t > content(length);
-    std::generate(content.begin(), content.end(), [ =, index = 0]() mutable {
-        return hex_data.get(start_addr + index++);
-    });
+    std::vector < uint8_t > content = utilities::generateVectorFromHexData(hex_data, start_addr, length);
 
     return this->command()->write_flash(nad, start_addr, content, flash->page);
 }
@@ -150,10 +148,7 @@ int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_da
         return ret;
     }
 
-    std::vector < uint8_t > content(length);
-    std::generate(content.begin(), content.end(), [ =, index = 0]() mutable {
-        return hex_data.get(start_addr + index++);
-    });
+    std::vector < uint8_t > content = utilities::generateVectorFromHexData(hex_data, start_addr, length);
 
     uint16_t hex_crc = Crc::calc_16_bit_crc(content.data(), content.size(), 0xFFFFu);
 

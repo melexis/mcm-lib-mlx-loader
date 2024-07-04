@@ -30,6 +30,7 @@
 #include "mlx_loader_mulan3.hpp"
 #include "crc.hpp"
 #include "constants.hpp"
+#include "utilities.hpp"
 
 using constants::ZERO;
 using constants::ONE;
@@ -45,7 +46,7 @@ CMlxLoaderMulan3::CMlxLoaderMulan3(std::shared_ptr < CMlxLoaderCommand > command
     CMlxLoaderMulanBase(std::move(command_obj)) {}
 
 const MlxChip * CMlxLoaderMulan3::get_mulan_chip(const std::string& identifier) const {
-    return get_mulan3_chip(identifier);
+    return ::get_mulan3_chip(identifier);
 }
 
 uint32_t CMlxLoaderMulan3::get_read_flash_crc_delay() const {
@@ -84,10 +85,7 @@ int CMlxLoaderMulan3::write_flash(uint8_t nad,
         return ret;
     }
 
-    std::vector < uint8_t > content(length);
-    std::generate(content.begin(), content.end(), [ =, index = 0]() mutable {
-        return hex_data.get(start_addr + index++);
-    });
+    std::vector < uint8_t > content = utilities::generateVectorFromHexData(hex_data, start_addr, length);
 
     return this->command()->write_flash(nad, flash->start, content, flash->page, flash->write_time);
 }
