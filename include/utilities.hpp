@@ -49,7 +49,7 @@ namespace utilities {
     void printVectorDiff(const std::vector < uint8_t >& v1, const std::vector < uint8_t >& v2);
 
     /**
-     * @brief Generates a vector from Intel HEX data with an optional fill pattern.
+     * @brief Generates a vector from Intel HEX data with fill pattern.
      *
      * @param hex_data The Intel HEX data from which the vector will be generated.
      * @param start_addr The starting address from which to read the data.
