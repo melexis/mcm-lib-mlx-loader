@@ -26,6 +26,7 @@
 #include <iomanip>
 #include <vector>
 #include <cstdint>
+#include <atomic>
 
 #include "intelhex.h"
 
@@ -65,6 +66,20 @@ namespace utilities {
     std::vector < uint8_t > generateVectorFromHexData(intelhex::hex_data& hex_data,
                                                       uint32_t start_addr,
                                                       size_t length);
+
+    /**
+     * @brief Atomic variable to store the current progress number.
+     *
+     * This atomic variable tracks the current progress of an ongoing operation.
+     */
+    extern std::atomic < uint32_t > atomicCurrentProgress;
+
+    /**
+     * @brief Atomic variable to store the total progress.
+     *
+     * This atomic variable holds the total progress value for an ongoing operation.
+     */
+    extern std::atomic < uint32_t > atomicTotalProgress;
 };  // namespace utilities
 
 #endif  // UTILITIES_HPP_

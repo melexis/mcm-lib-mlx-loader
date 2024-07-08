@@ -29,6 +29,7 @@
 #include "error_handler.hpp"
 #include "mlx_loader_command.hpp"
 #include "constants.hpp"
+#include "utilities.hpp"
 
 using constants::FAILURE;
 using constants::SUCCESS;
@@ -447,6 +448,9 @@ int CMlxLoaderCommand::write_memory(uint8_t nad,
     uint32_t current_address = address;
     uint32_t current_array_pos = ZERO;
 
+    utilities::atomicTotalProgress.store(data.size());
+    utilities::atomicCurrentProgress.store(current_array_pos);
+
     while (current_address < end_address) {
         auto block_size = end_address - current_address;
         if ((block > ZERO) && (block_size > block)) {
@@ -505,6 +509,7 @@ int CMlxLoaderCommand::write_memory(uint8_t nad,
 
         current_address += rcv_block_size.value();
         current_array_pos += rcv_block_size.value();
+        utilities::atomicCurrentProgress.store(current_array_pos);
     }
     return SUCCESS;
 }

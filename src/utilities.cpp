@@ -86,4 +86,7 @@ namespace utilities {
         });
         return content;
     }
+
+    std::atomic < uint32_t > atomicCurrentProgress(0);
+    std::atomic < uint32_t > atomicTotalProgress(0);
 };  // namespace utilities
