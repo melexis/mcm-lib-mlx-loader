@@ -68,7 +68,7 @@ namespace utilities {
                                                       size_t length);
 
     /**
-     * @brief Atomic variable to store the current number of written bytes.
+     * @brief Atomic variable to store the current progress number.
      *
      * This atomic variable tracks the number of bytes that have been written so far
      * during an ongoing write operation.
