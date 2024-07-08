@@ -70,16 +70,14 @@ namespace utilities {
     /**
      * @brief Atomic variable to store the current progress number.
      *
-     * This atomic variable tracks the number of bytes that have been written so far
-     * during an ongoing write operation.
+     * This atomic variable tracks the current progress of an ongoing operation.
      */
     extern std::atomic < uint32_t > atomicCurrentProgress;
 
     /**
-     * @brief Atomic variable to store the total number of bytes to be written.
+     * @brief Atomic variable to store the total progress.
      *
-     * This atomic variable holds the total number of bytes that need to be written
-     * during an ongoing write operation.
+     * This atomic variable holds the total progress value for an ongoing operation.
      */
     extern std::atomic < uint32_t > atomicTotalProgress;
 };  // namespace utilities
