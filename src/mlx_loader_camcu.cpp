@@ -125,7 +125,6 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad,
         }
     }
 
-
     std::vector < uint8_t > content = utilities::generateVectorFromHexData(hex_data, start_addr, length);
 
     return this->command()->write_flash(nad, start_addr, content, flash->write_unit, flash->write_time);
