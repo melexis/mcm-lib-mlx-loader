@@ -36,13 +36,6 @@
 using constants::ZERO;
 using constants::ONE;
 
-// helper function to retrieve mulan2-specific chip data
-// this function has to be implemented somewhere else later and is only included here temporarily
-// to avoid compiler errors
-const MlxChip * get_mulan2_chip(const std::string& identifier) {
-    return nullptr;
-}
-
 CMlxLoaderMulan2::CMlxLoaderMulan2(std::shared_ptr < CMlxLoaderCommand > command_obj) :
     CMlxLoaderMulanBase(std::move(command_obj)) {}
 
