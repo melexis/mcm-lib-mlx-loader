@@ -97,8 +97,8 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad,
     auto length = hex_data.max_address() + 1 - start_addr;
     start_length_adjustment(start_addr, length, flash->start, flash->length);
 
-    uint32_t writesize = flash->write_unit;
-    if (auto ret = page_aligned_check(start_addr, length, flash->start, writesize); ret < 0) {
+    uint32_t erasesize = flash->erase_unit;
+    if (auto ret = page_aligned_check(start_addr, length, flash->start, erasesize); ret < 0) {
         return ret;
     }
 
@@ -109,18 +109,26 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad,
     uint8_t rloader_state {};
     constexpr uint16_t usLength = 0;
 
-    for (unsigned i = 0; i < length / writesize; ++i) {
-        if ( auto ret =
-                 this->command()->erase_flash(nad, start_addr + (writesize * i), usLength, ERASE_FLASH_DELAY,
-                                              rloader_state);
-             ret < 0) {
+    if (erasesize == flash->length) {
+        if (auto ret = this->command()->erase_entire_flash(nad, flash->erase_time, rloader_state); ret < 0) {
             return ret;
+        }
+    } else {
+        for (unsigned i = 0; i < length / erasesize; ++i) {
+            if (auto ret = this->command()->erase_flash(nad,
+                                                        start_addr + (erasesize * i),
+                                                        usLength,
+                                                        flash->erase_time,
+                                                        rloader_state); ret < 0) {
+                return ret;
+            }
         }
     }
 
+
     std::vector < uint8_t > content = utilities::generateVectorFromHexData(hex_data, start_addr, length);
 
-    return this->command()->write_flash(nad, start_addr, content, flash->page);
+    return this->command()->write_flash(nad, start_addr, content, flash->write_unit, flash->write_time);
 }
 
 int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_data) const {
