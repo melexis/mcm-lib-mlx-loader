@@ -51,7 +51,7 @@ int CMlxLoaderCamcu::setup(uint8_t nad,
     uint16_t project_id {};
     std::memcpy(&project_id, enter_prog_resp.data(), sizeof(project_id));
 
-    this->mlxchip = get_camcu_chip(project_id);
+    this->mlxchip = ::get_camcu_chip(project_id);
 
     if (this->mlxchip == nullptr) {
         set_last_error(ERR_BTL_CHIP_NOT_SUPPORTED);

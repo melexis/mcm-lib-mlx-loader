@@ -31,17 +31,11 @@
 using constants::FAILURE;
 using constants::SUCCESS;
 
-// this function has to be implemented somewhere else later and is only included here temporarily
-// to avoid compiler errors
-const MlxChip * get_812xy_chip(const std::string& identifier) {
-    return nullptr;
-}
-
 CMlxLoader812xy::CMlxLoader812xy(std::shared_ptr < CMlxLoaderCommand > command_obj) :
     CMlxLoaderBase(std::move(command_obj)) {}
 
 const MlxChip * CMlxLoader812xy::get_812xy_chip(const std::string& identifier) const {
-    return ::get_812xy_chip(identifier);
+    return ::get_812xy_chip("MLX81206A04");
 }
 
 int CMlxLoader812xy::setup(uint8_t nad,
