@@ -27,12 +27,13 @@
 #include <utility>
 #include <string>
 #include <vector>
+
 #include "intelhex.h"
 #include "fast_protocol.hpp"
 #include "lin_protocol.hpp"
 #include "mlx_loader_transport_layer.hpp"
 #include "mlx_loader_command.hpp"
-#include "mlx_loader_camcu.hpp"
+#include "i_mlx_loader_base.hpp"
 
 class CLinDevice {
  public:

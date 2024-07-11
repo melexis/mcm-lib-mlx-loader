@@ -24,6 +24,7 @@
 
 #include <memory>
 #include <vector>
+#include <cstdint>
 
 #include "mlx_loader_base.hpp"
 
@@ -46,17 +47,19 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
 
     /** Upload a new application to the flash memory of a chip
      *
-     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @param[in]  nad  slave node address to program.
      * @param[in]  hex_data  application hex data to be programmed.
      * @param[in]  ldr_hex  the loader hex to be programmed.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int write_flash(uint8_t nad, intelhex::hex_data& hex_data, const intelhex::hex_data* ldr_hex = nullptr) const final;
+    int write_flash(uint8_t nad,
+                    intelhex::hex_data& hex_data,
+                    const intelhex::hex_data* ldr_hex = nullptr) const final;
 
     /** Verify the flash content of a chip using the HW BIST module
      *
-     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @param[in]  nad  slave node address.
      * @param[in]  hex_data  hex data to be verified.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
@@ -65,7 +68,7 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
 
     /** Write EEPROM/NVRAM content
      *
-     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @param[in]  nad  slave node address.
      * @param[in]  start_addr  address to start writing data from.
      * @param[in]  data  to be written to the memory.
      * @retval  >=0  operation was successful.
@@ -73,10 +76,13 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
      */
     int write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const final;
 
+ protected:
+    static constexpr uint16_t FLASH_CRC_CALC_TIME = 100u;
+
  private:
     /** write programming keys
      *
-     * @param[in]  nad  slave node address to setup the bootloader for.
+     * @param[in]  nad  slave node address.
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */

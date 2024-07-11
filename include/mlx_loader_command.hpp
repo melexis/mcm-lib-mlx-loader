@@ -32,6 +32,8 @@
 
 class CMlxLoaderCommand {
  public:
+    static constexpr uint16_t OPERATION_FINISH_DELAY = 50;
+
     enum class MemoryType {
         Flash,
         Eeprom,
@@ -63,8 +65,8 @@ class CMlxLoaderCommand {
     int enter_prog_mode(uint8_t nad,
                         mlx::LoaderPlatform& rplatform,
                         std::vector < uint8_t >& rextra,
-                        bool skip_response = false,
-                        uint16_t delay = 50) const;
+                        uint16_t delay = OPERATION_FINISH_DELAY,
+                        bool skip_response = false) const;
 
     /** request the chip to restart
      *
@@ -163,7 +165,7 @@ class CMlxLoaderCommand {
 
     /** request the chip to write a certain area of the flash
      *
-     * @param[in]  nad  slave node address.
+     * @param[in]  nad  slave node address to program.
      * @param[in]  address  address to start writing from (20-bits) [0x00000 .. 0xFFFFF].
      * @param[in]  data  data to be written.
      * @param[in]  block  size to respect when writing data (in nr of bytes).
@@ -411,14 +413,17 @@ class CMlxLoaderCommand {
     /** checks whether the specified address and length are valid for the memory type
      * @param[in]  address  the address that must be in the valid memory area
      * @param[in]  length  the length, which must not be greater than the available memory area
-     * @param[in]  memory  typ of the memory (eeprom or flash)
+     * @param[in]  memory  type of the memory (eeprom or flash)
+     * @param[in]  operation  type of operation (read, write, erase)
      */
-    int check_address_range(uint32_t address, uint32_t length, MemoryType memory) const;
+    int check_address_range(uint32_t address, uint32_t length, MemoryType memory, MemoryOperation operation) const;
 
     /** Inserts the address and the length into the send data.
      * @param[in out]  snd  send data.
      * @param[in]  address  16 bit address Value to be appended to the send data
      * @param[in]  size     length to be appended to the send data
+     * @param[in]  memory_type  type of the memory (eeprom or flash)
+     * @param[in]  memory_operation  type of operation (read, write, erase)
      */
     int set_adr_length(std::vector < uint8_t >& snd,
                        uint32_t address,
