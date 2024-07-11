@@ -77,7 +77,6 @@ class CMlxLoaderCamcu: public CMlxLoaderBase {
     int write_nvmemory(uint8_t nad, uint32_t start_addr, const std::vector < uint8_t >& data) const final;
 
  protected:
-    static constexpr uint16_t ERASE_FLASH_DELAY = 100u;
     static constexpr uint16_t FLASH_CRC_CALC_TIME = 100u;
 
  private:
