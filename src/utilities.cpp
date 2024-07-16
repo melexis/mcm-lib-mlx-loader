@@ -89,5 +89,5 @@ namespace utilities {
 
     std::atomic < uint32_t > atomicCurrentProgress(0);
     std::atomic < uint32_t > atomicTotalProgress(0);
-    std::atomic <const char*> atomicStepInfo{"no progress info"};
+    std::atomic < const char* > atomicStepInfo {"no progress info"};
 };  // namespace utilities
