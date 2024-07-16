@@ -114,6 +114,7 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
         switch (rloader_state.value()) {
             case 0: {
                 // switch to loader state 1 by disabling user program
+                utilities::atomicStepInfo.store("no progress info");
                 const std::vector < uint8_t > content = {0x01, 0x00};
                 if (auto ret =
                         this->command()->write_flash(nad, ADR_DISABLE_USER_PRG, content, flash->page,
@@ -126,6 +127,7 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
 
             case 1: {
                 // write upper half of the Flash with LoaderB content
+                utilities::atomicStepInfo.store("writing loader");
                 if (auto ret =
                         this->command()->write_flash(nad, ulStartPos, ldr_flash_block1, flash->page, flash->write_time);
                     ret < 0) {
@@ -136,6 +138,7 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
 
             case 2: {
                 // write lower half of the Flash with app content
+                utilities::atomicStepInfo.store("writing app stage1");
                 if (auto ret =
                         this->command()->write_flash(nad, flash->start, app_flash_block1, flash->page,
                                                      flash->write_time);
@@ -144,6 +147,7 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
                 }
 
                 // write vectors page
+                utilities::atomicStepInfo.store("writing vector");
                 if (auto ret =
                         this->command()->write_flash(nad, CMlxLoaderMulan2::ADR_VECTOR_START, app_vector, flash->page,
                                                      flash->write_time);
@@ -155,6 +159,7 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
 
             case 3: {
                 // write upper half of the Flash with app content
+                utilities::atomicStepInfo.store("writing app stage2");
                 if (auto ret =
                         this->command()->write_flash(nad, ulStartPos, app_flash_block2, flash->page, flash->write_time);
                     ret < 0) {
