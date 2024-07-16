@@ -30,6 +30,7 @@
 #include "utilities.hpp"
 #include "mlx_loader_mulan3.hpp"
 #include "mlx_loader_mulan2.hpp"
+#include "mlx_loader_812xy.hpp"
 #include "mlx_loader_camcu.hpp"
 #include "mlx_loader_812xy.hpp"
 
