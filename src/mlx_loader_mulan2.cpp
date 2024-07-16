@@ -146,6 +146,7 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
                 }
 
                 // write vectors page
+                utilities::atomicStepInfo.store("writing vector");
                 if (auto ret =
                         this->command()->write_flash(nad, CMlxLoaderMulan2::ADR_VECTOR_START, app_vector, flash->page,
                                                      flash->write_time);
