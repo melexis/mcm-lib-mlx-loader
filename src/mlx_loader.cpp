@@ -32,7 +32,6 @@
 #include "mlx_loader_mulan2.hpp"
 #include "mlx_loader_812xy.hpp"
 #include "mlx_loader_camcu.hpp"
-#include "mlx_loader_812xy.hpp"
 
 using constants::FAILURE;
 using constants::SUCCESS;
