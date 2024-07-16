@@ -125,7 +125,7 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
             break;
 
             case 1: {
-                // write upper half of the Flash with LoaderB content"
+                // write upper half of the Flash with LoaderB content
                 utilities::atomicStepInfo.store("writing loader");
                 if (auto ret =
                         this->command()->write_flash(nad, ulStartPos, ldr_flash_block1, flash->page, flash->write_time);
