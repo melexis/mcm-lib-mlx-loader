@@ -125,7 +125,8 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
             break;
 
             case 1: {
-                // write upper half of the Flash with LoaderB content
+                // write upper half of the Flash with LoaderB content"
+                utilities::atomicStepInfo.store("writing loader");
                 if (auto ret =
                         this->command()->write_flash(nad, ulStartPos, ldr_flash_block1, flash->page, flash->write_time);
                     ret < 0) {
@@ -136,6 +137,7 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
 
             case 2: {
                 // write lower half of the Flash with app content
+                utilities::atomicStepInfo.store("writing app stage1");
                 if (auto ret =
                         this->command()->write_flash(nad, flash->start, app_flash_block1, flash->page,
                                                      flash->write_time);
@@ -155,6 +157,7 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
 
             case 3: {
                 // write upper half of the Flash with app content
+                utilities::atomicStepInfo.store("writing app stage2");
                 if (auto ret =
                         this->command()->write_flash(nad, ulStartPos, app_flash_block2, flash->page, flash->write_time);
                     ret < 0) {

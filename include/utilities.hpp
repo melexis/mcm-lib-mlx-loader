@@ -80,6 +80,13 @@ namespace utilities {
      * This atomic variable holds the total progress value for an ongoing operation.
      */
     extern std::atomic < uint32_t > atomicTotalProgress;
+
+    /**
+     * @brief Atomic variable to store the step information.
+     *
+     * This atomic variable is used to store and retrieve the current step information c-string.
+     */
+    extern std::atomic < const char* > atomicStepInfo;
 };  // namespace utilities
 
 #endif  // UTILITIES_HPP_

@@ -31,6 +31,7 @@
 #include "mlx_loader_mulan3.hpp"
 #include "mlx_loader_mulan2.hpp"
 #include "mlx_loader_camcu.hpp"
+#include "mlx_loader_812xy.hpp"
 
 using constants::FAILURE;
 using constants::SUCCESS;
@@ -91,11 +92,9 @@ int CMlxLoader::setup(uint8_t nad,
         case mlx::LoaderPlatform::mulan3:
             this->ldr_obj = std::make_unique < CMlxLoaderMulan3 > (this->cmd_obj);
             break;
-#if 0
         case mlx::LoaderPlatform::mlx812xy:
             this->ldr_obj = std::make_unique < CMlxLoader812xy > (this->cmd_obj);
             break;
-#endif
         default:
             // Nothing
             break;
