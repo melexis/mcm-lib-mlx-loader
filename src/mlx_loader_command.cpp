@@ -22,14 +22,14 @@
 #include <chrono>
 #include <thread>
 #include <utility>
-#include <array>
 #include <algorithm>
 #include <iostream>
 #include <iomanip>
 
-#include "./error_handler.hpp"
+#include "error_handler.hpp"
 #include "mlx_loader_command.hpp"
 #include "constants.hpp"
+#include "utilities.hpp"
 
 using constants::FAILURE;
 using constants::SUCCESS;
@@ -53,8 +53,8 @@ CMlxLoaderCommand::CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer 
 int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
                                        mlx::LoaderPlatform& rplatform,
                                        std::vector < uint8_t >& rextra,
-                                       bool skip_response,
-                                       uint16_t delay) const {
+                                       uint16_t delay,
+                                       bool skip_response) const {
     if (this->transport_layer() == nullptr) {
         set_last_error(ERR_MLX_LOADER_TL_OBJECT_EXPECTED);
         return FAILURE;
@@ -244,7 +244,7 @@ int CMlxLoaderCommand::erase_flash(uint8_t nad
                                    , uint16_t length
                                    , uint16_t delay
                                    , uint8_t& rloader_state) const {
-    if (auto ret = check_address_range(address, length, MemoryType::Flash); ret < 0) {
+    if (auto ret = check_address_range(address, length, MemoryType::Flash, MemoryOperation::erase); ret < 0) {
         return ret;
     }
 
@@ -337,7 +337,7 @@ int CMlxLoaderCommand::read_flash(const uint8_t nad,
 #endif
     constexpr uint8_t SUB_CMD_READ_FLASH = 0x00U;
 
-    if (auto ret = check_address_range(address, length, MemoryType::Flash); ret < 0) {
+    if (auto ret = check_address_range(address, length, MemoryType::Flash, MemoryOperation::read); ret < 0) {
         return ret;
     }
 
@@ -367,7 +367,7 @@ int CMlxLoaderCommand::read_flash_crc(uint8_t nad,
     constexpr uint8_t IDX_CRC_VALUE = 2U;
     constexpr uint8_t IDX_CRC_LENGTH = 4U;
 
-    if (auto ret = check_address_range(address, length, MemoryType::Flash); ret < 0) {
+    if (auto ret = check_address_range(address, length, MemoryType::Flash, MemoryOperation::read); ret < 0) {
         return ret;
     }
 
@@ -433,7 +433,7 @@ int CMlxLoaderCommand::write_memory(uint8_t nad,
                                     uint32_t block,
                                     uint16_t delay,
                                     MemoryType memorytyp) const {
-    if (auto ret = check_address_range(address, 0U, memorytyp); ret < 0) {
+    if (auto ret = check_address_range(address, 0U, memorytyp, MemoryOperation::write); ret < 0) {
         return ret;
     }
 
@@ -447,6 +447,9 @@ int CMlxLoaderCommand::write_memory(uint8_t nad,
 #endif
     uint32_t current_address = address;
     uint32_t current_array_pos = ZERO;
+
+    utilities::atomicTotalProgress.store(data.size());
+    utilities::atomicCurrentProgress.store(current_array_pos);
 
     while (current_address < end_address) {
         auto block_size = end_address - current_address;
@@ -506,13 +509,14 @@ int CMlxLoaderCommand::write_memory(uint8_t nad,
 
         current_address += rcv_block_size.value();
         current_array_pos += rcv_block_size.value();
+        utilities::atomicCurrentProgress.store(current_array_pos);
     }
     return SUCCESS;
 }
 
 int CMlxLoaderCommand::read_memory(uint8_t nad, uint32_t address, uint16_t length, uint8_t& rloader_state,
                                    std::vector < uint8_t >& resp, MemoryType memorytyp) const {
-    if (auto ret = check_address_range(address, length, memorytyp); ret < 0) {
+    if (auto ret = check_address_range(address, length, memorytyp, MemoryOperation::read); ret < 0) {
         return ret;
     }
 
@@ -562,7 +566,7 @@ int CMlxLoaderCommand::read_ram(uint8_t nad, uint32_t address, uint16_t length, 
 }
 
 int CMlxLoaderCommand::execute_ram(uint8_t nad, uint32_t address, uint8_t& rloader_state) const {
-    if (auto ret = check_address_range(address, ZERO, MemoryType::Ram); ret < 0) {
+    if (auto ret = check_address_range(address, ZERO, MemoryType::Ram, MemoryOperation::execute); ret < 0) {
         return ret;
     }
 
@@ -753,13 +757,21 @@ int CMlxLoaderCommand::send_and_verify(const uint8_t nad,
     return ret;
 }
 
-int CMlxLoaderCommand::check_address_range(uint32_t address, uint32_t length, MemoryType memory) const {
+int CMlxLoaderCommand::check_address_range(uint32_t address,
+                                           uint32_t length,
+                                           MemoryType memory,
+                                           MemoryOperation operation) const {
     uint32_t MAX_ADDR {};
     uint32_t MAX_LENGTH {};
 
     if (memory == MemoryType::Flash) {
-        MAX_ADDR = MASK_0xFFFFF;
-        MAX_LENGTH = MASK_0x0FFF;
+        if (operation == MemoryOperation::read) {
+            MAX_ADDR = MASK_0xFFFFF;
+            MAX_LENGTH = MASK_0XFFFF;
+        } else {
+            MAX_ADDR = MASK_0xFFFFF;
+            MAX_LENGTH = MASK_0x0FFF;
+        }
     } else if (memory == MemoryType::Eeprom) {
         MAX_ADDR = MASK_0XFFFF;
         MAX_LENGTH = MASK_0x0FFD;

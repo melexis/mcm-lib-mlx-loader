@@ -68,7 +68,11 @@ std::map < int, const char * > error_code_map = {
     {ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM, "Memory operation request outside of memory boundaries"},
     {ERR_MLX_LOADER_CMD_OBJECT_EXPECTED, "Command object has not been initialised"},
     {ERR_MLX_LOADER_TL_OBJECT_EXPECTED, "Transport layer object has not been initialised"},
-    {ERR_MLX_LOADER_COM_OBJECT_EXPECTED, "Communication object has not been initialised"}
+    {ERR_MLX_LOADER_COM_OBJECT_EXPECTED, "Communication object has not been initialised"},
+    {ERR_MLX_LOADER_NEEDS_FULL_MEMORY_CONTENT, "Hex file needs to contain full memory content"},
+    {ERR_MLX_LOADER_LDR_HEX_FILE_MISSING, "Loader hex file is missing"},
+    {ERR_MLX_LOADER_LDR_INVALID_START_ADDR, "Loader Hex file does not have valid start address"},
+    {ERR_MLX_LOADER_LDR_INVALID_STATE, "Chip did not enter expected loader state"},
 };
 
 std::map < int, const char * > mum_error_code_map = {

@@ -64,7 +64,11 @@ uint16_t CMlxLoaderTransportLayer::get_lin_baudrate() const {
 
 uint32_t CMlxLoaderTransportLayer::get_fast_baudrate() const {
     uint32_t fast_baud = {};
-    (void)this->fast_phy()->get_baudrate(&fast_baud);
+    if (this->fast_phy() != nullptr) {
+        (void)this->fast_phy()->get_baudrate(&fast_baud);
+    } else {
+        set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
+    }
     return fast_baud;
 }
 

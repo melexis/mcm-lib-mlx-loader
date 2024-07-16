@@ -20,17 +20,17 @@
  */
 
 #include <utility>
-#include <numeric>
-#include <algorithm>
 #include <cstring>
+#include <algorithm>
 #include <memory>
 #include <vector>
+#include <cstdint>
 
-#include "./error_handler.hpp"
-#include "./mlx_chips.hpp"
+#include "error_handler.hpp"
 #include "mlx_loader_camcu.hpp"
 #include "crc.hpp"
 #include "constants.hpp"
+#include "utilities.hpp"
 
 using constants::FAILURE;
 using constants::SUCCESS;
@@ -51,7 +51,7 @@ int CMlxLoaderCamcu::setup(uint8_t nad,
     uint16_t project_id {};
     std::memcpy(&project_id, enter_prog_resp.data(), sizeof(project_id));
 
-    this->mlxchip = get_camcu_chip(project_id);
+    this->mlxchip = ::get_camcu_chip(project_id);
 
     if (this->mlxchip == nullptr) {
         set_last_error(ERR_BTL_CHIP_NOT_SUPPORTED);
@@ -75,7 +75,9 @@ int CMlxLoaderCamcu::setup(uint8_t nad,
     return SUCCESS;
 }
 
-int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& hex_data, const intelhex::hex_data* ldr_hex) const {
+int CMlxLoaderCamcu::write_flash(uint8_t nad,
+                                 intelhex::hex_data& hex_data,
+                                 const intelhex::hex_data* ldr_hex) const {
     if (this->mlxchip == nullptr) {
         set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
         return FAILURE;
@@ -95,8 +97,8 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& hex_data, cons
     auto length = hex_data.max_address() + 1 - start_addr;
     start_length_adjustment(start_addr, length, flash->start, flash->length);
 
-    uint32_t writesize = flash->write_unit;
-    if (auto ret = page_aligned_check(start_addr, length, flash->start, writesize); ret < 0) {
+    uint32_t erasesize = flash->erase_unit;
+    if (auto ret = page_aligned_check(start_addr, length, flash->start, erasesize); ret < 0) {
         return ret;
     }
 
@@ -105,23 +107,27 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad, intelhex::hex_data& hex_data, cons
     }
 
     uint8_t rloader_state {};
-    constexpr uint16_t usDelay = 100;
     constexpr uint16_t usLength = 0;
 
-    for (unsigned i = 0; i < length / writesize; ++i) {
-        if ( auto ret =
-                 this->command()->erase_flash(nad, start_addr + (writesize * i), usLength, usDelay, rloader_state);
-             ret < 0) {
+    if (erasesize == flash->length) {
+        if (auto ret = this->command()->erase_entire_flash(nad, flash->erase_time, rloader_state); ret < 0) {
             return ret;
+        }
+    } else {
+        for (unsigned i = 0; i < length / erasesize; ++i) {
+            if (auto ret = this->command()->erase_flash(nad,
+                                                        start_addr + (erasesize * i),
+                                                        usLength,
+                                                        flash->erase_time,
+                                                        rloader_state); ret < 0) {
+                return ret;
+            }
         }
     }
 
-    std::vector < uint8_t > content(length);
-    std::generate(content.begin(), content.end(), [ =, index = 0]() mutable {
-        return hex_data.get(start_addr + index++);
-    });
+    std::vector < uint8_t > content = utilities::generateVectorFromHexData(hex_data, start_addr, length);
 
-    return this->command()->write_flash(nad, start_addr, content, flash->page);
+    return this->command()->write_flash(nad, start_addr, content, flash->write_unit, flash->write_time);
 }
 
 int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_data) const {
@@ -144,16 +150,12 @@ int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_da
     auto length = hex_data.max_address() + 1 - start_addr;
     start_length_adjustment(start_addr, length, flash->start, flash->length);
 
-    constexpr uint16_t delay = 100;
     uint16_t rcrc_value {};
-    if (auto ret = this->command()->read_flash_crc(nad, start_addr, length, delay, rcrc_value); ret < 0) {
+    if (auto ret = this->command()->read_flash_crc(nad, start_addr, length, FLASH_CRC_CALC_TIME, rcrc_value); ret < 0) {
         return ret;
     }
 
-    std::vector < uint8_t > content(length);
-    std::generate(content.begin(), content.end(), [ =, index = 0]() mutable {
-        return hex_data.get(start_addr + index++);
-    });
+    std::vector < uint8_t > content = utilities::generateVectorFromHexData(hex_data, start_addr, length);
 
     uint16_t hex_crc = Crc::calc_16_bit_crc(content.data(), content.size(), 0xFFFFu);
 

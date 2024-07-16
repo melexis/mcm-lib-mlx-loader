@@ -22,13 +22,16 @@
 #include <utility>
 #include <vector>
 
-#include "./mlx_loader_transport_layer.hpp"
-#include "./mlx_loader_command.hpp"
-#include "./error_handler.hpp"
-
+#include "mlx_loader_transport_layer.hpp"
+#include "mlx_loader_command.hpp"
+#include "error_handler.hpp"
 #include "mlx_loader.hpp"
 #include "constants.hpp"
 #include "utilities.hpp"
+#include "mlx_loader_mulan3.hpp"
+#include "mlx_loader_mulan2.hpp"
+#include "mlx_loader_812xy.hpp"
+#include "mlx_loader_camcu.hpp"
 
 using constants::FAILURE;
 using constants::SUCCESS;
@@ -48,6 +51,7 @@ int CMlxLoader::setup(uint8_t nad,
     lin_device.nad = nad;
     lin_device.protocol_typ = protocol_typ;
 
+    // make sure the transport layer is in LIN mode
     this->tl_obj->switch_physical_layer(mlx::loader_pl_t::lin);
 
     bool skip_response = false;
@@ -55,8 +59,11 @@ int CMlxLoader::setup(uint8_t nad,
     if (platform == mlx::LoaderPlatform::mlx812xy) {
         skip_response = true;
     }
+
+    // enter programming mode, mlx812xy bootloader does not send a response when entering programming mode
     std::vector < uint8_t > rextra;
-    if (auto ret = this->cmd_obj->enter_prog_mode(lin_device.nad, rplatform, rextra, skip_response); ret < 0) {
+    if (auto ret = this->cmd_obj->enter_prog_mode(lin_device.nad, rplatform, rextra,
+                                                  CMlxLoaderCommand::OPERATION_FINISH_DELAY, skip_response); ret < 0) {
         return ret;
     }
 
@@ -79,7 +86,6 @@ int CMlxLoader::setup(uint8_t nad,
         case mlx::LoaderPlatform::camcu:
             this->ldr_obj = std::make_unique < CMlxLoaderCamcu > (this->cmd_obj);
             break;
-#if 0
         case mlx::LoaderPlatform::mulan2:
             this->ldr_obj = std::make_unique < CMlxLoaderMulan2 > (this->cmd_obj);
             break;
@@ -89,7 +95,6 @@ int CMlxLoader::setup(uint8_t nad,
         case mlx::LoaderPlatform::mlx812xy:
             this->ldr_obj = std::make_unique < CMlxLoader812xy > (this->cmd_obj);
             break;
-#endif
         default:
             // Nothing
             break;
