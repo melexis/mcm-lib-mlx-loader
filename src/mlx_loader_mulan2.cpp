@@ -114,7 +114,7 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
         switch (rloader_state.value()) {
             case 0: {
                 // switch to loader state 1 by disabling user program
-                utilities::atomicStepInfo.store("no progress info");
+                utilities::atomicStepInfo.store("");
                 const std::vector < uint8_t > content = {0x01, 0x00};
                 if (auto ret =
                         this->command()->write_flash(nad, ADR_DISABLE_USER_PRG, content, flash->page,
