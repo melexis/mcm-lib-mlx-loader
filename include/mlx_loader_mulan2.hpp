@@ -32,7 +32,8 @@
 class CMlxLoaderMulan2: public CMlxLoaderMulanBase {
  public:
     /** constructor */
-    explicit CMlxLoaderMulan2(std::shared_ptr < CMlxLoaderCommand > command_obj);
+    explicit CMlxLoaderMulan2(std::shared_ptr < CMlxLoaderCommand > command_obj,
+                              std::shared_ptr < IMlxProgress > mlx_progress_obj);
 
     /** function to get the mulan2 or mulan3 chip description class
      *
@@ -66,6 +67,32 @@ class CMlxLoaderMulan2: public CMlxLoaderMulanBase {
     static constexpr uint16_t ADR_VECTOR_START = 0xBF00;
     static constexpr uint16_t ADR_DISABLE_USER_PRG = 0xBF66;
     static constexpr uint16_t ADR_ENABLE_USER_PRG = 0xBF66;
+
+ private:
+    /**
+     * @brief Retrieves a pointer to the current IMlxProgress object.
+     *
+     * This method returns a raw pointer to the IMlxProgress object managed by
+     * the `mlx_progress_obj` shared pointer. If the shared pointer is null,
+     * it returns `nullptr`.
+     *
+     * @return A pointer to the IMlxProgress object, or `nullptr` if none is set.
+     */
+    IMlxProgress* mlx_progress(void) const {
+        if (this->mlx_progress_obj) {
+            return this->mlx_progress_obj.get();
+        }
+        return nullptr;
+    }
+
+    /**
+     * @brief Shared pointer to an IMlxProgress instance.
+     *
+     * This shared pointer manages the lifecycle of an IMlxProgress instance.
+     * It ensures that the progress tracking object is shared and properly
+     * cleaned up when no longer in use.
+     */
+    std::shared_ptr < IMlxProgress > mlx_progress_obj {};
 };
 
 #endif  // MLX_LOADER_MULAN2_HPP_

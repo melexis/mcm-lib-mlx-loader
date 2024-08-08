@@ -73,6 +73,7 @@ std::map < int, const char * > error_code_map = {
     {ERR_MLX_LOADER_LDR_HEX_FILE_MISSING, "Loader hex file is missing"},
     {ERR_MLX_LOADER_LDR_INVALID_START_ADDR, "Loader Hex file does not have valid start address"},
     {ERR_MLX_LOADER_LDR_INVALID_STATE, "Chip did not enter expected loader state"},
+    {ERR_MLX_LOADER_PROGRESS_OBJECT_EXPECTED, "Progress tracking object has not been initialised"}
 };
 
 std::map < int, const char * > mum_error_code_map = {

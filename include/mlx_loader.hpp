@@ -34,6 +34,7 @@
 #include "mlx_loader_transport_layer.hpp"
 #include "mlx_loader_command.hpp"
 #include "i_mlx_loader_base.hpp"
+#include "mlx_progress.hpp"
 
 class CLinDevice {
  public:
@@ -44,9 +45,11 @@ class CLinDevice {
 class CMlxLoader {
  public:
     /** constructor */
-    explicit CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr < CFastProtocol > fast_obj);
-    explicit CMlxLoader(std::shared_ptr < CLinProtocol > (lin_obj)) :
-        CMlxLoader(std::move(lin_obj), nullptr) { }
+    explicit CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr < CFastProtocol > fast_obj,
+                        std::shared_ptr < IMlxProgress > mlx_progress);
+
+    //explicit CMlxLoader(std::shared_ptr < CLinProtocol > (lin_obj)) :
+    //    CMlxLoader(std::move(lin_obj), nullptr) { }
 
     /** destructor */
     ~CMlxLoader() = default;
@@ -190,6 +193,15 @@ class CMlxLoader {
     std::shared_ptr < CMlxLoaderTransportLayer > tl_obj {};
     std::shared_ptr < CMlxLoaderCommand > cmd_obj {};
     std::unique_ptr < IMlxLoaderBase > ldr_obj {};
+
+    /**
+     * @brief Shared pointer to an IMlxProgress instance.
+     *
+     * This shared pointer manages the lifecycle of an IMlxProgress instance.
+     * It ensures that the progress tracking object is shared and properly
+     * cleaned up when no longer in use.
+     */
+    std::shared_ptr < IMlxProgress > mlx_progress {};
 
     CLinDevice lin_device {};
 };
