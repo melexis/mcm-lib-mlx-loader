@@ -45,12 +45,13 @@ class CLinDevice {
 class CMlxLoader {
  public:
     /** constructor */
-    explicit CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr < CFastProtocol > fast_obj,
-                        std::shared_ptr < IMlxProgress > mlx_progress);
-
-    // What is the purpose of this constructor?
-    // explicit CMlxLoader(std::shared_ptr < CLinProtocol > (lin_obj)) :
-    //    CMlxLoader(std::move(lin_obj), nullptr) { }
+    CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj,
+               std::shared_ptr < CFastProtocol > fast_obj,
+               std::shared_ptr < IMlxProgress > mlx_progress);
+    CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr < CFastProtocol > fast_obj) :
+        CMlxLoader(std::move(lin_obj), std::move(fast_obj), nullptr) { }
+    explicit CMlxLoader(std::shared_ptr < CLinProtocol > (lin_obj)) :
+        CMlxLoader(std::move(lin_obj), nullptr, nullptr) { }
 
     /** destructor */
     ~CMlxLoader() = default;
@@ -186,6 +187,21 @@ class CMlxLoader {
     IMlxLoaderBase* loader(void) const {
         if (ldr_obj) {
             return ldr_obj.get();
+        }
+        return nullptr;
+    }
+
+    /** Retrieve a pointer to the current IMlxProgress object.
+     *
+     * This method returns a raw pointer to the IMlxProgress object managed by
+     * the `mlx_progress_obj` shared pointer. If the shared pointer is null,
+     * it returns `nullptr`.
+     *
+     * @return A pointer to the IMlxProgress object, or `nullptr` if none is set.
+     */
+    IMlxProgress* mlx_progress(void) const {
+        if (this->mlx_progress_obj) {
+            return this->mlx_progress_obj.get();
         }
         return nullptr;
     }

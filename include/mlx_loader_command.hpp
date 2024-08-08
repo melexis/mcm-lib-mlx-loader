@@ -26,6 +26,7 @@
 #include <memory>
 #include <vector>
 #include <optional>
+#include <utility>
 
 #include "mlx_loader_transport_layer.hpp"
 #include "constants.hpp"
@@ -48,8 +49,10 @@ class CMlxLoaderCommand {
     };
 
     /** constructor */
-    explicit CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer > transport_obj,
-                               std::shared_ptr < IMlxProgress > mlx_progress_obj);
+    CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer > transport_obj,
+                      std::shared_ptr < IMlxProgress > mlx_progress_obj);
+    explicit CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer > transport_obj) :
+        CMlxLoaderCommand(std::move(transport_obj), nullptr) { }
 
     /** destructor */
     virtual ~CMlxLoaderCommand() = default;

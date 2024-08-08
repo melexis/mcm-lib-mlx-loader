@@ -457,8 +457,7 @@ int CMlxLoaderCommand::write_memory(uint8_t nad,
     uint32_t current_address = address;
     uint32_t current_array_pos = ZERO;
 
-    this->mlx_progress()->setTotalProgress(data.size());
-    this->mlx_progress()->setCurrentProgress(current_array_pos);
+    this->mlx_progress()->update(current_array_pos, data.size());
 
     while (current_address < end_address) {
         auto block_size = end_address - current_address;
@@ -518,8 +517,7 @@ int CMlxLoaderCommand::write_memory(uint8_t nad,
 
         current_address += rcv_block_size.value();
         current_array_pos += rcv_block_size.value();
-
-        this->mlx_progress()->setCurrentProgress(current_array_pos);
+        this->mlx_progress()->update(current_array_pos);
     }
     return SUCCESS;
 }
@@ -565,8 +563,10 @@ int CMlxLoaderCommand::read_memory(uint8_t nad, uint32_t address, uint16_t lengt
     return SUCCESS;
 }
 
-int CMlxLoaderCommand::write_ram(uint8_t nad, uint32_t address
-                                 , const std::vector < uint8_t >& data, uint32_t block,
+int CMlxLoaderCommand::write_ram(uint8_t nad,
+                                 uint32_t address,
+                                 const std::vector < uint8_t >& data,
+                                 uint32_t block,
                                  uint16_t delay) const {
     return write_memory(nad, address, data, block, delay, MemoryType::Ram);
 }

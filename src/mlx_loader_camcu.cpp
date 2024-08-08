@@ -20,25 +20,27 @@
  */
 
 #include <utility>
-#include <cstring>
 #include <algorithm>
 #include <memory>
 #include <vector>
+#include <string>
+#include <cstring>
 #include <cstdint>
 
-#include "error_handler.hpp"
 #include "mlx_loader_camcu.hpp"
+#include "error_handler.hpp"
 #include "crc.hpp"
 #include "constants.hpp"
 #include "utilities.hpp"
+#include "mlx_progress.hpp"
 
 using constants::FAILURE;
 using constants::SUCCESS;
 using constants::MASK_0XFF;
 
-
-CMlxLoaderCamcu::CMlxLoaderCamcu(std::shared_ptr < CMlxLoaderCommand > command_obj) :
-    CMlxLoaderBase(std::move(command_obj)) {}
+CMlxLoaderCamcu::CMlxLoaderCamcu(std::shared_ptr < CMlxLoaderCommand > command_obj,
+                                 std::shared_ptr < IMlxProgress > mlx_progress_obj) :
+    CMlxLoaderBase(std::move(command_obj), std::move(mlx_progress_obj)) {}
 
 int CMlxLoaderCamcu::setup(uint8_t nad,
                            const std::vector < uint8_t >& enter_prog_resp,
@@ -127,6 +129,7 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad,
 
     std::vector < uint8_t > content = utilities::generateVectorFromHexData(hex_data, start_addr, length);
 
+    this->mlx_progress()->update(0, 0, "writing memory", 10, 100);
     return this->command()->write_flash(nad, start_addr, content, flash->write_unit, flash->write_time);
 }
 
@@ -200,6 +203,7 @@ int CMlxLoaderCamcu::write_nvmemory(uint8_t nad,
     }
 
     auto delay = static_cast < uint16_t > (nv_memory->write_time);
+    this->mlx_progress()->update(0, 0, "writing memory", 10, 100);
     return this->command()->write_eeprom(nad, start_addr, data, nv_memory->page, delay);
 }
 
@@ -217,6 +221,7 @@ int CMlxLoaderCamcu::write_prog_keys(uint8_t nad) const {
         prog_keys_u8.push_back((uint8_t)((element >> 8) & MASK_0XFF));
     });
 
+    this->mlx_progress()->update(0, 0, "transferring programming keys", 0, 10);
     return this->command()->write_ram(nad,
                                       this->mlxchip->bootloaders.lin_loader->addr_flash_keys,
                                       prog_keys_u8);

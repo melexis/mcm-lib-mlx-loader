@@ -25,13 +25,18 @@
 #include <memory>
 #include <vector>
 #include <cstdint>
+#include <utility>
 
+#include "mlx_progress.hpp"
 #include "mlx_loader_base.hpp"
 
 class CMlxLoaderCamcu: public CMlxLoaderBase {
  public:
     /** constructor */
-    explicit CMlxLoaderCamcu(std::shared_ptr < CMlxLoaderCommand > command_obj);
+    CMlxLoaderCamcu(std::shared_ptr < CMlxLoaderCommand > command_obj,
+                    std::shared_ptr < IMlxProgress > mlx_progress_obj);
+    explicit CMlxLoaderCamcu(std::shared_ptr < CMlxLoaderCommand > command_obj) :
+        CMlxLoaderCamcu(std::move(command_obj), nullptr) { }
 
     /** setup the bootloader
      *
