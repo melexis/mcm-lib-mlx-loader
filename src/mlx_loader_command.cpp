@@ -54,7 +54,7 @@ CMlxLoaderCommand::CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer 
 
 int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
                                        mlx::LoaderPlatform& rplatform,
-                                       std::vector < uint8_t > &rextra,
+                                       std::vector < uint8_t >& rextra,
                                        uint16_t delay,
                                        bool skip_response) const {
     if (this->transport_layer() == nullptr) {
