@@ -48,7 +48,8 @@ class CMlxLoader {
     explicit CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr < CFastProtocol > fast_obj,
                         std::shared_ptr < IMlxProgress > mlx_progress);
 
-    //explicit CMlxLoader(std::shared_ptr < CLinProtocol > (lin_obj)) :
+    // What is the purpose of this constructor?
+    // explicit CMlxLoader(std::shared_ptr < CLinProtocol > (lin_obj)) :
     //    CMlxLoader(std::move(lin_obj), nullptr) { }
 
     /** destructor */

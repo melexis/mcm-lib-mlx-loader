@@ -100,7 +100,7 @@ class MlxProgress: public IMlxProgress {
     /**
      * @brief Virtual destructor.
      */
-    virtual ~MlxProgress() override = default;
+    ~MlxProgress() override = default;
 
     /**
      * @brief Set the total amount of progress.
