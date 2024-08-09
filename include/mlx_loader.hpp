@@ -202,7 +202,7 @@ class CMlxLoader {
      * It ensures that the progress tracking object is shared and properly
      * cleaned up when no longer in use.
      */
-    std::shared_ptr < IMlxProgress > mlx_progress {};
+    std::shared_ptr < IMlxProgress > mlx_progress_obj {};
 
     CLinDevice lin_device {};
 };

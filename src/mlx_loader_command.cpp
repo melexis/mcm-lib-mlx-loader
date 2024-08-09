@@ -457,8 +457,8 @@ int CMlxLoaderCommand::write_memory(uint8_t nad,
     uint32_t current_address = address;
     uint32_t current_array_pos = ZERO;
 
-    mlx_progress_obj->setTotalProgress(data.size());
-    mlx_progress_obj->setCurrentProgress(current_array_pos);
+    this->mlx_progress()->setTotalProgress(data.size());
+    this->mlx_progress()->setCurrentProgress(current_array_pos);
 
     while (current_address < end_address) {
         auto block_size = end_address - current_address;
@@ -519,7 +519,7 @@ int CMlxLoaderCommand::write_memory(uint8_t nad,
         current_address += rcv_block_size.value();
         current_array_pos += rcv_block_size.value();
 
-        mlx_progress_obj->setCurrentProgress(current_array_pos);
+        this->mlx_progress()->setCurrentProgress(current_array_pos);
     }
     return SUCCESS;
 }
