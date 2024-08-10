@@ -66,27 +66,6 @@ namespace utilities {
     std::vector < uint8_t > generateVectorFromHexData(intelhex::hex_data& hex_data,
                                                       uint32_t start_addr,
                                                       size_t length);
-
-    /**
-     * @brief Atomic variable to store the current progress number.
-     *
-     * This atomic variable tracks the current progress of an ongoing operation.
-     */
-    extern std::atomic < uint32_t > atomicCurrentProgress;
-
-    /**
-     * @brief Atomic variable to store the total progress.
-     *
-     * This atomic variable holds the total progress value for an ongoing operation.
-     */
-    extern std::atomic < uint32_t > atomicTotalProgress;
-
-    /**
-     * @brief Atomic variable to store the step information.
-     *
-     * This atomic variable is used to store and retrieve the current step information c-string.
-     */
-    extern std::atomic < const char* > atomicStepInfo;
 };  // namespace utilities
 
 #endif  // UTILITIES_HPP_
