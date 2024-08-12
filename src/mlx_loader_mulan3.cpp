@@ -26,17 +26,19 @@
 #include <string>
 #include <cstdint>
 
-#include "error_handler.hpp"
 #include "mlx_loader_mulan3.hpp"
+#include "error_handler.hpp"
 #include "crc.hpp"
 #include "constants.hpp"
 #include "utilities.hpp"
+#include "mlx_progress.hpp"
 
 using constants::ZERO;
 using constants::ONE;
 
-CMlxLoaderMulan3::CMlxLoaderMulan3(std::shared_ptr < CMlxLoaderCommand > command_obj) :
-    CMlxLoaderMulanBase(std::move(command_obj)) {}
+CMlxLoaderMulan3::CMlxLoaderMulan3(std::shared_ptr < CMlxLoaderCommand > command_obj,
+                                   std::shared_ptr < IMlxProgress > mlx_progress_obj) :
+    CMlxLoaderMulanBase(std::move(command_obj), std::move(mlx_progress_obj)) {}
 
 const MlxChip * CMlxLoaderMulan3::get_mulan_chip(const std::string& identifier) const {
     return ::get_mulan3_chip(identifier);
@@ -80,6 +82,7 @@ int CMlxLoaderMulan3::write_flash(uint8_t nad,
 
     std::vector < uint8_t > content = utilities::generateVectorFromHexData(hex_data, start_addr, length);
 
+    this->mlx_progress()->update(0, 0, "writing memory", 10, 100);
     return this->command()->write_flash(nad, flash->start, content, flash->page, flash->write_time);
 }
 
@@ -89,6 +92,7 @@ int CMlxLoaderMulan3::write_prog_keys(uint8_t nad) const {
         return constants::FAILURE;
     }
 
+    this->mlx_progress()->update(0, 0, "transferring programming keys", 0, 10);
     const std::vector < uint8_t > prog_keys_u8 = {0xD8, 0x52, 0x26, 0x20, 0x01, 0x54};
     return this->command()->write_ram(nad,
                                       this->mlxchip->bootloaders.lin_loader->addr_flash_keys,

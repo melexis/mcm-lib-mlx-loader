@@ -24,15 +24,21 @@
 
 #include <memory>
 #include <vector>
+#include <cstdint>
+#include <utility>
 
 #include "i_mlx_loader_base.hpp"
 #include "mlx_loader_command.hpp"
 #include "mlx_chips.hpp"
+#include "mlx_progress.hpp"
 
 class CMlxLoaderBase: public IMlxLoaderBase {
  public:
     /** constructor */
-    explicit CMlxLoaderBase(std::shared_ptr < CMlxLoaderCommand > command_obj);
+    CMlxLoaderBase(std::shared_ptr < CMlxLoaderCommand > command_obj,
+                   std::shared_ptr < IMlxProgress > mlx_progress_obj);
+    explicit CMlxLoaderBase(std::shared_ptr < CMlxLoaderCommand > command_obj) :
+        CMlxLoaderBase(std::move(command_obj), nullptr) { }
 
     /** destructor */
     virtual ~CMlxLoaderBase() = default;
@@ -184,8 +190,24 @@ class CMlxLoaderBase: public IMlxLoaderBase {
     bool has_write_data_lin_direct_response {};
     bool has_write_data_fast_direct_response {};
 
+    /** Retrieve a pointer to the current IMlxProgress object.
+     *
+     * This method returns a raw pointer to the IMlxProgress object managed by
+     * the `mlx_progress_obj` shared pointer. If the shared pointer is null,
+     * it returns `nullptr`.
+     *
+     * @return A pointer to the IMlxProgress object, or `nullptr` if none is set.
+     */
+    IMlxProgress* mlx_progress(void) const {
+        if (this->mlx_progress_obj) {
+            return this->mlx_progress_obj.get();
+        }
+        return nullptr;
+    }
+
  private:
     std::shared_ptr < CMlxLoaderCommand > cmd_obj {};
+    std::shared_ptr < IMlxProgress > mlx_progress_obj {};
 };
 
 #endif  // MLX_LOADER_BASE_HPP_

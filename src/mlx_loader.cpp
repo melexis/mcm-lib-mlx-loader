@@ -37,8 +37,8 @@ using constants::FAILURE;
 using constants::SUCCESS;
 
 CMlxLoader::CMlxLoader(std::shared_ptr < CLinProtocol > lin_obj, std::shared_ptr < CFastProtocol > fast_obj,
-                       std::shared_ptr < IMlxProgress >
-                       mlx_progress_obj) : mlx_progress_obj(std::move(mlx_progress_obj)) {
+                       std::shared_ptr < IMlxProgress > mlx_progress_obj) :
+    mlx_progress_obj(std::move(mlx_progress_obj)) {
     this->tl_obj = std::make_shared < CMlxLoaderTransportLayer > (lin_obj, fast_obj);
     this->cmd_obj = std::make_shared < CMlxLoaderCommand > (this->tl_obj, this->mlx_progress_obj);
 
@@ -86,16 +86,16 @@ int CMlxLoader::setup(uint8_t nad,
 
     switch (platform) {
         case mlx::LoaderPlatform::camcu:
-            this->ldr_obj = std::make_unique < CMlxLoaderCamcu > (this->cmd_obj);
+            this->ldr_obj = std::make_unique < CMlxLoaderCamcu > (this->cmd_obj, this->mlx_progress_obj);
             break;
         case mlx::LoaderPlatform::mulan2:
             this->ldr_obj = std::make_unique < CMlxLoaderMulan2 > (this->cmd_obj, this->mlx_progress_obj);
             break;
         case mlx::LoaderPlatform::mulan3:
-            this->ldr_obj = std::make_unique < CMlxLoaderMulan3 > (this->cmd_obj);
+            this->ldr_obj = std::make_unique < CMlxLoaderMulan3 > (this->cmd_obj, this->mlx_progress_obj);
             break;
         case mlx::LoaderPlatform::mlx812xy:
-            this->ldr_obj = std::make_unique < CMlxLoader812xy > (this->cmd_obj);
+            this->ldr_obj = std::make_unique < CMlxLoader812xy > (this->cmd_obj, this->mlx_progress_obj);
             break;
         default:
             // Nothing

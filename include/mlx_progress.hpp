@@ -3,7 +3,7 @@
  * @brief Module for managing progress tracking.
  * @internal
  *
- * @copyright (C) 2021-2024 Melexis N.V.
+ * @copyright (C) 2024 Melexis N.V.
  *
  * Melexis N.V. is supplying this code for use with Melexis N.V. processor based microcontrollers only.
  *
@@ -18,9 +18,7 @@
  */
 
 #pragma once
-#include <cstdint>
-#include <atomic>
-#include <string>
+#include <mutex>
 
 /**
  * @brief Interface for managing progress tracking.
@@ -31,163 +29,114 @@
  */
 class IMlxProgress {
  public:
-    /**
-     * @brief Default constructor.
-     */
+    /** Default constructor. */
     IMlxProgress() = default;
 
-    /**
-     * @brief Virtual destructor.
-     */
+    /** Virtual destructor. */
     virtual ~IMlxProgress() = default;
 
-    /**
-     * @brief Set the total amount of progress.
-     *
-     * @param total The total progress value.
-     */
-    virtual void setTotalProgress(uint32_t total) = 0;
+    /** Reset the progress indicators. */
+    virtual void reset(void) = 0;
 
-    /**
-     * @brief Set the current progress value.
+    /** Update the progress indicators.
      *
-     * @param current The current progress value.
+     * @args  current  current step.
+     * @args  total  total number of steps needed.
+     * @args  info  string describing current step.
+     * @args  range_min  step percentage minimum value.
+     * @args  range_max  step percentage maximum value.
      */
-    virtual void setCurrentProgress(uint32_t current) = 0;
+    virtual void update(int current,
+                        int total = -1,
+                        const char * info = nullptr,
+                        int8_t range_min = -1,
+                        int8_t range_max = -1) = 0;
 
-    /**
-     * @brief Set information about the current step.
+    /** Get the progress indicators.
      *
-     * @param info A c-string describing the current step.
+     * @args  progress  current action progress indication [%].
+     * @args  info  string describing current step.
      */
-    virtual void setStepInfo(const char* info) = 0;
-
-    /**
-     * @brief Get the total amount of progress.
-     *
-     * @return The total progress value.
-     */
-    virtual uint32_t getTotalProgress(void) = 0;
-
-    /**
-     * @brief Get the current progress value.
-     *
-     * @return The current progress value.
-     */
-    virtual uint32_t getCurrentProgress(void) = 0;
-
-    /**
-     * @brief Get information about the current step.
-     *
-     * @return A c-string describing the current step.
-     */
-    virtual const char* getStepInfo(void) = 0;
+    virtual void get(char * progress, const char ** info) = 0;
 };
 
-/**
- * @brief Concrete implementation of the IMlxProgress interface using atomic variables.
+/** Implementation of the IMlxProgress interface.
  *
  * This class provides a thread-safe implementation of the progress tracking interface
  * by using atomic variables to store the total progress, current progress, and step information.
  */
 class MlxProgress: public IMlxProgress {
  public:
-    /**
-     * @brief Default constructor.
-     */
-    MlxProgress() = default;
+    /** Constructor. */
+    MlxProgress() {
+        this->reset();
+    }
 
-    /**
-     * @brief Virtual destructor.
-     */
+    /** Destructor. */
     ~MlxProgress() override = default;
 
-    /**
-     * @brief Set the total amount of progress.
-     *
-     * This method sets the total progress value in a thread-safe manner.
-     *
-     * @param total The total progress value.
-     */
-    void setTotalProgress(uint32_t total) override {
-        atomicTotalProgress.store(total);
+    /** Reset the progress indicators. */
+    void reset(void) {
+        this->update(0, 0, "", 0, 100);
     }
 
-    /**
-     * @brief Set the current progress value.
+    /** Update the progress indicators.
      *
-     * This method sets the current progress value in a thread-safe manner.
-     *
-     * @param current The current progress value.
+     * @args  current  current step.
+     * @args  total  total number of steps needed.
+     * @args  info  string describing current step.
+     * @args  range_min  step percentage minimum value.
+     * @args  range_max  step percentage maximum value.
      */
-    void setCurrentProgress(uint32_t current) override {
-        atomicCurrentProgress.store(current);
+    void update(int current, int total, const char * info, int8_t range_min, int8_t range_max) {
+        progress_mtx.lock();
+        this->current_progress = current;
+        if (total >= 0) {
+            this->total_progress = total;
+        }
+        if (info != nullptr) {
+            this->step_info = info;
+        }
+        if (range_min >= 0) {
+            this->range_min = range_min;
+        }
+        if (range_max >= 0) {
+            this->range_max = range_max;
+        }
+        progress_mtx.unlock();
     }
 
-    /**
-     * @brief Set information about the current step.
+    /** Get the progress indicators.
      *
-     * This method sets the current step information in a thread-safe manner.
-     *
-     * @param info A c-string describing the current step.
+     * @args  progress  current action progress indication [%].
+     * @args  info  string describing current step.
      */
-    void setStepInfo(const char* info) override {
-        atomicStepInfo.store(info);
-    }
-
-    /**
-     * @brief Get the total amount of progress.
-     *
-     * This method retrieves the total progress value in a thread-safe manner.
-     *
-     * @return The total progress value.
-     */
-    uint32_t getTotalProgress(void) override {
-        return atomicTotalProgress.load();
-    }
-
-    /**
-     * @brief Get the current progress value.
-     *
-     * This method retrieves the current progress value in a thread-safe manner.
-     *
-     * @return The current progress value.
-     */
-    uint32_t getCurrentProgress(void) override {
-        return atomicCurrentProgress.load();
-    }
-
-    /**
-     * @brief Get information about the current step.
-     *
-     * This method retrieves the current step information in a thread-safe manner.
-     *
-     * @return A c-string describing the current step.
-     */
-    const char* getStepInfo(void) override {
-        return atomicStepInfo.load();
+    void get(char * progress, const char ** info) {
+        progress_mtx.lock();
+        if (progress != nullptr) {
+            if (this->total_progress > 0) {
+                double percentage = static_cast < double > (this->current_progress) / this->total_progress;
+                if ((this->range_max - this->range_min) > 0) {
+                    *progress = static_cast < char > (this->range_min +
+                                                      ((this->range_max - this->range_min) * percentage));
+                } else {
+                    *progress = static_cast < char > (percentage);
+                }
+            } else {
+                *progress = -1;
+            }
+        }
+        if (info != nullptr) {
+            *info = this->step_info;
+        }
+        progress_mtx.unlock();
     }
 
  private:
-    /**
-     * @brief Atomic variable to store the current progress value.
-     *
-     * This atomic variable tracks the current progress of an ongoing operation.
-     */
-    std::atomic < uint32_t > atomicCurrentProgress {0};
-
-    /**
-     * @brief Atomic variable to store the total progress value.
-     *
-     * This atomic variable holds the total progress value for an ongoing operation.
-     */
-    std::atomic < uint32_t > atomicTotalProgress {0};
-
-    /**
-     * @brief Atomic variable to store the step information.
-     *
-     * This atomic variable is used to store and retrieve the current step information
-     * as a const char*.
-     */
-    std::atomic < const char* > atomicStepInfo {""};
+    std::mutex progress_mtx;
+    uint32_t current_progress;
+    uint32_t total_progress;
+    const char* step_info;
+    int8_t range_min;
+    int8_t range_max;
 };

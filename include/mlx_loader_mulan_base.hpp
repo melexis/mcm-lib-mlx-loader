@@ -26,13 +26,18 @@
 #include <vector>
 #include <string>
 #include <cstdint>
+#include <utility>
 
+#include "mlx_progress.hpp"
 #include "mlx_loader_base.hpp"
 
 class CMlxLoaderMulanBase: public CMlxLoaderBase {
  public:
     /** constructor */
-    explicit CMlxLoaderMulanBase(std::shared_ptr < CMlxLoaderCommand > command_obj);
+    CMlxLoaderMulanBase(std::shared_ptr < CMlxLoaderCommand > command_obj,
+                        std::shared_ptr < IMlxProgress > mlx_progress_obj);
+    explicit CMlxLoaderMulanBase(std::shared_ptr < CMlxLoaderCommand > command_obj) :
+        CMlxLoaderMulanBase(std::move(command_obj), nullptr) { }
 
     /** function to get the mulan2 or mulan3 chip description class
      *

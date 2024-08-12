@@ -18,21 +18,24 @@
  *
  * @details implementations of the Melexis loader 812xy class.
  */
+
 #include <utility>
 #include <memory>
 #include <vector>
 
-#include "error_handler.hpp"
 #include "mlx_loader_812xy.hpp"
-#include "constants.hpp"
+#include "error_handler.hpp"
 #include "crc.hpp"
+#include "constants.hpp"
 #include "utilities.hpp"
+#include "mlx_progress.hpp"
 
 using constants::FAILURE;
 using constants::SUCCESS;
 
-CMlxLoader812xy::CMlxLoader812xy(std::shared_ptr < CMlxLoaderCommand > command_obj) :
-    CMlxLoaderBase(std::move(command_obj)) {}
+CMlxLoader812xy::CMlxLoader812xy(std::shared_ptr < CMlxLoaderCommand > command_obj,
+                                 std::shared_ptr < IMlxProgress > mlx_progress_obj) :
+    CMlxLoaderBase(std::move(command_obj), std::move(mlx_progress_obj)) {}
 
 const MlxChip * CMlxLoader812xy::get_812xy_chip(const std::string& identifier) const {
     return ::get_812xy_chip("MLX81206A04");
@@ -99,6 +102,7 @@ int CMlxLoader812xy::write_flash(uint8_t nad,
         return ret;
     }
     // write flash
+    this->mlx_progress()->update(0, 0, "writing memory", 0, 100);
     return this->command()->write_flash(nad, start_addr, content, flash->page, flash->write_time);
 }
 
@@ -170,5 +174,6 @@ int CMlxLoader812xy::write_nvmemory(uint8_t nad,
     }
 
     auto delay = static_cast < uint16_t > (nv_memory->write_time);
+    this->mlx_progress()->update(0, 0, "writing memory", 0, 100);
     return this->command()->write_eeprom(nad, start_addr, data, nv_memory->page, delay);
 }
