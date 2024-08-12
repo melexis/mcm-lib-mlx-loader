@@ -45,8 +45,10 @@ using constants::MASK_0x0FFD;
 using constants::MASK_0x0FFF;
 using constants::MASK_0xFFFFF;
 
-CMlxLoaderCommand::CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer > transport_obj) :
+CMlxLoaderCommand::CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer > transport_obj,
+                                     std::shared_ptr < IMlxProgress > mlx_progress_obj) :
     tl_obj(std::move(transport_obj)),
+    mlx_progress_obj(std::move(mlx_progress_obj)),
     has_write_data_lin_direct_response(false),
     has_write_data_fast_direct_response(false) {}
 
@@ -132,7 +134,8 @@ int CMlxLoaderCommand::restart(uint8_t nad, uint8_t new_state) const {
     return this->transport_layer()->switch_physical_layer(mlx::loader_pl_t::lin);
 }
 
-int CMlxLoaderCommand::exit_prog_mode(uint8_t nad, uint16_t delay, std::optional < uint8_t >& rloader_state) const {
+int CMlxLoaderCommand::exit_prog_mode(uint8_t nad, uint16_t delay,
+                                      std::optional < uint8_t >& rloader_state) const {
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_EXIT};
     std::vector < uint8_t > rcv;
 
@@ -177,7 +180,8 @@ int CMlxLoaderCommand::set_key(uint8_t nad, const std::vector < uint8_t >& unloc
     return this->transport_layer()->ld_send_message(nad, snd.data(), snd.size(), true);
 }
 
-int CMlxLoaderCommand::switch_to_fast_protocol(uint8_t nad, uint32_t& rfast_baud, uint8_t& rloader_state) const {
+int CMlxLoaderCommand::switch_to_fast_protocol(uint8_t nad, uint32_t& rfast_baud,
+                                               uint8_t& rloader_state) const {
     if (this->transport_layer() == nullptr) {
         set_last_error(ERR_MLX_LOADER_TL_OBJECT_EXPECTED);
         return FAILURE;
@@ -433,6 +437,11 @@ int CMlxLoaderCommand::write_memory(uint8_t nad,
                                     uint32_t block,
                                     uint16_t delay,
                                     MemoryType memorytyp) const {
+    if (this->mlx_progress() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_PROGRESS_OBJECT_EXPECTED);
+        return FAILURE;
+    }
+
     if (auto ret = check_address_range(address, 0U, memorytyp, MemoryOperation::write); ret < 0) {
         return ret;
     }
@@ -448,8 +457,7 @@ int CMlxLoaderCommand::write_memory(uint8_t nad,
     uint32_t current_address = address;
     uint32_t current_array_pos = ZERO;
 
-    utilities::atomicTotalProgress.store(data.size());
-    utilities::atomicCurrentProgress.store(current_array_pos);
+    this->mlx_progress()->update(current_array_pos, data.size());
 
     while (current_address < end_address) {
         auto block_size = end_address - current_address;
@@ -509,7 +517,7 @@ int CMlxLoaderCommand::write_memory(uint8_t nad,
 
         current_address += rcv_block_size.value();
         current_array_pos += rcv_block_size.value();
-        utilities::atomicCurrentProgress.store(current_array_pos);
+        this->mlx_progress()->update(current_array_pos);
     }
     return SUCCESS;
 }
@@ -555,8 +563,11 @@ int CMlxLoaderCommand::read_memory(uint8_t nad, uint32_t address, uint16_t lengt
     return SUCCESS;
 }
 
-int CMlxLoaderCommand::write_ram(uint8_t nad, uint32_t address
-                                 , const std::vector < uint8_t >& data, uint32_t block, uint16_t delay) const {
+int CMlxLoaderCommand::write_ram(uint8_t nad,
+                                 uint32_t address,
+                                 const std::vector < uint8_t >& data,
+                                 uint32_t block,
+                                 uint16_t delay) const {
     return write_memory(nad, address, data, block, delay, MemoryType::Ram);
 }
 
@@ -591,7 +602,10 @@ int CMlxLoaderCommand::execute_ram(uint8_t nad, uint32_t address, uint8_t& rload
     return SUCCESS;
 }
 
-int CMlxLoaderCommand::exist_table(uint8_t nad, uint8_t table, uint8_t& rloader_state, uint16_t& rtable_length) const {
+int CMlxLoaderCommand::exist_table(uint8_t nad,
+                                   uint8_t table,
+                                   uint8_t& rloader_state,
+                                   uint16_t& rtable_length) const {
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_EXIST_TABLE};
     std::back_inserter(snd) = table;
 

@@ -18,6 +18,7 @@
  *
  * @details implementations of the Melexis loader mulan2 class.
  */
+
 #include <utility>
 #include <algorithm>
 #include <memory>
@@ -27,17 +28,19 @@
 #include <chrono>
 #include <thread>
 
-#include "error_handler.hpp"
 #include "mlx_loader_mulan2.hpp"
+#include "error_handler.hpp"
 #include "crc.hpp"
 #include "constants.hpp"
 #include "utilities.hpp"
+#include "mlx_progress.hpp"
 
 using constants::ZERO;
 using constants::ONE;
 
-CMlxLoaderMulan2::CMlxLoaderMulan2(std::shared_ptr < CMlxLoaderCommand > command_obj) :
-    CMlxLoaderMulanBase(std::move(command_obj)) {}
+CMlxLoaderMulan2::CMlxLoaderMulan2(std::shared_ptr < CMlxLoaderCommand > command_obj,
+                                   std::shared_ptr < IMlxProgress > mlx_progress_obj) :
+    CMlxLoaderMulanBase(std::move(command_obj), std::move(mlx_progress_obj)) {}
 
 const MlxChip * CMlxLoaderMulan2::get_mulan_chip(const std::string& identifier) const {
     return ::get_mulan2_chip("generic");
@@ -62,6 +65,11 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
 
     if (this->command() == nullptr) {
         set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
+        return constants::FAILURE;
+    }
+
+    if (this->mlx_progress() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_PROGRESS_OBJECT_EXPECTED);
         return constants::FAILURE;
     }
 
@@ -114,7 +122,7 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
         switch (rloader_state.value()) {
             case 0: {
                 // switch to loader state 1 by disabling user program
-                utilities::atomicStepInfo.store("");
+                this->mlx_progress()->update(0, 0, "", 0, 5);
                 const std::vector < uint8_t > content = {0x01, 0x00};
                 if (auto ret =
                         this->command()->write_flash(nad, ADR_DISABLE_USER_PRG, content, flash->page,
@@ -127,7 +135,7 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
 
             case 1: {
                 // write upper half of the Flash with LoaderB content
-                utilities::atomicStepInfo.store("writing loader");
+                this->mlx_progress()->update(0, 0, "writing loader", 5, 35);
                 if (auto ret =
                         this->command()->write_flash(nad, ulStartPos, ldr_flash_block1, flash->page, flash->write_time);
                     ret < 0) {
@@ -138,7 +146,7 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
 
             case 2: {
                 // write lower half of the Flash with app content
-                utilities::atomicStepInfo.store("writing app stage1");
+                this->mlx_progress()->update(0, 0, "writing app stage1", 35, 65);
                 if (auto ret =
                         this->command()->write_flash(nad, flash->start, app_flash_block1, flash->page,
                                                      flash->write_time);
@@ -147,7 +155,7 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
                 }
 
                 // write vectors page
-                utilities::atomicStepInfo.store("writing vector");
+                this->mlx_progress()->update(0, 0, "writing vector", 65, 70);
                 if (auto ret =
                         this->command()->write_flash(nad, CMlxLoaderMulan2::ADR_VECTOR_START, app_vector, flash->page,
                                                      flash->write_time);
@@ -159,7 +167,7 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
 
             case 3: {
                 // write upper half of the Flash with app content
-                utilities::atomicStepInfo.store("writing app stage2");
+                this->mlx_progress()->update(0, 0, "writing app stage2", 70, 100);
                 if (auto ret =
                         this->command()->write_flash(nad, ulStartPos, app_flash_block2, flash->page, flash->write_time);
                     ret < 0) {

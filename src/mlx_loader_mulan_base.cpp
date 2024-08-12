@@ -28,15 +28,17 @@
 
 #include "mlx_loader_mulan_base.hpp"
 #include "error_handler.hpp"
-#include "constants.hpp"
 #include "crc.hpp"
+#include "constants.hpp"
 #include "utilities.hpp"
+#include "mlx_progress.hpp"
 
 using constants::ZERO;
 using constants::ONE;
 
-CMlxLoaderMulanBase::CMlxLoaderMulanBase(std::shared_ptr < CMlxLoaderCommand > command_obj) :
-    CMlxLoaderBase(std::move(command_obj)) {}
+CMlxLoaderMulanBase::CMlxLoaderMulanBase(std::shared_ptr < CMlxLoaderCommand > command_obj,
+                                         std::shared_ptr < IMlxProgress > mlx_progress_obj) :
+    CMlxLoaderBase(std::move(command_obj), std::move(mlx_progress_obj)) { }
 
 int CMlxLoaderMulanBase::setup(uint8_t nad,
                                const std::vector < uint8_t >& enter_prog_resp,

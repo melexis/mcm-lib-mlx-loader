@@ -26,9 +26,11 @@
 #include <memory>
 #include <vector>
 #include <optional>
+#include <utility>
 
 #include "mlx_loader_transport_layer.hpp"
 #include "constants.hpp"
+#include "mlx_progress.hpp"
 
 class CMlxLoaderCommand {
  public:
@@ -47,7 +49,10 @@ class CMlxLoaderCommand {
     };
 
     /** constructor */
-    explicit CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer > transport_obj);
+    CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer > transport_obj,
+                      std::shared_ptr < IMlxProgress > mlx_progress_obj);
+    explicit CMlxLoaderCommand(std::shared_ptr < CMlxLoaderTransportLayer > transport_obj) :
+        CMlxLoaderCommand(std::move(transport_obj), nullptr) { }
 
     /** destructor */
     virtual ~CMlxLoaderCommand() = default;
@@ -435,6 +440,31 @@ class CMlxLoaderCommand {
      * @retval  std::shared_ptr < CMlxLoaderTransportLayer >
      */
     std::shared_ptr < CMlxLoaderTransportLayer > tl_obj {};
+
+    /**
+     * @brief Retrieves a pointer to the current IMlxProgress object.
+     *
+     * This method returns a raw pointer to the IMlxProgress object managed by
+     * the `mlx_progress_obj` shared pointer. If the shared pointer is null,
+     * it returns `nullptr`.
+     *
+     * @return A pointer to the IMlxProgress object, or `nullptr` if none is set.
+     */
+    IMlxProgress* mlx_progress(void) const {
+        if (this->mlx_progress_obj) {
+            return this->mlx_progress_obj.get();
+        }
+        return nullptr;
+    }
+
+    /**
+     * @brief Shared pointer to an IMlxProgress instance.
+     *
+     * This shared pointer manages the lifecycle of an IMlxProgress instance.
+     * It ensures that the progress tracking object is shared and properly
+     * cleaned up when no longer in use.
+     */
+    std::shared_ptr < IMlxProgress > mlx_progress_obj {};
 
     bool has_write_data_lin_direct_response {};
     bool has_write_data_fast_direct_response {};

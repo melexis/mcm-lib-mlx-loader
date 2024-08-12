@@ -27,12 +27,14 @@
 #include "mlx_loader_base.hpp"
 #include "constants.hpp"
 #include "utilities.hpp"
+#include "mlx_progress.hpp"
 
 using constants::FAILURE;
 using constants::SUCCESS;
 
-CMlxLoaderBase::CMlxLoaderBase(std::shared_ptr < CMlxLoaderCommand > command_obj) :
-    cmd_obj(std::move(command_obj)) { }
+CMlxLoaderBase::CMlxLoaderBase(std::shared_ptr < CMlxLoaderCommand > command_obj,
+                               std::shared_ptr < IMlxProgress > mlx_progress_obj) :
+    cmd_obj(std::move(command_obj)), mlx_progress_obj(std::move(mlx_progress_obj)) { }
 
 int CMlxLoaderBase::teardown(uint8_t nad) {
     int ret = constants::SUCCESS;

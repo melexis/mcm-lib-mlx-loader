@@ -26,13 +26,18 @@
 #include <vector>
 #include <string>
 #include <cstdint>
+#include <utility>
 
+#include "mlx_progress.hpp"
 #include "mlx_loader_base.hpp"
 
 class CMlxLoader812xy: public CMlxLoaderBase {
  public:
     /** constructor */
-    explicit CMlxLoader812xy(std::shared_ptr < CMlxLoaderCommand > command_obj);
+    CMlxLoader812xy(std::shared_ptr < CMlxLoaderCommand > command_obj,
+                    std::shared_ptr < IMlxProgress > mlx_progress_obj);
+    explicit CMlxLoader812xy(std::shared_ptr < CMlxLoaderCommand > command_obj) :
+        CMlxLoader812xy(std::move(command_obj), nullptr) { }
 
     /** function to get the 812xy chip description class
      *
