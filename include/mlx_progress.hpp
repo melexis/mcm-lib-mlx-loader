@@ -57,7 +57,7 @@ class IMlxProgress {
      * @args  progress  current action progress indication [%].
      * @args  info  string describing current step.
      */
-    virtual void get(char * progress, const char ** info) = 0;
+    virtual void get(int8_t * progress, const char ** info) = 0;
 };
 
 /** Implementation of the IMlxProgress interface.
@@ -111,7 +111,7 @@ class MlxProgress: public IMlxProgress {
      * @args  progress  current action progress indication [%].
      * @args  info  string describing current step.
      */
-    void get(char * progress, const char ** info) {
+    void get(int8_t * progress, const char ** info) {
         progress_mtx.lock();
         if (progress != nullptr) {
             if (this->total_progress > 0) {

@@ -112,11 +112,14 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad,
     constexpr uint16_t usLength = 0;
 
     if (erasesize == flash->length) {
+        this->mlx_progress()->update(0, 0, "erase entire flash", 10, 15);
         if (auto ret = this->command()->erase_entire_flash(nad, flash->erase_time, rloader_state); ret < 0) {
             return ret;
         }
     } else {
+        this->mlx_progress()->update(0, length, "erase flash", 10, 15);
         for (unsigned i = 0; i < length / erasesize; ++i) {
+            this->mlx_progress()->update(erasesize * i);
             if (auto ret = this->command()->erase_flash(nad,
                                                         start_addr + (erasesize * i),
                                                         usLength,
@@ -129,7 +132,7 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad,
 
     std::vector < uint8_t > content = utilities::generateVectorFromHexData(hex_data, start_addr, length);
 
-    this->mlx_progress()->update(0, 0, "writing memory", 10, 100);
+    this->mlx_progress()->update(0, 0, "writing memory", 15, 100);
     return this->command()->write_flash(nad, start_addr, content, flash->write_unit, flash->write_time);
 }
 
@@ -203,7 +206,7 @@ int CMlxLoaderCamcu::write_nvmemory(uint8_t nad,
     }
 
     auto delay = static_cast < uint16_t > (nv_memory->write_time);
-    this->mlx_progress()->update(0, 0, "writing memory", 10, 100);
+    this->mlx_progress()->update(0, 0, "writing memory", 15, 100);
     return this->command()->write_eeprom(nad, start_addr, data, nv_memory->page, delay);
 }
 
