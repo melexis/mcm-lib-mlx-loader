@@ -77,7 +77,7 @@ class MlxProgress: public IMlxProgress {
 
     /** Reset the progress indicators. */
     void reset(void) {
-        this->update(0, 0, "", 0, 100);
+        this->update(0, 1, "", 0, 100);
     }
 
     /** Update the progress indicators.
