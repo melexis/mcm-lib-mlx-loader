@@ -28,7 +28,7 @@
 namespace utilities {
     int load_hex_file(const std::string& pathname, intelhex::hex_data& rhex_file) {
         struct stat buffer;
-        if (stat(pathname.c_str(), &buffer) == 0) {
+        if ((stat(pathname.c_str(), &buffer) == 0) && (S_ISREG(buffer.st_mode))) {
             rhex_file.clear();
             rhex_file.load(pathname);
             rhex_file.compact();
