@@ -225,6 +225,12 @@ int CMlxLoaderCamcu::write_prog_keys(uint8_t nad) const {
         set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
         return FAILURE;
     }
+
+    if (this->mlx_progress() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_PROGRESS_OBJECT_EXPECTED);
+        return constants::FAILURE;
+    }
+
     std::vector < uint8_t > prog_keys_u8;
     std::for_each(this->mlxchip->bootloaders.lin_loader->prog_keys.begin(),
                   this->mlxchip->bootloaders.lin_loader->prog_keys.end(),
