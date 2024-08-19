@@ -134,9 +134,9 @@ class MlxProgress: public IMlxProgress {
 
  private:
     std::mutex progress_mtx;
-    uint32_t current_progress;
-    uint32_t total_progress;
-    const char* step_info;
-    int8_t range_min;
-    int8_t range_max;
+    uint32_t current_progress {};
+    uint32_t total_progress {};
+    const char* step_info {};
+    int8_t range_min {};
+    int8_t range_max {};
 };

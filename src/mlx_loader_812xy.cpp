@@ -161,6 +161,11 @@ int CMlxLoader812xy::write_nvmemory(uint8_t nad,
         return FAILURE;
     }
 
+    if (this->mlx_progress() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_PROGRESS_OBJECT_EXPECTED);
+        return FAILURE;
+    }
+
     const NvMemory* nv_memory = this->mlxchip->memories.nv_memory;
     if (start_addr < nv_memory->start) {
         set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
