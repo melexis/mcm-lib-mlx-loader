@@ -92,6 +92,11 @@ int CMlxLoaderMulan3::write_prog_keys(uint8_t nad) const {
         return constants::FAILURE;
     }
 
+    if (this->mlx_progress() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_PROGRESS_OBJECT_EXPECTED);
+        return constants::FAILURE;
+    }
+
     this->mlx_progress()->update(0, 0, "transferring programming keys", 0, 10);
     const std::vector < uint8_t > prog_keys_u8 = {0xD8, 0x52, 0x26, 0x20, 0x01, 0x54};
     return this->command()->write_ram(nad,
