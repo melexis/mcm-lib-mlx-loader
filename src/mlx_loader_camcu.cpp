@@ -90,6 +90,11 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad,
         return FAILURE;
     }
 
+    if (this->mlx_progress() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_PROGRESS_OBJECT_EXPECTED);
+        return constants::FAILURE;
+    }
+
     const Flash* flash = this->mlxchip->memories.flash;
     if (auto ret = check_flash_ranges(hex_data, flash->start, flash->length); ret < 0) {
         return ret;
@@ -185,6 +190,11 @@ int CMlxLoaderCamcu::write_nvmemory(uint8_t nad,
         return FAILURE;
     }
 
+    if (this->mlx_progress() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_PROGRESS_OBJECT_EXPECTED);
+        return constants::FAILURE;
+    }
+
     const NvMemory* nv_memory = this->mlxchip->memories.nv_memory;
     if (start_addr < nv_memory->start) {
         set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
@@ -215,6 +225,12 @@ int CMlxLoaderCamcu::write_prog_keys(uint8_t nad) const {
         set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
         return FAILURE;
     }
+
+    if (this->mlx_progress() == nullptr) {
+        set_last_error(ERR_MLX_LOADER_PROGRESS_OBJECT_EXPECTED);
+        return constants::FAILURE;
+    }
+
     std::vector < uint8_t > prog_keys_u8;
     std::for_each(this->mlxchip->bootloaders.lin_loader->prog_keys.begin(),
                   this->mlxchip->bootloaders.lin_loader->prog_keys.end(),
