@@ -77,7 +77,7 @@ std::map < int, const char * > error_code_map = {
 
     {ERR_MDNS_FAILED_TO_GET_NETWORK_ADAPTER_ADDR, "Failed to get network adapter addresses"},
     {ERR_MDNS_FAILED_TO_OPEN_SOCKET, "Failed to open any client sockets"},
-    {ERR_MDNS_FUNCTION_ALREADY_RUNNING ,"Function already running"},
+    {ERR_MDNS_FUNCTION_ALREADY_RUNNING, "Function already running"},
     {ERR_MDNS_FAILED_INIT_WINSOCK, "Failed to initialize WinSock"},
     {ERR_GET_HOST_NAME, "Failed get host name"}
 };
