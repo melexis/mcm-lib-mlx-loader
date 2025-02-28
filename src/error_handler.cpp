@@ -79,7 +79,14 @@ std::map < int, const char * > error_code_map = {
     {ERR_MDNS_FAILED_TO_OPEN_SOCKET, "Failed to open any client sockets"},
     {ERR_MDNS_FUNCTION_ALREADY_RUNNING, "Function already running"},
     {ERR_MDNS_FAILED_INIT_WINSOCK, "Failed to initialize WinSock"},
-    {ERR_GET_HOST_NAME, "Failed get host name"}
+    {ERR_GET_HOST_NAME, "Failed get host name"},
+
+    {ERR_MLBU_UNEXPECTED_RESPONSE_PTR, "Unexpected response pointer"},
+    {ERR_MLBU_UNEXPECTED_RESPONSE_LENGTH, "Unexpected response length"},
+    {ERR_MLBU_INV_SRC_DATA_POINTER, "Invalid source data pointer"},
+    {ERR_MLBU_INV_SRC_DATA_LENGTH, "Invalid source data length"},
+    {ERR_MLBU_INV_SLV_ADDR, "Invalid slave address"},
+    {ERR_MLBU_INV_BUS_STATUS, "Invalid bus status"},
 };
 
 std::map < int, const char * > mum_error_code_map = {
