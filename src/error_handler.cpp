@@ -87,6 +87,8 @@ std::map < int, const char * > error_code_map = {
     {ERR_MLBU_INV_SRC_DATA_LENGTH, "Invalid source data length"},
     {ERR_MLBU_INV_SLV_ADDR, "Invalid slave address"},
     {ERR_MLBU_INV_BUS_STATUS, "Invalid bus status"},
+    {ERR_MLBU_INV_DST_DATA_LENGTH, "Invalid destination data length"},
+    {ERR_MLBU_INV_DST_DATA_POINTER, "Invalid destination data pointer"},
 };
 
 std::map < int, const char * > mum_error_code_map = {
