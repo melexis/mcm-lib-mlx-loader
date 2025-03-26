@@ -89,6 +89,8 @@ std::map < int, const char * > error_code_map = {
     {ERR_MLBU_INV_BUS_STATUS, "Invalid bus status"},
     {ERR_MLBU_INV_DST_DATA_LENGTH, "Invalid destination data length"},
     {ERR_MLBU_INV_DST_DATA_POINTER, "Invalid destination data pointer"},
+    {ERR_MLBU_UNEXPECTED_MELIBU_VERSION, "Unexpected Melibu version"},
+    {ERR_MLBU_UNEXPECTED_MELIBU_BAUDRATE, "Unexpected Melibu baudrate"}
 };
 
 std::map < int, const char * > mum_error_code_map = {
