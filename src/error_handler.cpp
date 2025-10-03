@@ -40,7 +40,7 @@ std::map < int, const char * > error_code_map = {
     {ERR_COMM_INCORRECT_COMMAND, "Incorrect command in MUM response"},
     {ERR_COMM_INCORRECT_SUBCOMMAND, "Incorrect subcommand in MUM response"},
     {ERR_COMM_INV_VERSION, "Unable to recognize MUM version"},
-    {ERR_COMM_NOT_SUPPORTED, "Connected MUM does not support this request"},
+    {ERR_COMM_NOT_SUPPORTED, "Connected MUM does not support this request, please try upgrading it"},
     {ERR_BTL_FILE_NOT_FOUND, "File not found"},
     {ERR_BTL_FILE_NOT_LOADED, "File not loaded"},
     {ERR_BTL_CHIP_NOT_SUPPORTED, "Chip is currently not supported"},
