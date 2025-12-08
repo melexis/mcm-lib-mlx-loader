@@ -111,7 +111,7 @@ std::map < int, const char * > comm_error_code_map = {
     {0, "operation was successful"},
     {1, "collision was detected"},
     {2, "stopbit error was detected"},
-    {3, "timeout occured during receiving"},
+    {3, "timeout occurred during receiving"},
     {4, "checksum error was detected"},
     {5, "bus driving error"},
     {10, "incorrect response frame id was received"},
