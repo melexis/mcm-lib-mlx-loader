@@ -231,9 +231,13 @@ int CMlxLoaderCamcu::write_prog_keys(uint8_t nad) const {
         return constants::FAILURE;
     }
 
+    if (this->mlxchip->bootloaders.lin_loader->prog_keys == nullptr) {
+        return constants::SUCCESS;
+    }
+
     std::vector < uint8_t > prog_keys_u8;
-    std::for_each(this->mlxchip->bootloaders.lin_loader->prog_keys.begin(),
-                  this->mlxchip->bootloaders.lin_loader->prog_keys.end(),
+    std::for_each(this->mlxchip->bootloaders.lin_loader->prog_keys->begin(),
+                  this->mlxchip->bootloaders.lin_loader->prog_keys->end(),
                   [&](uint16_t element) {
         /* prog keys are little endian, other comm is big */
         prog_keys_u8.push_back((uint8_t)((element >> 0) & MASK_0XFF));
