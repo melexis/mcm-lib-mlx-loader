@@ -20,6 +20,9 @@
  */
 
 #include <algorithm>
+#include <string>
+#include <iostream>
+#include <vector>
 
 #include "utilities.hpp"
 #include "./error_handler.hpp"

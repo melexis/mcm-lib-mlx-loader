@@ -25,6 +25,8 @@
 #include <algorithm>
 #include <iostream>
 #include <iomanip>
+#include <memory>
+#include <vector>
 
 #include "error_handler.hpp"
 #include "mlx_loader_command.hpp"
