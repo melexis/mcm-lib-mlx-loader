@@ -19,8 +19,9 @@
  * @details implementations of the Melexis loader 812xy class.
  */
 
-#include <utility>
 #include <memory>
+#include <string>
+#include <utility>
 #include <vector>
 
 #include "mlx_loader_812xy.hpp"

@@ -19,6 +19,11 @@
  * @details implementations of the Melexis loader class.
  */
 #include <cstdint>
+#ifdef DEBUG
+#include <iostream>
+#endif
+#include <memory>
+#include <string>
 #include <utility>
 #include <vector>
 

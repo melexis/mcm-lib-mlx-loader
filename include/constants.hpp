@@ -20,6 +20,7 @@
  */
 
 #pragma once
+
 namespace mlx {
     enum class LoaderPlatform {
         unknown,
