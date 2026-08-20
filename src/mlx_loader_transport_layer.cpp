@@ -120,7 +120,7 @@ int CMlxLoaderTransportLayer::ld_send_message(uint8_t nad,
 
     if (this->current_pl == mlx::loader_pl_t::lin) {
         retval = this->lin_phy()->send_diagnostic_request(nad, this->lin_baud, this->lin_delay_seg, data, data_length);
-    } else if ((this->current_pl == mlx::loader_pl_t::fast) && (this->fast_phy() != nullptr)) {
+    } else if (this->current_pl == mlx::loader_pl_t::fast) {
         /* fast protocol has no SID */
         retval = this->fast_phy()->send_message(false, expect_response, &data[1], data_length - 1);
     } else {
@@ -149,7 +149,7 @@ int CMlxLoaderTransportLayer::ld_receive_message(uint8_t nad, uint8_t ** resp_da
                                                               this->lin_baud,
                                                               this->lin_delay_seg,
                                                               resp_data);
-    } else if ((this->current_pl == mlx::loader_pl_t::fast) && (this->fast_phy() != nullptr)) {
+    } else if (this->current_pl == mlx::loader_pl_t::fast) {
         uint8_t * response = nullptr;
         retval = this->fast_phy()->receive_message(&response);
         if (response != nullptr) {
