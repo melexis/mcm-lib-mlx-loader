@@ -41,7 +41,7 @@ class CMlxLoaderBase: public IMlxLoaderBase {
         CMlxLoaderBase(std::move(command_obj), nullptr) { }
 
     /** destructor */
-    virtual ~CMlxLoaderBase() override = default;
+    ~CMlxLoaderBase() override = default;
 
     /** teardown the bootloader
      *
