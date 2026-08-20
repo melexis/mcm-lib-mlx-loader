@@ -236,8 +236,8 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
             // switch back to fast protocol
             if (expected_phy == mlx::loader_pl_t::fast) {
                 uint32_t rfast_baud = this->command()->transport_layer()->get_fast_baudrate();
-                uint8_t rloader_state {};
-                this->command()->switch_to_fast_protocol(nad, rfast_baud, rloader_state);
+                uint8_t ldr_state {};
+                this->command()->switch_to_fast_protocol(nad, rfast_baud, ldr_state);
             }
         }
     }
