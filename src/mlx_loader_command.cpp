@@ -255,6 +255,7 @@ int CMlxLoaderCommand::erase_flash(uint8_t nad
     }
 
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_ERASE_FLASH};
+    // cppcheck-suppress knownConditionTrueFalse
     if (auto ret = set_adr_length(snd, address, length, MemoryType::Flash, MemoryOperation::erase); ret < 0) {
         return ret;
     }
@@ -584,6 +585,7 @@ int CMlxLoaderCommand::execute_ram(uint8_t nad, uint32_t address, uint8_t& rload
     }
 
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_EXECUTE_RAM};
+    // cppcheck-suppress knownConditionTrueFalse
     if (auto ret = set_adr_length(snd, address, ZERO, MemoryType::Ram, MemoryOperation::execute); ret < 0) {
         return ret;
     }
