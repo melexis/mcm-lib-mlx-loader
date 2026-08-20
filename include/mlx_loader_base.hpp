@@ -41,7 +41,7 @@ class CMlxLoaderBase: public IMlxLoaderBase {
         CMlxLoaderBase(std::move(command_obj), nullptr) { }
 
     /** destructor */
-    virtual ~CMlxLoaderBase() = default;
+    virtual ~CMlxLoaderBase() override = default;
 
     /** teardown the bootloader
      *
@@ -60,7 +60,7 @@ class CMlxLoaderBase: public IMlxLoaderBase {
      * @retval  >=0  operation was successful.
      * @retval  -1  otherwise.
      */
-    int unlock_device(uint8_t nad, const std::vector < uint8_t >& unlock_key);
+    int unlock_device(uint8_t nad, const std::vector < uint8_t >& unlock_key) override;
 
     /** Verify the flash content of a chip
      *
