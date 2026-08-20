@@ -96,7 +96,7 @@ int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& hex_data) cons
         chip_content.insert(chip_content.end(), rcontent.begin(), rcontent.end());
     }
 
-    if (!std::equal(hex_content.begin(), hex_content.end(), chip_content.begin(), chip_content.end())) {
+    if (hex_content != chip_content) {
 #ifdef DEBUG
         utilities::printVectorDiff(hex_content, chip_content);
 #endif
@@ -142,7 +142,7 @@ int CMlxLoaderBase::verify_nvmemory(uint8_t nad, uint32_t start_addr, const std:
         return ret;
     }
 
-    if (!std::equal(data.begin(), data.end(), rnvmemory_content.begin(), rnvmemory_content.end())) {
+    if (data != rnvmemory_content) {
 #ifdef DEBUG
         utilities::printVectorDiff(data, rnvmemory_content);
 #endif
