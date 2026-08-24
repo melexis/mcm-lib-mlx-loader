@@ -121,6 +121,10 @@ int CMlxLoaderTransportLayer::ld_send_message(uint8_t nad,
     } else if (this->current_pl == mlx::loader_pl_t::fast) {
         if (this->fast_phy() == nullptr) {
             set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
+        } else if (data_length < 1) {
+            set_last_error(ERR_INV_DATA_LENGTH);
+        } else if (data == nullptr) {
+            set_last_error(ERR_INV_POINTER);
         } else {
             /* fast protocol has no SID */
             retval = this->fast_phy()->send_message(false, expect_response, &data[1], data_length - 1);
