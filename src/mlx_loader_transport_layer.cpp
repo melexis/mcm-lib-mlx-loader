@@ -106,23 +106,25 @@ int CMlxLoaderTransportLayer::ld_send_message(uint8_t nad,
                                               const uint8_t * data,
                                               size_t data_length,
                                               bool expect_response) {
-    if (this->lin_phy() == nullptr) {
-        set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
-        return constants::FAILURE;
-    }
-
-    if (this->fast_phy() == nullptr) {
-        set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
-        return constants::FAILURE;
-    }
-
     int retval = -1;
 
     if (this->current_pl == mlx::loader_pl_t::lin) {
-        retval = this->lin_phy()->send_diagnostic_request(nad, this->lin_baud, this->lin_delay_seg, data, data_length);
+        if (this->lin_phy() == nullptr) {
+            set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
+        } else {
+            retval = this->lin_phy()->send_diagnostic_request(nad,
+                                                              this->lin_baud,
+                                                              this->lin_delay_seg,
+                                                              data,
+                                                              data_length);
+        }
     } else if (this->current_pl == mlx::loader_pl_t::fast) {
-        /* fast protocol has no SID */
-        retval = this->fast_phy()->send_message(false, expect_response, &data[1], data_length - 1);
+        if (this->fast_phy() == nullptr) {
+            set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
+        } else {
+            /* fast protocol has no SID */
+            retval = this->fast_phy()->send_message(false, expect_response, &data[1], data_length - 1);
+        }
     } else {
         set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
     }
@@ -131,48 +133,46 @@ int CMlxLoaderTransportLayer::ld_send_message(uint8_t nad,
 }
 
 int CMlxLoaderTransportLayer::ld_receive_message(uint8_t nad, uint8_t ** resp_data) {
-    if (this->lin_phy() == nullptr) {
-        set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
-        return constants::FAILURE;
-    }
-
-    if (this->fast_phy() == nullptr) {
-        set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
-        return constants::FAILURE;
-    }
-
     int retval = -1;
 
     if (this->current_pl == mlx::loader_pl_t::lin) {
-        uint8_t nad_copy = nad;
-        retval = this->lin_phy()->receive_diagnostic_response(&nad_copy,
-                                                              this->lin_baud,
-                                                              this->lin_delay_seg,
-                                                              resp_data);
+        if (this->lin_phy() == nullptr) {
+            set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
+        } else {
+            uint8_t nad_copy = nad;
+            retval = this->lin_phy()->receive_diagnostic_response(&nad_copy,
+                                                                  this->lin_baud,
+                                                                  this->lin_delay_seg,
+                                                                  resp_data);
+        }
     } else if (this->current_pl == mlx::loader_pl_t::fast) {
-        uint8_t * response = nullptr;
-        retval = this->fast_phy()->receive_message(&response);
-        if (response != nullptr) {
-            if ((retval >= 0) && (resp_data != nullptr)) {
-                uint8_t * message = nullptr;
-                message = new(std::nothrow) uint8_t[retval + 1] {};
-                if (message != nullptr) {
-                    if ((retval == 2) && ((response[0] & 0x80) != 0)) {
-                        /* an error is being reported */
-                        message[0] = 0x7F;
+        if (this->fast_phy() == nullptr) {
+            set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
+        } else {
+            uint8_t * response = nullptr;
+            retval = this->fast_phy()->receive_message(&response);
+            if (response != nullptr) {
+                if ((retval >= 0) && (resp_data != nullptr)) {
+                    uint8_t * message = nullptr;
+                    message = new(std::nothrow) uint8_t[retval + 1] {};
+                    if (message != nullptr) {
+                        if ((retval == 2) && ((response[0] & 0x80) != 0)) {
+                            /* an error is being reported */
+                            message[0] = 0x7F;
+                        } else {
+                            /* a normal response */
+                            message[0] = 0xF4;
+                        }
+                        memcpy(&message[1], response, retval);
+                        *resp_data = message;
+                        retval += 1;
                     } else {
-                        /* a normal response */
-                        message[0] = 0xF4;
+                        retval = -1;
+                        set_last_error(ERR_BUFF_ALLOC_FAILED);
                     }
-                    memcpy(&message[1], response, retval);
-                    *resp_data = message;
-                    retval += 1;
-                } else {
-                    retval = -1;
-                    set_last_error(ERR_BUFF_ALLOC_FAILED);
                 }
+                delete[] response;
             }
-            delete[] response;
         }
     } else {
         set_last_error(ERR_BTL_PHY_NOT_AVAILABLE);
