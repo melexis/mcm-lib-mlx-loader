@@ -18,6 +18,7 @@
  *
  * @details declarations of Common utility function.
  */
+
 #ifndef UTILITIES_HPP_
 #define UTILITIES_HPP_
 

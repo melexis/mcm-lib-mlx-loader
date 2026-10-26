@@ -19,6 +19,11 @@
  * @details implementations of the Melexis loader class.
  */
 #include <cstdint>
+#ifdef DEBUG
+#include <iostream>
+#endif
+#include <memory>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -111,9 +116,9 @@ int CMlxLoader::setup(uint8_t nad,
         return ret;
     }
 
-    uint32_t rfast_baud = this->transport_layer()->get_fast_baudrate();
-    uint8_t rloader_state {};
     if (lin_device.protocol_typ == mlx::loader_pl_t::fast) {
+        uint32_t rfast_baud = this->transport_layer()->get_fast_baudrate();
+        uint8_t rloader_state {};
         this->command()->switch_to_fast_protocol(lin_device.nad, rfast_baud, rloader_state);
     }
 

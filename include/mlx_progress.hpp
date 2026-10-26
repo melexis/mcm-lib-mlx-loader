@@ -76,7 +76,7 @@ class MlxProgress: public IMlxProgress {
     ~MlxProgress() override = default;
 
     /** Reset the progress indicators. */
-    void reset(void) {
+    void reset(void) override {
         this->update(0, 0, "", 0, 100);
     }
 
@@ -88,7 +88,7 @@ class MlxProgress: public IMlxProgress {
      * @args  range_min  step percentage minimum value.
      * @args  range_max  step percentage maximum value.
      */
-    void update(int current, int total, const char * info, int8_t range_min, int8_t range_max) {
+    void update(int current, int total, const char * info, int8_t range_min, int8_t range_max) override {
         progress_mtx.lock();
         this->current_progress = current;
         if (total >= 0) {
@@ -111,7 +111,7 @@ class MlxProgress: public IMlxProgress {
      * @args  progress  current action progress indication [%].
      * @args  info  string describing current step.
      */
-    void get(int8_t * progress, const char ** info) {
+    void get(int8_t * progress, const char ** info) override {
         progress_mtx.lock();
         if (progress != nullptr) {
             if (this->total_progress > 0) {
