@@ -19,7 +19,7 @@
  *
  * @endinternal
  *
- * @ingroup library
+ * @ingroup lib_mlx_loader
  *
  * @details declarations of the Melexis loader camcu class.
  */

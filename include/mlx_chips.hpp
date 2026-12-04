@@ -18,6 +18,8 @@
  * limitations under the License.
  *
  * @endinternal
+ *
+ * @ingroup lib_mlx_loader
  */
 #pragma once
 
