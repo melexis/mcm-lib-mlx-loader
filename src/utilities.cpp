@@ -3,14 +3,19 @@
  * @brief Common utility function
  * @internal
  *
- * @copyright (C) 2024 Melexis N.V.
+ * @copyright (C) 2024-2026 Melexis N.V.
  *
- * Melexis N.V. is supplying this code for use with Melexis N.V. processor based microcontrollers only.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- * THIS SOFTWARE IS PROVIDED "AS IS".  NO WARRANTIES, WHETHER EXPRESS, IMPLIED OR STATUTORY,
- * INCLUDING, BUT NOT LIMITED TO, IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
- * A PARTICULAR PURPOSE APPLY TO THIS SOFTWARE.  MELEXIS N.V. SHALL NOT IN ANY CIRCUMSTANCES,
- * BE LIABLE FOR SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, FOR ANY REASON WHATSOEVER.
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  * @endinternal
  *
@@ -25,11 +30,17 @@
 #include <vector>
 
 #include "utilities.hpp"
-#include "./error_handler.hpp"
+#include "error_handler.hpp"
 #include "constants.hpp"
 
 namespace utilities {
     int load_hex_file(const std::string& pathname, intelhex::hex_data& rhex_file) {
+#ifdef ESP_PLATFORM
+        (void)pathname;
+        (void)rhex_file;
+        set_last_error(ERR_BTL_FILE_NOT_FOUND);
+        return constants::FAILURE;
+#else
         struct stat buffer;
         if ((stat(pathname.c_str(), &buffer) == 0) && (S_ISREG(buffer.st_mode))) {
             rhex_file.clear();
@@ -40,6 +51,7 @@ namespace utilities {
             return constants::FAILURE;
         }
         return constants::SUCCESS;
+#endif
     }
 
     void printVectorDiff(const std::vector < uint8_t >& v1, const std::vector < uint8_t >& v2) {
@@ -76,6 +88,14 @@ namespace utilities {
                                                       uint32_t start_addr,
                                                       size_t length) {
         constexpr uint8_t FILL_PATTERN = 0xFF;
+#ifdef ESP_PLATFORM
+        std::vector < uint8_t > content(length, FILL_PATTERN);
+        if ((hex_data.container() != nullptr) && (length > 0u)) {
+            intelhex_setFillPattern(FILL_PATTERN);
+            (void)intelhex_getFilled(hex_data.container(), start_addr, content.data(), length);
+        }
+        return content;
+#else
         std::vector < uint8_t > content(length);
         std::generate(content.begin(), content.end(), [&, index = 0]() mutable {
             uint32_t addr = start_addr + index;
@@ -88,5 +108,6 @@ namespace utilities {
             }
         });
         return content;
+#endif
     }
 };  // namespace utilities
