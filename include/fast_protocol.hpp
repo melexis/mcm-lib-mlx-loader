@@ -29,7 +29,7 @@
 #include <cstring>
 #include <new>
 
-#include "error_handler.hpp"
+#include "mlx_loader_err.hpp"
 #include "fast_err.h"
 #include "fast_tl.h"
 #include "rmt_fast.h"

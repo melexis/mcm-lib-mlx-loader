@@ -33,7 +33,7 @@
 #include <memory>
 #include <vector>
 
-#include "error_handler.hpp"
+#include "mlx_loader_err.hpp"
 #include "mlx_loader_command.hpp"
 #include "constants.hpp"
 #include "utilities.hpp"

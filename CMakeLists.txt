@@ -1,5 +1,5 @@
 idf_component_register(
-    SRCS "src/error_handler.cpp"
+    SRCS "src/mlx_loader_err.cpp"
          "src/mlx_loader.cpp"
          "src/mlx_loader_812xy.cpp"
          "src/mlx_loader_base.cpp"

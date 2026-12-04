@@ -28,7 +28,7 @@
 #include <vector>
 #include <algorithm>
 
-#include "error_handler.hpp"
+#include "mlx_loader_err.hpp"
 #include "mlx_loader_base.hpp"
 #include "constants.hpp"
 #include "utilities.hpp"

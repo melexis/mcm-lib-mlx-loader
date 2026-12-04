@@ -34,7 +34,7 @@
 
 #include "mlx_loader_transport_layer.hpp"
 #include "mlx_loader_command.hpp"
-#include "error_handler.hpp"
+#include "mlx_loader_err.hpp"
 #include "mlx_loader.hpp"
 #include "constants.hpp"
 #include "utilities.hpp"

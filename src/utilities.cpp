@@ -30,7 +30,7 @@
 #include <vector>
 
 #include "utilities.hpp"
-#include "error_handler.hpp"
+#include "mlx_loader_err.hpp"
 #include "constants.hpp"
 
 namespace utilities {

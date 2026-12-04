@@ -28,7 +28,7 @@
 #include <cstring>
 #include <new>
 
-#include "error_handler.hpp"
+#include "mlx_loader_err.hpp"
 #include "lin_err.h"
 #include "lin_master.h"
 #include "lin_tl.h"

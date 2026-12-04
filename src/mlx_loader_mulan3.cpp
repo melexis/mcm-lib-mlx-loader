@@ -32,7 +32,7 @@
 #include <cstdint>
 
 #include "mlx_loader_mulan3.hpp"
-#include "error_handler.hpp"
+#include "mlx_loader_err.hpp"
 #include "crc.hpp"
 #include "constants.hpp"
 #include "utilities.hpp"

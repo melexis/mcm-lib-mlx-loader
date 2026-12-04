@@ -30,7 +30,7 @@
 #include <vector>
 
 #include "mlx_loader_812xy.hpp"
-#include "error_handler.hpp"
+#include "mlx_loader_err.hpp"
 #include "crc.hpp"
 #include "constants.hpp"
 #include "utilities.hpp"
