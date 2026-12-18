@@ -364,6 +364,14 @@ class CMlxLoaderCommand {
         return nullptr;
     }
 
+    void set_write_data_lin_direct_response(bool value) {
+        this->has_write_data_lin_direct_response = value;
+    }
+
+    void set_write_data_fast_direct_response(bool value) {
+        this->has_write_data_fast_direct_response = value;
+    }
+
  private:
     /** converts bigendian to uint16 little endian
      * @param[in]  data  pointer to rcv data

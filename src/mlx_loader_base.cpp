@@ -278,7 +278,9 @@ int CMlxLoaderBase::check_flash_ranges(const intelhex::hex_data& hex_data, const
 void CMlxLoaderBase::start_length_adjustment(uint32_t& rstart_addr, uint32_t& rlength, const uint32_t flash_start,
                                              const uint32_t flash_length) const {
     if (rstart_addr < flash_start) {
+        uint32_t diff = flash_start - rstart_addr;
         rstart_addr = flash_start;
+        rlength = (rlength > diff) ? (rlength - diff) : 0u;
     }
 
     if (rlength > flash_length) {

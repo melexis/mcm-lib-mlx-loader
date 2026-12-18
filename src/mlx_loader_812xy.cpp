@@ -70,6 +70,8 @@ int CMlxLoader812xy::setup(uint8_t nad,
 
     this->has_write_data_lin_direct_response = this->mlxchip->bootloaders.lin_loader->write_data_lin_resp;
     this->has_write_data_fast_direct_response = this->mlxchip->bootloaders.lin_loader->write_data_fast_resp;
+    this->command()->set_write_data_lin_direct_response(this->has_write_data_lin_direct_response);
+    this->command()->set_write_data_fast_direct_response(this->has_write_data_fast_direct_response);
 
     return SUCCESS;
 }
