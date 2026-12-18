@@ -53,6 +53,15 @@ typedef enum mlxldr_action_e {
     MLXLDR_ACT_INVALID = 255            /**< invalid action */
 } mlxldr_action_t;                      /**< Melexis loader action type */
 
+/** Melexis loader platform types enum */
+typedef enum mlxldr_platform_e {
+    MLXLDR_PLTF_AUTO = 0,               /**< automatic platform detection */
+    MLXLDR_PLTF_MULAN2 = 1,             /**< Mulan2 platform */
+    MLXLDR_PLTF_MULAN3 = 2,             /**< Mulan3 platform */
+    MLXLDR_PLTF_CAMCU = 3,              /**< CAMCU platform */
+    MLXLDR_PLTF_812XY = 4               /**< MLX812xy platform */
+} mlxldr_platform_t;                    /**< Melexis loader platform type */
+
 /** Initialize the Melexis loader module */
 void mlxldr_init(void);
 
@@ -70,43 +79,43 @@ esp_err_t mlxldr_disable(void);
 
 /** Detect which chip is connected and read its project specific info
  *
- * @param[in]  manpow            enable manual power cycling.
  * @param[in]  nad               LIN slave node address.
  * @param[in]  lin_baudrate      LIN baudrate to use [bps].
  * @param[out] project_info      buffer to store project specific info words reported by the chip.
  * @param[in]  project_info_len  length of the project_info buffer [nr of uint16_t words].
  * @returns  >=0 number of uint16_t words read, or <0 error code.
  */
-int mlxldr_readChipInfo(bool manpow,
-                        uint8_t nad,
+int mlxldr_readChipInfo(uint8_t nad,
                         uint16_t lin_baudrate,
                         uint16_t *project_info,
                         size_t project_info_len);
 
 /** Perform a full programming/verification action to the connected chip
  *
- * @param[in]  manpow          enable manual power cycling.
  * @param[in]  nad             LIN slave node address.
  * @param[in]  lin_baudrate    LIN baudrate to be used during bootloader operations [bps].
  * @param[in]  fast_protocol   true to switch to FAST protocol after entering programming mode.
  * @param[in]  fast_baudrate   FAST baudrate to be used during bootloader operations [bps].
  * @param[in]  unlock_key      optional flash protection key bytes (NULL if not used).
  * @param[in]  unlock_key_len  length of unlock_key in bytes (0 if not used).
+ * @param[in]  platform        target hardware platform (or MLXLDR_PLTF_AUTO for auto-detection).
  * @param[in]  memory          memory type to perform action on.
  * @param[in]  action          action type to perform.
  * @param[in]  ihex            intel hex container to perform action with.
+ * @param[in]  ldr_ihex        optional loader intel hex container (for Mulan2 flash programming, NULL if not used).
  * @returns  0 on success, or <0 error code.
  */
-int mlxldr_doAction(bool manpow,
-                    uint8_t nad,
+int mlxldr_doAction(uint8_t nad,
                     uint16_t lin_baudrate,
                     bool fast_protocol,
                     uint32_t fast_baudrate,
                     const uint8_t *unlock_key,
                     size_t unlock_key_len,
+                    mlxldr_platform_t platform,
                     mlxldr_memory_t memory,
                     mlxldr_action_t action,
-                    ihexContainer_t *ihex);
+                    ihexContainer_t *ihex,
+                    ihexContainer_t *ldr_ihex);
 
 /** Get human-readable string for the last Melexis loader error
  *

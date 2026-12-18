@@ -256,19 +256,16 @@ const char *mlxldr_err_to_string(void) {
     return format_last_error();
 }
 
-int mlxldr_readChipInfo(bool manpow,
-                        uint8_t nad,
+int mlxldr_readChipInfo(uint8_t nad,
                         uint16_t lin_baudrate,
                         uint16_t *project_info,
                         size_t project_info_len) {
-    if (!manpow) {
-        if (mlxldr_chipPowered()) {
-            mlxldr_chipPower(false);
-            vTaskDelay(pdMS_TO_TICKS(100));
-        }
-        mlxldr_chipPower(true);
-        vTaskDelay(pdMS_TO_TICKS(50));
+    if (mlxldr_chipPowered()) {
+        mlxldr_chipPower(false);
+        vTaskDelay(pdMS_TO_TICKS(100));
     }
+    mlxldr_chipPower(true);
+    vTaskDelay(pdMS_TO_TICKS(50));
 
     auto lin_prot = std::make_shared<CLinProtocol>();
     auto fast_prot = std::make_shared<CFastProtocol>();
@@ -276,9 +273,7 @@ int mlxldr_readChipInfo(bool manpow,
     CMlxLoader loader(lin_prot, fast_prot, progress);
 
     if (loader.transport_layer()->set_lin_baudrate(lin_baudrate) < 0) {
-        if (!manpow) {
-            mlxldr_chipPower(false);
-        }
+        mlxldr_chipPower(false);
         return get_last_error();
     }
 
@@ -306,36 +301,32 @@ int mlxldr_readChipInfo(bool manpow,
 
     (void)loader.command()->restart(nad, 0xFFu);
     (void)mlxldr_disable();
-
-    if (!manpow) {
-        mlxldr_chipPower(false);
-    }
+    mlxldr_chipPower(false);
 
     return retval;
 }
 
-int mlxldr_doAction(bool manpow,
-                    uint8_t nad,
+int mlxldr_doAction(uint8_t nad,
                     uint16_t lin_baudrate,
                     bool fast_protocol,
                     uint32_t fast_baudrate,
                     const uint8_t *unlock_key,
                     size_t unlock_key_len,
+                    mlxldr_platform_t platform,
                     mlxldr_memory_t memory,
                     mlxldr_action_t action,
-                    ihexContainer_t *ihex) {
+                    ihexContainer_t *ihex,
+                    ihexContainer_t *ldr_ihex) {
     if (ihex == nullptr) {
         return set_last_error(ERR_BTL_FILE_NOT_LOADED);
     }
 
-    if (!manpow) {
-        if (mlxldr_chipPowered()) {
-            mlxldr_chipPower(false);
-            vTaskDelay(pdMS_TO_TICKS(100));
-        }
-        mlxldr_chipPower(true);
-        vTaskDelay(pdMS_TO_TICKS(50));
+    if (mlxldr_chipPowered()) {
+        mlxldr_chipPower(false);
+        vTaskDelay(pdMS_TO_TICKS(100));
     }
+    mlxldr_chipPower(true);
+    vTaskDelay(pdMS_TO_TICKS(50));
 
     auto lin_prot = std::make_shared<CLinProtocol>();
     auto fast_prot = std::make_shared<CFastProtocol>();
@@ -352,16 +343,39 @@ int mlxldr_doAction(bool manpow,
         key_vec.assign(unlock_key, unlock_key + unlock_key_len);
     }
 
+    mlx::LoaderPlatform cpp_platform = mlx::LoaderPlatform::unknown;
+    switch (platform) {
+        case MLXLDR_PLTF_MULAN2:
+            cpp_platform = mlx::LoaderPlatform::mulan2;
+            break;
+        case MLXLDR_PLTF_MULAN3:
+            cpp_platform = mlx::LoaderPlatform::mulan3;
+            break;
+        case MLXLDR_PLTF_CAMCU:
+            cpp_platform = mlx::LoaderPlatform::camcu;
+            break;
+        case MLXLDR_PLTF_812XY:
+            cpp_platform = mlx::LoaderPlatform::mlx812xy;
+            break;
+        default:
+            cpp_platform = mlx::LoaderPlatform::unknown;
+            break;
+    }
+
     mlx::loader_pl_t pl = fast_protocol ? mlx::loader_pl_t::fast : mlx::loader_pl_t::lin;
     if (retval >= 0) {
-        retval = loader.setup(nad, key_vec, pl, mlx::LoaderPlatform::unknown);
+        retval = loader.setup(nad, key_vec, pl, cpp_platform);
     }
 
     if (retval >= 0) {
         intelhex::hex_data hexdata(ihex, false);
+        std::unique_ptr<intelhex::hex_data> ldr_hexdata;
+        if (ldr_ihex != nullptr) {
+            ldr_hexdata = std::make_unique<intelhex::hex_data>(ldr_ihex, false);
+        }
         if (memory == MLXLDR_MEM_FLASH) {
             if (action == MLXLDR_ACT_PROGRAM) {
-                retval = loader.write_flash(hexdata);
+                retval = loader.write_flash(hexdata, ldr_hexdata.get());
             } else if (action == MLXLDR_ACT_VERIFY) {
                 retval = loader.verify_flash(hexdata);
             } else if (action == MLXLDR_ACT_VERIFY_CRC) {
@@ -384,10 +398,7 @@ int mlxldr_doAction(bool manpow,
 
     (void)loader.teardown();
     (void)mlxldr_disable();
-
-    if (!manpow) {
-        mlxldr_chipPower(false);
-    }
+    mlxldr_chipPower(false);
 
     if (retval < 0) {
         retval = get_last_error();
