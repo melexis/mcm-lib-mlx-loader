@@ -83,6 +83,9 @@ int CMlxLoaderTransportLayer::switch_physical_layer(mlx::loader_pl_t new_pl) {
     switch (new_pl) {
         case mlx::loader_pl_t::lin:
             if (this->lin_phy() != nullptr) {
+                if (this->fast_phy() != nullptr) {
+                    (void)this->fast_phy()->teardown();
+                }
                 this->current_pl = mlx::loader_pl_t::lin;
                 this->lin_phy()->setup();
                 retval = 0;
@@ -92,6 +95,9 @@ int CMlxLoaderTransportLayer::switch_physical_layer(mlx::loader_pl_t new_pl) {
             break;
         case mlx::loader_pl_t::fast:
             if (this->fast_phy() != nullptr) {
+                if (this->lin_phy() != nullptr) {
+                    (void)this->lin_phy()->teardown();
+                }
                 this->current_pl = mlx::loader_pl_t::fast;
                 this->fast_phy()->setup();
                 retval = 0;
