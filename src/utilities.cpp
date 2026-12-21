@@ -38,8 +38,7 @@ namespace utilities {
 #ifdef ESP_PLATFORM
         (void)pathname;
         (void)rhex_file;
-        set_last_error(ERR_BTL_FILE_NOT_FOUND);
-        return constants::FAILURE;
+        return ERR_BTL_FILE_NOT_FOUND;
 #else
         struct stat buffer;
         if ((stat(pathname.c_str(), &buffer) == 0) && (S_ISREG(buffer.st_mode))) {
@@ -47,8 +46,7 @@ namespace utilities {
             rhex_file.load(pathname);
             rhex_file.compact();
         } else {
-            set_last_error(ERR_BTL_FILE_NOT_FOUND);
-            return constants::FAILURE;
+            return ERR_BTL_FILE_NOT_FOUND;
         }
         return constants::SUCCESS;
 #endif

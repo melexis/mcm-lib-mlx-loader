@@ -33,6 +33,7 @@
 #include "esp_err.h"
 
 #include "intelhex.h"
+#include "mlx_loader_err.hpp"
 
 #ifdef __cplusplus
 extern "C" {
@@ -116,12 +117,6 @@ int mlxldr_doAction(uint8_t nad,
                     mlxldr_action_t action,
                     ihexContainer_t *ihex,
                     ihexContainer_t *ldr_ihex);
-
-/** Get human-readable string for the last Melexis loader error
- *
- * @returns  pointer to error description string.
- */
-const char *mlxldr_err_to_string(void);
 
 /** Library callout to en/disable the chip power
  *

@@ -51,8 +51,7 @@ int CMlxLoaderCamcu::setup(uint8_t nad,
                            const std::vector < uint8_t >& enter_prog_resp,
                            const std::vector < uint8_t >& unlock_key) {
     if (enter_prog_resp.size() < sizeof(uint16_t)) {
-        set_last_error(ERR_MLX_LOADER_LENGTH_INCORRECT);
-        return FAILURE;
+        return ERR_MLX_LOADER_LENGTH_INCORRECT;
     }
 
     uint16_t project_id {};
@@ -61,13 +60,11 @@ int CMlxLoaderCamcu::setup(uint8_t nad,
     this->mlxchip = ::get_camcu_chip(project_id);
 
     if (this->mlxchip == nullptr) {
-        set_last_error(ERR_BTL_CHIP_NOT_SUPPORTED);
-        return FAILURE;
+        return ERR_BTL_CHIP_NOT_SUPPORTED;
     }
 
     if (this->mlxchip->bootloaders.lin_loader == nullptr) {
-        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
-        return FAILURE;
+        return ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL;
     }
 
     if (!unlock_key.empty()) {
@@ -90,18 +87,15 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad,
                                  intelhex::hex_data& hex_data,
                                  const intelhex::hex_data* ldr_hex) const {
     if (this->mlxchip == nullptr) {
-        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
-        return FAILURE;
+        return ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL;
     }
 
     if (this->command() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_CMD_OBJECT_EXPECTED;
     }
 
     if (this->mlx_progress() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_PROGRESS_OBJECT_EXPECTED);
-        return constants::FAILURE;
+        return ERR_MLX_LOADER_PROGRESS_OBJECT_EXPECTED;
     }
 
     const Flash* flash = this->mlxchip->memories.flash;
@@ -152,13 +146,11 @@ int CMlxLoaderCamcu::write_flash(uint8_t nad,
 
 int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_data) const {
     if (this->mlxchip == nullptr) {
-        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
-        return FAILURE;
+        return ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL;
     }
 
     if (this->command() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_CMD_OBJECT_EXPECTED;
     }
 
     const Flash* flash = this->mlxchip->memories.flash;
@@ -180,8 +172,7 @@ int CMlxLoaderCamcu::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_da
     uint16_t hex_crc = Crc::calc_16_bit_crc(content.data(), content.size(), 0xFFFFu);
 
     if (hex_crc != rcrc_value) {
-        set_last_error(ERR_BTL_VERIFICATION_FAILED);
-        return FAILURE;
+        return ERR_BTL_VERIFICATION_FAILED;
     }
     return SUCCESS;
 }
@@ -190,30 +181,25 @@ int CMlxLoaderCamcu::write_nvmemory(uint8_t nad,
                                     uint32_t start_addr,
                                     const std::vector < uint8_t >& data) const {
     if (this->mlxchip == nullptr) {
-        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
-        return FAILURE;
+        return ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL;
     }
 
     if (this->command() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_CMD_OBJECT_EXPECTED;
     }
 
     if (this->mlx_progress() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_PROGRESS_OBJECT_EXPECTED);
-        return constants::FAILURE;
+        return ERR_MLX_LOADER_PROGRESS_OBJECT_EXPECTED;
     }
 
     const NvMemory* nv_memory = this->mlxchip->memories.nv_memory;
     if (start_addr < nv_memory->start) {
-        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
-        return FAILURE;
+        return ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM;
     }
 
     if ((start_addr + data.size()) >
         (nv_memory->start + nv_memory->length)) {
-        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
-        return FAILURE;
+        return ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM;
     }
 
     if (auto ret = page_aligned_check(start_addr, data.size(), nv_memory->start, nv_memory->page); ret < 0) {
@@ -231,13 +217,11 @@ int CMlxLoaderCamcu::write_nvmemory(uint8_t nad,
 
 int CMlxLoaderCamcu::write_prog_keys(uint8_t nad) const {
     if (this->command() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_CMD_OBJECT_EXPECTED;
     }
 
     if (this->mlx_progress() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_PROGRESS_OBJECT_EXPECTED);
-        return constants::FAILURE;
+        return ERR_MLX_LOADER_PROGRESS_OBJECT_EXPECTED;
     }
 
     if (this->mlxchip->bootloaders.lin_loader->prog_keys == nullptr) {

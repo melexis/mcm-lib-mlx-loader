@@ -1,6 +1,6 @@
 /**
  * @file
- * @brief Melexis loader error handler implementations.
+ * @brief Melexis loader error code module.
  * @internal
  *
  * @copyright (C) 2021-2026 Melexis N.V.
@@ -21,15 +21,20 @@
  *
  * @ingroup lib_mlx_loader
  *
- * @details Implementations of the Melexis loader error handler.
+ * @details Implementations of the Melexis loader error code module.
  */
-
-#include <map>
-#include <string>
+#include <cstddef>
+#include <cstdio>
 
 #include "mlx_loader_err.hpp"
 
-std::map < int, const char * > error_code_map = {
+#define ARRAY_SIZE(arr) (sizeof(arr) / sizeof((arr)[0]))
+
+static const struct {
+    int code;
+    const char *name;
+} mlxldr_error_codes_dict[] = {
+    {MLXLDR_OK, "operation was successful"},
     {ERR_UNKNOWN, "Unknown error message"},
     {ERR_INV_POINTER, "Invalid pointer provided"},
     {ERR_BUFF_ALLOC_FAILED, "Buffer allocation failed"},
@@ -71,28 +76,15 @@ std::map < int, const char * > error_code_map = {
     {ERR_MLX_LOADER_LDR_INVALID_START_ADDR, "Loader Hex file does not have valid start address"},
     {ERR_MLX_LOADER_LDR_INVALID_STATE, "Chip did not enter expected loader state"},
     {ERR_MLX_LOADER_PROGRESS_OBJECT_EXPECTED, "Progress tracking object has not been initialised"},
+    {ERR_MLX_LOADER_LIN_TL_ERROR, "LIN communication error"},
+    {ERR_MLX_LOADER_FAST_TL_ERROR, "FAST communication error"},
+    {ERR_MLX_LOADER_CHIP_REPORTED, "Chip reported errors"},
 };
 
-std::map < int, const char * > comm_error_code_map = {
-    {0, "operation was successful"},
-    {1, "collision was detected"},
-    {2, "stopbit error was detected"},
-    {3, "timeout occurred during receiving"},
-    {4, "checksum error was detected"},
-    {5, "bus driving error"},
-    {10, "incorrect response frame id was received"},
-    {11, "internal server error occurred during handling"},
-    {12, "unknown error"},
-    {0x81u, "tl error: an unexpected response was received (cf in sf)"},
-    {0x82u, "tl error: an invalid nad was received"},
-    {0x83u, "tl error: an invalid pci was received"},
-    {0x84u, "tl error: an invalid frame counter was received"},
-    {0x85u, "tl error: invalid data length"},
-    {0x86u, "tl error: internal error"},
-    {0x87u, "tl error: unknown error"},
-};
-
-std::map < int, const char * > mlx_loader_mlx16_error_code_map = {
+static const struct {
+    int code;
+    const char *name;
+} mlxldr_mlx16_error_codes_dict[] = {
     {0x0, "Request exceeds page size"},
     {0x1, "Table does not exist"},
     {0x2, "To many data frames received"},
@@ -108,7 +100,10 @@ std::map < int, const char * > mlx_loader_mlx16_error_code_map = {
     {0xF, "No error"},
 };
 
-std::map < int, const char * > mlx_loader_mlx4_error_code_map = {
+static const struct {
+    int code;
+    const char *name;
+} mlxldr_mlx4_error_codes_dict[] = {
     {0x0, "No error"},
     {0x1, "Bus short state has been detected"},
     {0x2, "LIN task crashed"},
@@ -125,67 +120,62 @@ std::map < int, const char * > mlx_loader_mlx4_error_code_map = {
     {0xF, "Wakeup pulse while entering in sleep state"},
 };
 
-const char unknown_err_message[] = "No error known";
-
-typedef struct error_data_s {
-    int last_error;
-    const char * error_string;
-    std::string var_error_msg;
-} error_data_t;
-
-error_data_t error_data = {
-    .last_error = 0,
-    .error_string = unknown_err_message,
-    .var_error_msg = unknown_err_message
-};
-
-int set_last_error(int code, const char * message) {
-    error_data.last_error = code;
-    error_data.error_string = message;
-    return error_data.last_error;
-}
-
-int set_last_error(int code) {
-    const char * message = unknown_err_message;
-    if (error_code_map.count(code)) {
-        message = error_code_map[code];
+static const char *lookup_error_name(int code) {
+    for (size_t i = 0; i < ARRAY_SIZE(mlxldr_error_codes_dict); ++i) {
+        if (mlxldr_error_codes_dict[i].code == code) {
+            return mlxldr_error_codes_dict[i].name;
+        }
     }
-    return set_last_error(code, message);
+    return "Unknown error";
 }
 
-int set_last_error_comm(int code) {
-    const char * message = unknown_err_message;
-    if (comm_error_code_map.count(code)) {
-        message = comm_error_code_map[code];
+static const char *lookup_mlx16_error_name(int code) {
+    for (size_t i = 0; i < ARRAY_SIZE(mlxldr_mlx16_error_codes_dict); ++i) {
+        if (mlxldr_mlx16_error_codes_dict[i].code == code) {
+            return mlxldr_mlx16_error_codes_dict[i].name;
+        }
     }
-    return set_last_error(ERR_COMM_LAYER_REPORTED - code, message);
+    return "Unknown error";
 }
 
-int set_last_error_mlx_loader_chip(int code) {
-    int mlx16_error = (code >> 4) & 0xF;
-    int mlx4_error = code & 0xF;
-    error_data.var_error_msg = "Chip reported errors: MLX16 - ";
+static const char *lookup_mlx4_error_name(int code) {
+    for (size_t i = 0; i < ARRAY_SIZE(mlxldr_mlx4_error_codes_dict); ++i) {
+        if (mlxldr_mlx4_error_codes_dict[i].code == code) {
+            return mlxldr_mlx4_error_codes_dict[i].name;
+        }
+    }
+    return "Unknown error";
+}
 
-    if (mlx_loader_mlx16_error_code_map.count(mlx16_error)) {
-        error_data.var_error_msg.append(mlx_loader_mlx16_error_code_map[mlx16_error]);
-    } else {
-        error_data.var_error_msg.append("Unknown error");
+extern "C" const char *mlxldr_err_to_string(int code) {
+    static char err_buf[160];
+
+    if ((code <= ERR_MLX_LOADER_LIN_TL_ERROR) && (code >= (ERR_MLX_LOADER_LIN_TL_ERROR - 0xFF))) {
+        lin_err_t lin_err = static_cast<lin_err_t>(code - ERR_MLX_LOADER_LIN_TL_ERROR);
+        (void)snprintf(err_buf, sizeof(err_buf), "%s: %s",
+                       lookup_error_name(ERR_MLX_LOADER_LIN_TL_ERROR),
+                       lin_err_to_string(lin_err));
+        return err_buf;
     }
 
-    error_data.var_error_msg.append("; MLX4 - ");
-    if (mlx_loader_mlx4_error_code_map.count(mlx4_error)) {
-        error_data.var_error_msg.append(mlx_loader_mlx4_error_code_map[mlx4_error]);
-    } else {
-        error_data.var_error_msg.append("Unknown error");
+    if ((code <= ERR_MLX_LOADER_FAST_TL_ERROR) && (code >= (ERR_MLX_LOADER_FAST_TL_ERROR - 0xFF))) {
+        fast_err_t fast_err = static_cast<fast_err_t>(code - ERR_MLX_LOADER_FAST_TL_ERROR);
+        (void)snprintf(err_buf, sizeof(err_buf), "%s: %s",
+                       lookup_error_name(ERR_MLX_LOADER_FAST_TL_ERROR),
+                       fast_err_to_string(fast_err));
+        return err_buf;
     }
 
-    return set_last_error(ERR_MLX_LOADER_CHIP_REPORTED - code, error_data.var_error_msg.c_str());
-}
+    if ((code <= ERR_MLX_LOADER_CHIP_REPORTED) && (code >= (ERR_MLX_LOADER_CHIP_REPORTED - 0xFF))) {
+        int chip_err = ERR_MLX_LOADER_CHIP_REPORTED - code;
+        int mlx16_error = (chip_err >> 4) & 0xF;
+        int mlx4_error = chip_err & 0xF;
+        (void)snprintf(err_buf, sizeof(err_buf), "%s: MLX16 - %s; MLX4 - %s",
+                       lookup_error_name(ERR_MLX_LOADER_CHIP_REPORTED),
+                       lookup_mlx16_error_name(mlx16_error),
+                       lookup_mlx4_error_name(mlx4_error));
+        return err_buf;
+    }
 
-int get_last_error(void) {
-    return error_data.last_error;
-}
-
-const char * format_last_error(void) {
-    return error_data.error_string;
+    return lookup_error_name(code);
 }

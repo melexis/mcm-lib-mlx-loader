@@ -41,13 +41,13 @@ class CFastProtocol {
 
     int setup(void) {
         if (rmt_fast_enable() != ESP_OK) {
-            return -1;
+            return ERR_BTL_PHY_NOT_AVAILABLE;
         }
         return this->set_baudrate(this->baudrate);
     }
 
     int teardown(void) {
-        return (rmt_fast_disable() == ESP_OK) ? 0 : -1;
+        return (rmt_fast_disable() == ESP_OK) ? 0 : ERR_BTL_PHY_NOT_AVAILABLE;
     }
 
     int set_baudrate(uint32_t value) {
@@ -56,12 +56,12 @@ class CFastProtocol {
             (void)rmt_fast_set_bitrate(value);
             return 0;
         }
-        return -1;
+        return ERR_VALUE_OUT_OF_RANGE;
     }
 
     int get_baudrate(uint32_t *value) const {
         if (value == nullptr) {
-            return -1;
+            return ERR_INV_POINTER;
         }
         *value = this->baudrate;
         return 0;
@@ -72,12 +72,12 @@ class CFastProtocol {
             this->delay_seg = value;
             return 0;
         }
-        return -1;
+        return ERR_VALUE_OUT_OF_RANGE;
     }
 
     int get_delay_seg(uint32_t *value) const {
         if (value == nullptr) {
-            return -1;
+            return ERR_INV_POINTER;
         }
         *value = this->delay_seg;
         return 0;
@@ -85,8 +85,7 @@ class CFastProtocol {
 
     int send_message(bool exit_fast, bool expect_response, const uint8_t *data, size_t data_length) {
         if (data == nullptr) {
-            set_last_error(ERR_INV_POINTER);
-            return -1;
+            return ERR_INV_POINTER;
         }
         fast_err_t res = fast_ld_send_message(data,
                                               data_length,
@@ -95,8 +94,7 @@ class CFastProtocol {
                                               exit_fast,
                                               expect_response);
         if (res != FAST_OK) {
-            set_last_error_comm(res);
-            return -1;
+            return mlxldr_err_fast_tl(res);
         }
         return 0;
     }
@@ -109,15 +107,13 @@ class CFastProtocol {
             if (c_data != nullptr) {
                 free(c_data);
             }
-            set_last_error_comm(res);
-            return -1;
+            return mlxldr_err_fast_tl(res);
         }
         if ((resp_data != nullptr) && (c_data != nullptr) && (c_len > 0u)) {
             uint8_t *retmsg = new(std::nothrow) uint8_t[c_len] {};
             if (retmsg == nullptr) {
                 free(c_data);
-                set_last_error(ERR_BUFF_ALLOC_FAILED);
-                return -1;
+                return ERR_BUFF_ALLOC_FAILED;
             }
             memcpy(retmsg, c_data, c_len);
             *resp_data = retmsg;
