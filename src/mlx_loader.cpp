@@ -45,9 +45,12 @@
 
 #ifdef ESP_PLATFORM
 #include "sdkconfig.h"
+#include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "mlx_loader.h"
+
+static const char *TAG = "mlx-ldr";
 #endif
 
 using constants::FAILURE;
@@ -248,6 +251,13 @@ int mlxldr_readChipInfo(uint8_t nad,
         mlxldr_chipPower(false);
         vTaskDelay(pdMS_TO_TICKS(100));
     }
+
+    int32_t vsup = mlxldr_getVSupply();
+    if (vsup < 4500) {
+        ESP_LOGE(TAG, "Vsup level is too low %i mV", static_cast<int>(vsup));
+        return ERR_BTL_VSUP_LOW;
+    }
+
     mlxldr_chipPower(true);
     vTaskDelay(pdMS_TO_TICKS(50));
 
@@ -308,6 +318,13 @@ int mlxldr_doAction(uint8_t nad,
         mlxldr_chipPower(false);
         vTaskDelay(pdMS_TO_TICKS(100));
     }
+
+    int32_t vsup = mlxldr_getVSupply();
+    if (vsup < 4500) {
+        ESP_LOGE(TAG, "Vsup level is too low %i mV", static_cast<int>(vsup));
+        return ERR_BTL_VSUP_LOW;
+    }
+
     mlxldr_chipPower(true);
     vTaskDelay(pdMS_TO_TICKS(50));
 
@@ -392,6 +409,10 @@ extern "C" void __attribute__((weak)) mlxldr_chipPower(bool enable) {
 
 extern "C" bool __attribute__((weak)) mlxldr_chipPowered(void) {
     return false;
+}
+
+extern "C" int32_t __attribute__((weak)) mlxldr_getVSupply(void) {
+    return -1;
 }
 
 #endif  // ESP_PLATFORM

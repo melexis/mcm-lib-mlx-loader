@@ -50,6 +50,7 @@ static const struct {
     {ERR_BTL_PHY_UNKNOWN, "Requested physical layer is not supported"},
     {ERR_BTL_PHY_NOT_AVAILABLE, "Requested physical layer is not available for usage"},
     {ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL, "Chip does not supported current selected protocol"},
+    {ERR_BTL_VSUP_LOW, "Supply voltage too low"},
 
     {ERR_MLX_LOADER_INV_RESP_LEN, "Melexis loader received an unexpected response length"},
     {ERR_MLX_LOADER_INV_RSID, "Melexis loader received an unexpected RSID"},

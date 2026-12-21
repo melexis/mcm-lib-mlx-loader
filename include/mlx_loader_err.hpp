@@ -51,6 +51,7 @@ typedef enum mlxldr_err_e {
     ERR_BTL_PHY_UNKNOWN = -0x7006,                           /**< requested physical layer is not supported */
     ERR_BTL_PHY_NOT_AVAILABLE = -0x7007,                     /**< requested physical layer is not available */
     ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL = -0x7008,              /**< chip does not support current selected protocol */
+    ERR_BTL_VSUP_LOW = -0x7009,                              /**< supply voltage too low */
 
     ERR_MLX_LOADER_INV_RESP_LEN = -0x8000,                   /**< unexpected response length */
     ERR_MLX_LOADER_INV_RSID = -0x8001,                       /**< unexpected RSID */

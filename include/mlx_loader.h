@@ -131,6 +131,12 @@ void mlxldr_chipPower(bool enable);
  */
 bool mlxldr_chipPowered(void);
 
+/** Library callout to get the input supply voltage level (voltage before power switch)
+ *
+ * @returns  input supply voltage level in mV.
+ */
+int32_t mlxldr_getVSupply(void);
+
 /** @} */
 
 #ifdef __cplusplus
