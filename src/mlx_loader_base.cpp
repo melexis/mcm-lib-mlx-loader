@@ -79,7 +79,7 @@ int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& hex_data) cons
 
     std::vector < uint8_t > hex_content = utilities::generateVectorFromHexData(hex_data, start_addr, length);
 
-    auto end_addr = hex_data.max_address() + 1;
+    auto end_addr = start_addr + length;
 
     std::vector < uint8_t > chip_content;
     uint32_t page_size = flash->page;
@@ -271,8 +271,8 @@ void CMlxLoaderBase::start_length_adjustment(uint32_t& rstart_addr, uint32_t& rl
         rlength = (rlength > diff) ? (rlength - diff) : 0u;
     }
 
-    if (rlength > flash_length) {
-        rlength = flash_length;
+    if ((rstart_addr + rlength) > (flash_start + flash_length)) {
+        rlength = (flash_start + flash_length) - rstart_addr;
     }
 }
 

@@ -238,9 +238,12 @@ esp_err_t mlxldr_enable(void) {
 }
 
 esp_err_t mlxldr_disable(void) {
-    (void)rmt_fast_disable();
-    (void)linmaster_disable();
-    return ESP_OK;
+    esp_err_t fast_ret = rmt_fast_disable();
+    lin_err_t lin_ret = linmaster_disable();
+    if (fast_ret != ESP_OK) {
+        return fast_ret;
+    }
+    return (lin_ret == LIN_OK) ? ESP_OK : ESP_FAIL;
 }
 
 int mlxldr_readChipInfo(uint8_t nad,
@@ -258,9 +261,6 @@ int mlxldr_readChipInfo(uint8_t nad,
         return ERR_BTL_VSUP_LOW;
     }
 
-    mlxldr_chipPower(true);
-    vTaskDelay(pdMS_TO_TICKS(50));
-
     auto lin_prot = std::make_shared<CLinProtocol>();
     auto fast_prot = std::make_shared<CFastProtocol>();
     auto progress = std::make_shared<MlxProgress>();
@@ -268,9 +268,12 @@ int mlxldr_readChipInfo(uint8_t nad,
 
     int retval = loader.transport_layer()->set_lin_baudrate(lin_baudrate);
     if (retval < 0) {
-        mlxldr_chipPower(false);
+        (void)mlxldr_disable();
         return retval;
     }
+
+    mlxldr_chipPower(true);
+    vTaskDelay(pdMS_TO_TICKS(50));
 
     (void)loader.transport_layer()->switch_physical_layer(mlx::loader_pl_t::lin);
 
@@ -325,13 +328,13 @@ int mlxldr_doAction(uint8_t nad,
         return ERR_BTL_VSUP_LOW;
     }
 
-    mlxldr_chipPower(true);
-    vTaskDelay(pdMS_TO_TICKS(50));
-
     auto lin_prot = std::make_shared<CLinProtocol>();
     auto fast_prot = std::make_shared<CFastProtocol>();
     auto progress = std::make_shared<MlxProgress>();
     CMlxLoader loader(lin_prot, fast_prot, progress);
+
+    mlxldr_chipPower(true);
+    vTaskDelay(pdMS_TO_TICKS(50));
 
     int retval = loader.transport_layer()->set_lin_baudrate(lin_baudrate);
     if ((retval >= 0) && fast_protocol) {
