@@ -59,23 +59,19 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
                                   intelhex::hex_data& hex_data,
                                   const intelhex::hex_data* ldr_hex) const {
     if (ldr_hex == nullptr) {
-        set_last_error(ERR_MLX_LOADER_LDR_HEX_FILE_MISSING);
-        return constants::FAILURE;
+        return ERR_MLX_LOADER_LDR_HEX_FILE_MISSING;
     }
 
     if (this->mlxchip == nullptr) {
-        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
-        return constants::FAILURE;
+        return ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL;
     }
 
     if (this->command() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
-        return constants::FAILURE;
+        return ERR_MLX_LOADER_CMD_OBJECT_EXPECTED;
     }
 
     if (this->mlx_progress() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_PROGRESS_OBJECT_EXPECTED);
-        return constants::FAILURE;
+        return ERR_MLX_LOADER_PROGRESS_OBJECT_EXPECTED;
     }
 
     const Flash* flash = this->mlxchip->memories.flash;
@@ -83,8 +79,7 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
     uint32_t start_addr = ldr_hex->min_address();
 
     if (start_addr != (flash->start + flash->length / 2)) {
-        set_last_error(ERR_MLX_LOADER_LDR_INVALID_START_ADDR);
-        return constants::FAILURE;
+        return ERR_MLX_LOADER_LDR_INVALID_START_ADDR;
     }
 
     const uint32_t ulStartPos = flash->start + flash->length / 2;
@@ -118,8 +113,7 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
     }
 
     if (!rloader_state.has_value()) {
-        set_last_error(ERR_MLX_LOADER_VALUE_EXPECTED);
-        return constants::FAILURE;
+        return ERR_MLX_LOADER_VALUE_EXPECTED;
     }
 
     bool boProgramming = true;
@@ -204,13 +198,11 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
             }
 
             if (!rloader_state.has_value()) {
-                set_last_error(ERR_MLX_LOADER_VALUE_EXPECTED);
-                return constants::FAILURE;
+                return ERR_MLX_LOADER_VALUE_EXPECTED;
             }
 
             if (rloader_state.value() != next_state) {
-                set_last_error(ERR_MLX_LOADER_LDR_INVALID_STATE);
-                return constants::FAILURE;
+                return ERR_MLX_LOADER_LDR_INVALID_STATE;
             }
 
             mlx::loader_pl_t expected_phy, current_phy;
@@ -242,7 +234,9 @@ int CMlxLoaderMulan2::write_flash(uint8_t nad,
             if (expected_phy == mlx::loader_pl_t::fast) {
                 uint32_t rfast_baud = this->command()->transport_layer()->get_fast_baudrate();
                 uint8_t ldr_state {};
-                this->command()->switch_to_fast_protocol(nad, rfast_baud, ldr_state);
+                if (auto ret = this->command()->switch_to_fast_protocol(nad, rfast_baud, ldr_state); ret < 0) {
+                    return ret;
+                }
             }
         }
     }

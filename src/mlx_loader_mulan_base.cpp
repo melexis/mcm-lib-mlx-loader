@@ -49,8 +49,7 @@ int CMlxLoaderMulanBase::setup(uint8_t nad,
                                const std::vector < uint8_t >& enter_prog_resp,
                                const std::vector < uint8_t >& unlock_key) {
     if (this->command() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
-        return constants::FAILURE;
+        return ERR_MLX_LOADER_CMD_OBJECT_EXPECTED;
     }
 
     std::string identifier {};
@@ -63,8 +62,7 @@ int CMlxLoaderMulanBase::setup(uint8_t nad,
 
     this->mlxchip = get_mulan_chip(identifier);
     if (this->mlxchip == nullptr) {
-        set_last_error(ERR_BTL_CHIP_NOT_SUPPORTED);
-        return constants::FAILURE;
+        return ERR_BTL_CHIP_NOT_SUPPORTED;
     }
 
     if (!unlock_key.empty()) {
@@ -87,19 +85,19 @@ int CMlxLoaderMulanBase::setup(uint8_t nad,
 
     this->has_write_data_lin_direct_response = this->mlxchip->bootloaders.lin_loader->write_data_lin_resp;
     this->has_write_data_fast_direct_response = this->mlxchip->bootloaders.lin_loader->write_data_fast_resp;
+    this->command()->set_write_data_lin_direct_response(this->has_write_data_lin_direct_response);
+    this->command()->set_write_data_fast_direct_response(this->has_write_data_fast_direct_response);
 
     return constants::SUCCESS;
 }
 
 int CMlxLoaderMulanBase::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& hex_data) const {
     if (this->mlxchip == nullptr) {
-        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
-        return constants::FAILURE;
+        return ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL;
     }
 
     if (this->command() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
-        return constants::FAILURE;
+        return ERR_MLX_LOADER_CMD_OBJECT_EXPECTED;
     }
 
     const Flash* flash = this->mlxchip->memories.flash;
@@ -115,8 +113,7 @@ int CMlxLoaderMulanBase::verify_flash_by_crc(uint8_t nad, intelhex::hex_data& he
     uint16_t hex_crc = Crc::calc_16_bit_crc(content.data(), content.size(), 0xFFFFu);
 
     if (hex_crc != rcrc_value) {
-        set_last_error(ERR_BTL_VERIFICATION_FAILED);
-        return constants::FAILURE;
+        return ERR_BTL_VERIFICATION_FAILED;
     }
 
     return constants::SUCCESS;
@@ -126,26 +123,22 @@ int CMlxLoaderMulanBase::write_nvmemory(uint8_t nad,
                                         uint32_t start_addr,
                                         const std::vector < uint8_t >& data) const {
     if (this->mlxchip == nullptr) {
-        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
-        return constants::FAILURE;
+        return ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL;
     }
 
     if (this->command() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
-        return constants::FAILURE;
+        return ERR_MLX_LOADER_CMD_OBJECT_EXPECTED;
     }
 
     const NvMemory* nv_memory = this->mlxchip->memories.nv_memory;
 
     if (start_addr < nv_memory->start) {
-        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
-        return constants::FAILURE;
+        return ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM;
     }
 
     if ((start_addr + data.size()) >
         (nv_memory->start + nv_memory->length)) {
-        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
-        return constants::FAILURE;
+        return ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM;
     }
 
     uint16_t usDelay = static_cast < uint16_t > (nv_memory->write_time);

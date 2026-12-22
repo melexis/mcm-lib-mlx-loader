@@ -65,8 +65,7 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
                                        uint16_t delay,
                                        bool skip_response) const {
     if (this->transport_layer() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_TL_OBJECT_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_TL_OBJECT_EXPECTED;
     }
     std::vector < uint8_t > epm_data = {SID_READ_BY_ID, 0x33, 0x13, 0x00, 0xFE, 0xCA};
 
@@ -90,8 +89,7 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
                 if (retval >= 0) {
                     if (epm_resp_len != 6) {
                         /* Incorrect enter programming mode response length */
-                        set_last_error(ERR_MLX_LOADER_INV_RESP_LEN);
-                        retval = FAILURE;
+                        retval = ERR_MLX_LOADER_INV_RESP_LEN;
                     }
                 }
             }
@@ -130,8 +128,7 @@ int CMlxLoaderCommand::enter_prog_mode(uint8_t nad,
 
 int CMlxLoaderCommand::restart(uint8_t nad, uint8_t new_state) const {
     if (this->transport_layer() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_TL_OBJECT_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_TL_OBJECT_EXPECTED;
     }
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_RESTART, new_state};
     if (auto ret = this->transport_layer()->ld_send_message(nad, snd.data(), snd.size(), false); ret < 0) {
@@ -171,14 +168,12 @@ int CMlxLoaderCommand::status(uint8_t nad,
 
 int CMlxLoaderCommand::set_key(uint8_t nad, const std::vector < uint8_t >& unlock_key) const {
     if (this->transport_layer() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_TL_OBJECT_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_TL_OBJECT_EXPECTED;
     }
     constexpr uint8_t UNLOCK_KEY_LENGTH = 8U;
 
     if (unlock_key.size() > UNLOCK_KEY_LENGTH) {
-        set_last_error(ERR_MLX_LOADER_LENGTH_INCORRECT);
-        return FAILURE;
+        return ERR_MLX_LOADER_LENGTH_INCORRECT;
     }
 
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_SET_KEY};
@@ -190,8 +185,7 @@ int CMlxLoaderCommand::set_key(uint8_t nad, const std::vector < uint8_t >& unloc
 int CMlxLoaderCommand::switch_to_fast_protocol(uint8_t nad, uint32_t& rfast_baud,
                                                uint8_t& rloader_state) const {
     if (this->transport_layer() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_TL_OBJECT_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_TL_OBJECT_EXPECTED;
     }
     constexpr uint8_t FST_PRT_RSP_LENGTH = 3U;
     constexpr uint8_t FST_PRT_RSP_IDX_STATUS   = 1U;
@@ -206,8 +200,7 @@ int CMlxLoaderCommand::switch_to_fast_protocol(uint8_t nad, uint32_t& rfast_baud
     }
 
     if (rcv.size() != FST_PRT_RSP_LENGTH) {
-        set_last_error(ERR_MLX_LOADER_RESPONSE_LENGTH_INCORRECT);
-        return FAILURE;
+        return ERR_MLX_LOADER_RESPONSE_LENGTH_INCORRECT;
     }
 
     if (auto ret = this->transport_layer()->switch_physical_layer(mlx::loader_pl_t::fast); ret < 0) {
@@ -226,8 +219,7 @@ int CMlxLoaderCommand::switch_to_fast_protocol(uint8_t nad, uint32_t& rfast_baud
 
 int CMlxLoaderCommand::switch_to_slow_protocol(uint8_t nad, uint16_t slow_baud) const {
     if (this->transport_layer() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_TL_OBJECT_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_TL_OBJECT_EXPECTED;
     }
     constexpr uint16_t BAUDRATE_CALC_FACTOR = 1000U;
     const auto baud = static_cast < uint8_t > (slow_baud / BAUDRATE_CALC_FACTOR);
@@ -308,8 +300,7 @@ int CMlxLoaderCommand::write_flash(uint8_t nad,
 
 int CMlxLoaderCommand::write_data(uint8_t nad, const std::vector < uint8_t >& data, uint16_t delay) const {
     if (this->transport_layer() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_TL_OBJECT_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_TL_OBJECT_EXPECTED;
     }
     bool direct_response = false;
     if ((has_write_data_lin_direct_response &&
@@ -404,23 +395,20 @@ int CMlxLoaderCommand::read_flash_crc(uint8_t nad,
 
     constexpr uint8_t EXPECTED_RESP_LENGTH = 6U;
     if (rcv.size() != EXPECTED_RESP_LENGTH) {
-        set_last_error(ERR_MLX_LOADER_RESPONSE_LENGTH_INCORRECT);
-        return FAILURE;
+        return ERR_MLX_LOADER_RESPONSE_LENGTH_INCORRECT;
     }
 
     constexpr uint8_t IDX_D1_READY = 1U;
     constexpr uint8_t CRC_WAS_CALCULATED = 0xFFU;
     if (rcv[IDX_D1_READY] != CRC_WAS_CALCULATED) {
-        set_last_error(ERR_MLX_LOADER_CRC_NOT_FINISHED);
-        return FAILURE;
+        return ERR_MLX_LOADER_CRC_NOT_FINISHED;
     }
 
     rcrc_value = unpack_uint16(&rcv[IDX_CRC_VALUE]);
     uint16_t crc_length = unpack_uint16(&rcv[IDX_CRC_LENGTH]);
 
     if (crc_length != length) {
-        set_last_error(ERR_MLX_LOADER_CRC_LENGTH);
-        return FAILURE;
+        return ERR_MLX_LOADER_CRC_LENGTH;
     }
 
     return SUCCESS;
@@ -446,8 +434,7 @@ int CMlxLoaderCommand::write_memory(uint8_t nad,
                                     uint16_t delay,
                                     MemoryType memorytyp) const {
     if (this->mlx_progress() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_PROGRESS_OBJECT_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_PROGRESS_OBJECT_EXPECTED;
     }
 
     if (auto ret = check_address_range(address, 0U, memorytyp, MemoryOperation::write); ret < 0) {
@@ -481,8 +468,7 @@ int CMlxLoaderCommand::write_memory(uint8_t nad,
         } else if (memorytyp == MemoryType::Ram) {
             std::back_inserter(snd) = CMD_WRITE_RAM;
         } else {
-            set_last_error(ERR_MLX_LOADER_WRONG_MEMORY_TYP);
-            return FAILURE;
+            return ERR_MLX_LOADER_WRONG_MEMORY_TYP;
         }
 
         if (auto ret = set_adr_length(snd, current_address, block_size, memorytyp, MemoryOperation::write); ret < 0) {
@@ -506,8 +492,7 @@ int CMlxLoaderCommand::write_memory(uint8_t nad,
         }
 
         if (!rcv_block_size.has_value()) {
-            set_last_error(ERR_MLX_LOADER_VALUE_EXPECTED);
-            return FAILURE;
+            return ERR_MLX_LOADER_VALUE_EXPECTED;
         }
 
         if (current_array_pos + rcv_block_size.value() <= data.size()) {
@@ -519,8 +504,7 @@ int CMlxLoaderCommand::write_memory(uint8_t nad,
                 return ret;
             }
         } else {
-            set_last_error(ERR_MLX_LOADER_WRITE_DATA_SIZE);
-            return FAILURE;
+            return ERR_MLX_LOADER_WRITE_DATA_SIZE;
         }
 
         current_address += rcv_block_size.value();
@@ -544,8 +528,7 @@ int CMlxLoaderCommand::read_memory(uint8_t nad, uint32_t address, uint16_t lengt
     } else if (memorytyp == MemoryType::Ram) {
         std::back_inserter(snd) = CMD_READ_RAM;
     } else {
-        set_last_error(ERR_MLX_LOADER_WRONG_MEMORY_TYP);
-        return FAILURE;
+        return ERR_MLX_LOADER_WRONG_MEMORY_TYP;
     }
 
     if (auto ret = set_adr_length(snd, address, length, memorytyp, MemoryOperation::read); ret < 0) {
@@ -559,8 +542,7 @@ int CMlxLoaderCommand::read_memory(uint8_t nad, uint32_t address, uint16_t lengt
 
     constexpr uint8_t EXPECTED_RESP_LENGTH = 3U;
     if (rcv.size() < EXPECTED_RESP_LENGTH) {
-        set_last_error(ERR_MLX_LOADER_RESPONSE_LENGTH_INCORRECT);
-        return FAILURE;
+        return ERR_MLX_LOADER_RESPONSE_LENGTH_INCORRECT;
     }
 
     constexpr uint8_t IDX_STATUS_BYTE = 1U;
@@ -624,8 +606,7 @@ int CMlxLoaderCommand::exist_table(uint8_t nad,
     }
     constexpr uint8_t EXIST_TABLE_EXP_RSP_LENGTH = 4;
     if (rcv.size() < EXIST_TABLE_EXP_RSP_LENGTH) {
-        set_last_error(ERR_MLX_LOADER_RESPONSE_LENGTH_INCORRECT);
-        return FAILURE;
+        return ERR_MLX_LOADER_RESPONSE_LENGTH_INCORRECT;
     }
 
     constexpr uint8_t EXIST_TABLE_RSP_IDX_STATUS = 1;
@@ -661,13 +642,11 @@ int CMlxLoaderCommand::write_table(uint8_t nad, uint8_t table, const std::vector
     }
 
     if (!block_size.has_value()) {
-        set_last_error(ERR_MLX_LOADER_VALUE_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_VALUE_EXPECTED;
     }
 
     if (data.size() > block_size.value()) {
-        set_last_error(ERR_MLX_LOADER_TOO_MUCH_DATA);
-        return FAILURE;
+        return ERR_MLX_LOADER_TOO_MUCH_DATA;
     }
 
     return this->write_data(nad, data, opp_time.value());
@@ -680,8 +659,7 @@ int CMlxLoaderCommand::read_table(uint8_t nad,
                                   std::vector < uint8_t >& resp) const {
     constexpr uint16_t MAX_LENGTH_READ_TABLE = 4093;
     if (length > MAX_LENGTH_READ_TABLE) {
-        set_last_error(ERR_MLX_LOADER_LENGTH_INCORRECT);
-        return FAILURE;
+        return ERR_MLX_LOADER_LENGTH_INCORRECT;
     }
     std::vector < uint8_t > snd = {SID_DATA_DUMP, CMD_READ_TABLE};
     std::back_inserter(snd) = table;
@@ -696,8 +674,7 @@ int CMlxLoaderCommand::read_table(uint8_t nad,
 
     constexpr uint8_t EXPECTED_RESP_LENGTH = 3U;
     if (rcv.size() < EXPECTED_RESP_LENGTH) {
-        set_last_error(ERR_MLX_LOADER_RESPONSE_LENGTH_INCORRECT);
-        return FAILURE;
+        return ERR_MLX_LOADER_RESPONSE_LENGTH_INCORRECT;
     }
 
     constexpr uint8_t IDX_STATUS_BYTE = 1U;
@@ -718,8 +695,7 @@ int CMlxLoaderCommand::set_adr_length(std::vector < uint8_t > &snd,
                                       MemoryType memory_type,
                                       MemoryOperation memory_operation) const {
     if ((memory_type == MemoryType::Flash) && (memory_operation != MemoryOperation::erase) && (length == ZERO)) {
-        set_last_error(ERR_MLX_LOADER_LENGTH_INCORRECT);
-        return FAILURE;
+        return ERR_MLX_LOADER_LENGTH_INCORRECT;
     }
 
     std::back_inserter(snd) = static_cast < uint8_t > ((address >> 8U) & MASK_0XFF);
@@ -733,12 +709,10 @@ int CMlxLoaderCommand::set_adr_length(std::vector < uint8_t > &snd,
             std::back_inserter(snd) = (((length >> 8U) & MASK_0X0F) | ((address >> 12U) & MASK_0XF0));
             std::back_inserter(snd) = static_cast < uint8_t > (length & MASK_0XFF);
         } else {
-            set_last_error(ERR_MLX_LOADER_WRONG_MEMORY_TYP);
-            return FAILURE;
+            return ERR_MLX_LOADER_WRONG_MEMORY_TYP;
         }
     } else if (!(memory_type == MemoryType::Ram && memory_operation == MemoryOperation::execute)) {
-        set_last_error(ERR_MLX_LOADER_WRONG_MEMORY_TYP);
-        return FAILURE;
+        return ERR_MLX_LOADER_WRONG_MEMORY_TYP;
     }
 
     return SUCCESS;
@@ -750,8 +724,7 @@ int CMlxLoaderCommand::send_and_verify(const uint8_t nad,
                                        uint16_t delay,
                                        bool direct_response) const {
     if (this->transport_layer() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_TL_OBJECT_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_TL_OBJECT_EXPECTED;
     }
 
     if (auto ret = this->transport_layer()->ld_send_message(nad, data.data(), data.size(), direct_response); ret < 0) {
@@ -802,18 +775,15 @@ int CMlxLoaderCommand::check_address_range(uint32_t address,
         MAX_ADDR = MASK_0XFFFF;
         MAX_LENGTH = MASK_0x0FFD;
     } else {
-        set_last_error(ERR_MLX_LOADER_WRONG_MEMORY_TYP);
-        return FAILURE;
+        return ERR_MLX_LOADER_WRONG_MEMORY_TYP;
     }
 
     if (address > MAX_ADDR) {
-        set_last_error(ERR_MLX_LOADER_ADDR_INCORRECT);
-        return FAILURE;
+        return ERR_MLX_LOADER_ADDR_INCORRECT;
     }
 
     if (length > MAX_LENGTH) {
-        set_last_error(ERR_MLX_LOADER_LENGTH_INCORRECT);
-        return FAILURE;
+        return ERR_MLX_LOADER_LENGTH_INCORRECT;
     }
 
     return SUCCESS;
@@ -831,7 +801,7 @@ int CMlxLoaderCommand::check_for_error_resp(uint8_t sid, const std::vector < uin
     } else if (data[IDX_RSID] == (sid + 0x40)) {
         retval = SUCCESS;
     } else {
-        set_last_error(ERR_MLX_LOADER_INV_RSID);
+        retval = ERR_MLX_LOADER_INV_RSID;
     }
 
     return retval;
@@ -859,7 +829,7 @@ int CMlxLoaderCommand::parse_status_response(const std::vector < uint8_t >& data
              */
             loader_state = data[IDX_LOADER_STATE] & MASK_LOADER_STATE;
             if ((data[IDX_LOADER_STATE] & MASK_ERROR_BIT) != 0) {
-                set_last_error_mlx_loader_chip(data[IDX_START_DATA]);
+                retval = mlxldr_err_chip(data[IDX_START_DATA]);
             } else {
                 retval = SUCCESS;
             }
@@ -872,7 +842,7 @@ int CMlxLoaderCommand::parse_status_response(const std::vector < uint8_t >& data
             break;
         default:
             /* Incorrect status response length */
-            set_last_error(ERR_MLX_LOADER_INV_RESP_LEN);
+            retval = ERR_MLX_LOADER_INV_RESP_LEN;
             break;
     }
 

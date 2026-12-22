@@ -53,8 +53,7 @@ int CMlxLoaderBase::teardown(uint8_t nad) {
 
 int CMlxLoaderBase::unlock_device(uint8_t nad, const std::vector < uint8_t >& unlock_key) {
     if (this->command() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_CMD_OBJECT_EXPECTED;
     }
     this->unlock_key = unlock_key;
     return this->command()->set_key(nad, this->unlock_key);
@@ -62,13 +61,11 @@ int CMlxLoaderBase::unlock_device(uint8_t nad, const std::vector < uint8_t >& un
 
 int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& hex_data) const {
     if (this->mlxchip == nullptr) {
-        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
-        return constants::FAILURE;
+        return ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL;
     }
 
     if (this->command() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
-        return constants::FAILURE;
+        return ERR_MLX_LOADER_CMD_OBJECT_EXPECTED;
     }
 
     const Flash* flash = this->mlxchip->memories.flash;
@@ -82,7 +79,7 @@ int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& hex_data) cons
 
     std::vector < uint8_t > hex_content = utilities::generateVectorFromHexData(hex_data, start_addr, length);
 
-    auto end_addr = hex_data.max_address() + 1;
+    auto end_addr = start_addr + length;
 
     std::vector < uint8_t > chip_content;
     uint32_t page_size = flash->page;
@@ -105,8 +102,7 @@ int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& hex_data) cons
 #ifdef DEBUG
         utilities::printVectorDiff(hex_content, chip_content);
 #endif
-        set_last_error(ERR_BTL_VERIFICATION_FAILED);
-        return constants::FAILURE;
+        return ERR_BTL_VERIFICATION_FAILED;
     }
     return constants::SUCCESS;
 }
@@ -114,13 +110,11 @@ int CMlxLoaderBase::verify_flash(uint8_t nad, intelhex::hex_data& hex_data) cons
 int CMlxLoaderBase::read_nvmemory(uint8_t nad, uint32_t start_addr, uint16_t nr_bytes,
                                   std::vector < uint8_t >& rdata) const {
     if (this->mlxchip == nullptr) {
-        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
-        return FAILURE;
+        return ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL;
     }
 
     if (this->command() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_CMD_OBJECT_EXPECTED;
     }
 
     for (auto start_nr = 0; start_nr < nr_bytes; start_nr += mlxchip->memories.nv_memory->page) {
@@ -151,8 +145,7 @@ int CMlxLoaderBase::verify_nvmemory(uint8_t nad, uint32_t start_addr, const std:
 #ifdef DEBUG
         utilities::printVectorDiff(data, rnvmemory_content);
 #endif
-        set_last_error(ERR_BTL_VERIFICATION_FAILED);
-        return constants::FAILURE;
+        return ERR_BTL_VERIFICATION_FAILED;
     }
     return constants::SUCCESS;
 }
@@ -177,8 +170,7 @@ int CMlxLoaderBase::read_nvmemory_to_hex(uint8_t nad, intelhex::hex_data& rhex_d
 
 int CMlxLoaderBase::write_nvmemory_from_hex(uint8_t nad, intelhex::hex_data& hex_data) const {
     if (this->mlxchip == nullptr) {
-        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
-        return constants::FAILURE;
+        return ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL;
     }
 
     auto start_addr = hex_data.min_address();
@@ -243,8 +235,7 @@ int CMlxLoaderBase::verify_nvmemory_by_hex(uint8_t nad, intelhex::hex_data& hex_
     for (uint8_t byte_value : nvmemory_content) {
         if (hex_data.is_set(address)) {
             if (byte_value != hex_data.get(address)) {
-                set_last_error(ERR_BTL_VERIFICATION_FAILED);
-                return constants::FAILURE;
+                return ERR_BTL_VERIFICATION_FAILED;
             }
         } else {
             /* this byte was not specified in the hex file, don't care... */
@@ -258,18 +249,15 @@ int CMlxLoaderBase::verify_nvmemory_by_hex(uint8_t nad, intelhex::hex_data& hex_
 int CMlxLoaderBase::check_flash_ranges(const intelhex::hex_data& hex_data, const uint32_t flash_start,
                                        const uint32_t flash_length) const {
     if (this->mlxchip == nullptr) {
-        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
-        return constants::FAILURE;
+        return ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL;
     }
 
     if (hex_data.max_address() <= flash_start) {
-        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
-        return constants::FAILURE;
+        return ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM;
     }
 
     if (hex_data.min_address() >= (flash_start + flash_length)) {
-        set_last_error(ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM);
-        return constants::FAILURE;
+        return ERR_MLX_LOADER_OPERATION_OUTSIDE_MEM;
     }
 
     return constants::SUCCESS;
@@ -278,11 +266,13 @@ int CMlxLoaderBase::check_flash_ranges(const intelhex::hex_data& hex_data, const
 void CMlxLoaderBase::start_length_adjustment(uint32_t& rstart_addr, uint32_t& rlength, const uint32_t flash_start,
                                              const uint32_t flash_length) const {
     if (rstart_addr < flash_start) {
+        uint32_t diff = flash_start - rstart_addr;
         rstart_addr = flash_start;
+        rlength = (rlength > diff) ? (rlength - diff) : 0u;
     }
 
-    if (rlength > flash_length) {
-        rlength = flash_length;
+    if ((rstart_addr + rlength) > (flash_start + flash_length)) {
+        rlength = (flash_start + flash_length) - rstart_addr;
     }
 }
 
@@ -292,8 +282,7 @@ int CMlxLoaderBase::page_aligned_check(const uint32_t start_addr,
                                        const uint32_t hw_mem_writesize) const {
     if (((start_addr - hw_mem_start) % hw_mem_writesize != 0) ||
         (length % hw_mem_writesize != 0)) {
-        set_last_error(ERR_MLX_LOADER_BLOCK_WRITE);
-        return constants::FAILURE;
+        return ERR_MLX_LOADER_BLOCK_WRITE;
     }
 
     return constants::SUCCESS;
@@ -302,8 +291,7 @@ int CMlxLoaderBase::page_aligned_check(const uint32_t start_addr,
 int CMlxLoaderBase::check_full_memory_content(uint32_t start_addr, uint32_t length, const uint32_t flash_start,
                                               const uint32_t flash_length) const {
     if ((start_addr != flash_start) || (length != flash_length)) {
-        set_last_error(ERR_MLX_LOADER_NEEDS_FULL_MEMORY_CONTENT);
-        return constants::FAILURE;
+        return ERR_MLX_LOADER_NEEDS_FULL_MEMORY_CONTENT;
     }
 
     return constants::SUCCESS;

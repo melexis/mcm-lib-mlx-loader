@@ -39,15 +39,18 @@ class CLinProtocol {
     ~CLinProtocol() = default;
 
     int setup(void) {
-        return (linmaster_enable() == LIN_OK) ? 0 : -1;
+        lin_err_t res = linmaster_enable();
+        return (res == LIN_OK) ? 0 : mlxldr_err_lin_tl(res);
     }
 
     int teardown(void) {
-        return (linmaster_disable() == LIN_OK) ? 0 : -1;
+        lin_err_t res = linmaster_disable();
+        return (res == LIN_OK) ? 0 : mlxldr_err_lin_tl(res);
     }
 
     int send_wake_up(uint16_t pulse_time) {
-        return (linmaster_send_wakeup(pulse_time) == LIN_OK) ? 0 : -1;
+        lin_err_t res = linmaster_send_wakeup(pulse_time);
+        return (res == LIN_OK) ? 0 : mlxldr_err_lin_tl(res);
     }
 
     int send_master_2_slave_frame(uint8_t checksum_type,
@@ -57,8 +60,7 @@ class CLinProtocol {
                                   uint8_t data_length) {
         lin_err_t res = linmaster_send_m2s(baudrate, checksum_type != 0u, identifier, data, data_length);
         if (res != LIN_OK) {
-            set_last_error_comm(res);
-            return -1;
+            return mlxldr_err_lin_tl(res);
         }
         return 0;
     }
@@ -69,19 +71,16 @@ class CLinProtocol {
                                   uint8_t **resp_data,
                                   uint8_t data_length) {
         if ((resp_data == nullptr) || (data_length == 0u)) {
-            set_last_error(ERR_INV_POINTER);
-            return -1;
+            return ERR_INV_POINTER;
         }
         uint8_t *buf = new(std::nothrow) uint8_t[1u + data_length] {};
         if (buf == nullptr) {
-            set_last_error(ERR_BUFF_ALLOC_FAILED);
-            return -1;
+            return ERR_BUFF_ALLOC_FAILED;
         }
         lin_err_t res = linmaster_send_s2m(baudrate, checksum_type != 0u, identifier, &buf[1], data_length);
         if (res != LIN_OK) {
             delete[] buf;
-            set_last_error_comm(res);
-            return -1;
+            return mlxldr_err_lin_tl(res);
         }
         *resp_data = buf;
         return 0;
@@ -94,8 +93,7 @@ class CLinProtocol {
                                 uint32_t data_length) {
         lin_err_t res = ld_send_message(nad, data, data_length, baudrate, inter_frame / 1000u);
         if (res != LIN_OK) {
-            set_last_error_comm(res);
-            return -1;
+            return mlxldr_err_lin_tl(res);
         }
         return 0;
     }
@@ -105,8 +103,7 @@ class CLinProtocol {
                                     uint32_t inter_frame,
                                     uint8_t **resp_data) {
         if (nad == nullptr) {
-            set_last_error(ERR_INV_POINTER);
-            return -1;
+            return ERR_INV_POINTER;
         }
         uint8_t *c_data = nullptr;
         size_t c_len = 0u;
@@ -115,15 +112,13 @@ class CLinProtocol {
             if (c_data != nullptr) {
                 free(c_data);
             }
-            set_last_error_comm(res);
-            return -1;
+            return mlxldr_err_lin_tl(res);
         }
         if ((resp_data != nullptr) && (c_data != nullptr) && (c_len > 0u)) {
             uint8_t *payload = new(std::nothrow) uint8_t[c_len] {};
             if (payload == nullptr) {
                 free(c_data);
-                set_last_error(ERR_BUFF_ALLOC_FAILED);
-                return -1;
+                return ERR_BUFF_ALLOC_FAILED;
             }
             memcpy(payload, c_data, c_len);
             *resp_data = payload;

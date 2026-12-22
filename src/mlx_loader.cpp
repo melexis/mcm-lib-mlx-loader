@@ -43,6 +43,16 @@
 #include "mlx_loader_812xy.hpp"
 #include "mlx_loader_camcu.hpp"
 
+#ifdef ESP_PLATFORM
+#include "sdkconfig.h"
+#include "esp_log.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "mlx_loader.h"
+
+static const char *TAG = "mlx-ldr";
+#endif
+
 using constants::FAILURE;
 using constants::SUCCESS;
 
@@ -88,8 +98,7 @@ int CMlxLoader::setup(uint8_t nad,
     if (platform == mlx::LoaderPlatform::unknown) {
         /* user requested platform to be detected based on EPM response */
         if (rplatform == mlx::LoaderPlatform::unknown) {
-            set_last_error(ERR_MLX_LOADER_UNKOWN_PLTF);
-            return FAILURE;
+            return ERR_MLX_LOADER_UNKOWN_PLTF;
         }
         platform = rplatform;
     }
@@ -113,8 +122,7 @@ int CMlxLoader::setup(uint8_t nad,
     }
 
     if (this->loader() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_UNKOWN_PLTF);
-        return FAILURE;
+        return ERR_MLX_LOADER_UNKOWN_PLTF;
     }
 
     if (auto ret = this->loader()->setup(nad, rextra, unlock_key); ret < 0) {
@@ -124,7 +132,9 @@ int CMlxLoader::setup(uint8_t nad,
     if (lin_device.protocol_typ == mlx::loader_pl_t::fast) {
         uint32_t rfast_baud = this->transport_layer()->get_fast_baudrate();
         uint8_t rloader_state {};
-        this->command()->switch_to_fast_protocol(lin_device.nad, rfast_baud, rloader_state);
+        if (auto ret = this->command()->switch_to_fast_protocol(lin_device.nad, rfast_baud, rloader_state); ret < 0) {
+            return ret;
+        }
     }
 
     return SUCCESS;
@@ -147,8 +157,7 @@ int CMlxLoader::load_hex_file(const std::string& pathname, intelhex::hex_data& r
 
 int CMlxLoader::write_flash(intelhex::hex_data& hexdata, const intelhex::hex_data* ldr_hex) const {
     if (this->loader() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_OBJECT_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_OBJECT_EXPECTED;
     }
 
     return this->loader()->write_flash(lin_device.nad, hexdata, ldr_hex);
@@ -156,8 +165,7 @@ int CMlxLoader::write_flash(intelhex::hex_data& hexdata, const intelhex::hex_dat
 
 int CMlxLoader::verify_flash(intelhex::hex_data& hexdata) const {
     if (this->loader() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_OBJECT_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_OBJECT_EXPECTED;
     }
 
     return this->loader()->verify_flash(lin_device.nad, hexdata);
@@ -165,8 +173,7 @@ int CMlxLoader::verify_flash(intelhex::hex_data& hexdata) const {
 
 int CMlxLoader::verify_flash_by_crc(intelhex::hex_data& hexdata) const {
     if (this->loader() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_OBJECT_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_OBJECT_EXPECTED;
     }
 
     return this->loader()->verify_flash_by_crc(lin_device.nad, hexdata);
@@ -174,8 +181,7 @@ int CMlxLoader::verify_flash_by_crc(intelhex::hex_data& hexdata) const {
 
 int CMlxLoader::read_nvram(uint32_t start_addr, uint16_t nr_bytes, std::vector < uint8_t >& rdata) const {
     if (this->loader() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_OBJECT_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_OBJECT_EXPECTED;
     }
 
     return this->loader()->read_nvmemory(lin_device.nad, start_addr, nr_bytes, rdata);
@@ -183,8 +189,7 @@ int CMlxLoader::read_nvram(uint32_t start_addr, uint16_t nr_bytes, std::vector <
 
 int CMlxLoader::write_nvram(uint32_t start_addr, const std::vector < uint8_t >& data) const {
     if (this->loader() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_OBJECT_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_OBJECT_EXPECTED;
     }
 
     return this->loader()->write_nvmemory(lin_device.nad, start_addr, data);
@@ -192,8 +197,7 @@ int CMlxLoader::write_nvram(uint32_t start_addr, const std::vector < uint8_t >& 
 
 int CMlxLoader::verify_nvram(uint32_t start_addr, const std::vector < uint8_t >& data) const {
     if (this->loader() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_OBJECT_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_OBJECT_EXPECTED;
     }
 
     return this->loader()->verify_nvmemory(lin_device.nad, start_addr, data);
@@ -201,8 +205,7 @@ int CMlxLoader::verify_nvram(uint32_t start_addr, const std::vector < uint8_t >&
 
 int CMlxLoader::read_nvram_to_hex(intelhex::hex_data& rhexdata) const {
     if (this->loader() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_OBJECT_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_OBJECT_EXPECTED;
     }
 
     return this->loader()->read_nvmemory_to_hex(lin_device.nad, rhexdata);
@@ -210,8 +213,7 @@ int CMlxLoader::read_nvram_to_hex(intelhex::hex_data& rhexdata) const {
 
 int CMlxLoader::write_nvram_from_hex(intelhex::hex_data& hexdata) const {
     if (this->loader() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_OBJECT_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_OBJECT_EXPECTED;
     }
 
     return this->loader()->write_nvmemory_from_hex(lin_device.nad, hexdata);
@@ -219,9 +221,201 @@ int CMlxLoader::write_nvram_from_hex(intelhex::hex_data& hexdata) const {
 
 int CMlxLoader::verify_nvmemory_by_hex(intelhex::hex_data& hexdata) const {
     if (this->loader() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_OBJECT_EXPECTED);
-        return FAILURE;
+        return ERR_MLX_LOADER_OBJECT_EXPECTED;
     }
 
     return this->loader()->verify_nvmemory_by_hex(lin_device.nad, hexdata);
 }
+
+#ifdef ESP_PLATFORM
+
+void mlxldr_init(void) {
+    ESP_ERROR_CHECK(rmt_fast_init());
+}
+
+esp_err_t mlxldr_enable(void) {
+    return (linmaster_enable() == LIN_OK) ? ESP_OK : ESP_FAIL;
+}
+
+esp_err_t mlxldr_disable(void) {
+    esp_err_t fast_ret = rmt_fast_disable();
+    lin_err_t lin_ret = linmaster_disable();
+    if (fast_ret != ESP_OK) {
+        return fast_ret;
+    }
+    return (lin_ret == LIN_OK) ? ESP_OK : ESP_FAIL;
+}
+
+int mlxldr_readChipInfo(uint8_t nad,
+                        uint16_t lin_baudrate,
+                        uint16_t *project_info,
+                        size_t project_info_len) {
+    if (mlxldr_chipPowered()) {
+        mlxldr_chipPower(false);
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
+
+    int32_t vsup = mlxldr_getVSupply();
+    if (vsup < 4500) {
+        ESP_LOGE(TAG, "Vsup level is too low %i mV", static_cast<int>(vsup));
+        return ERR_BTL_VSUP_LOW;
+    }
+
+    auto lin_prot = std::make_shared<CLinProtocol>();
+    auto fast_prot = std::make_shared<CFastProtocol>();
+    auto progress = std::make_shared<MlxProgress>();
+    CMlxLoader loader(lin_prot, fast_prot, progress);
+
+    int retval = loader.transport_layer()->set_lin_baudrate(lin_baudrate);
+    if (retval < 0) {
+        (void)mlxldr_disable();
+        return retval;
+    }
+
+    mlxldr_chipPower(true);
+    vTaskDelay(pdMS_TO_TICKS(50));
+
+    (void)loader.transport_layer()->switch_physical_layer(mlx::loader_pl_t::lin);
+
+    mlx::LoaderPlatform rplatform = mlx::LoaderPlatform::unknown;
+    std::vector<uint8_t> rextra;
+    retval = loader.command()->enter_prog_mode(nad,
+                                               rplatform,
+                                               rextra,
+                                               CMlxLoaderCommand::OPERATION_FINISH_DELAY,
+                                               false);
+    if (retval >= 0) {
+        size_t nr_words = rextra.size() / sizeof(uint16_t);
+        if (nr_words > project_info_len) {
+            nr_words = project_info_len;
+        }
+        if ((project_info != nullptr) && (nr_words > 0u)) {
+            memcpy(project_info, rextra.data(), nr_words * sizeof(uint16_t));
+        }
+        retval = static_cast<int>(nr_words);
+    }
+
+    (void)loader.command()->restart(nad, 0xFFu);
+    (void)mlxldr_disable();
+    mlxldr_chipPower(false);
+
+    return retval;
+}
+
+int mlxldr_doAction(uint8_t nad,
+                    uint16_t lin_baudrate,
+                    bool fast_protocol,
+                    uint32_t fast_baudrate,
+                    const uint8_t *unlock_key,
+                    size_t unlock_key_len,
+                    mlxldr_platform_t platform,
+                    mlxldr_memory_t memory,
+                    mlxldr_action_t action,
+                    ihexContainer_t *ihex,
+                    ihexContainer_t *ldr_ihex) {
+    if (ihex == nullptr) {
+        return ERR_BTL_FILE_NOT_LOADED;
+    }
+
+    if (mlxldr_chipPowered()) {
+        mlxldr_chipPower(false);
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
+
+    int32_t vsup = mlxldr_getVSupply();
+    if (vsup < 4500) {
+        ESP_LOGE(TAG, "Vsup level is too low %i mV", static_cast<int>(vsup));
+        return ERR_BTL_VSUP_LOW;
+    }
+
+    auto lin_prot = std::make_shared<CLinProtocol>();
+    auto fast_prot = std::make_shared<CFastProtocol>();
+    auto progress = std::make_shared<MlxProgress>();
+    CMlxLoader loader(lin_prot, fast_prot, progress);
+
+    mlxldr_chipPower(true);
+    vTaskDelay(pdMS_TO_TICKS(50));
+
+    int retval = loader.transport_layer()->set_lin_baudrate(lin_baudrate);
+    if ((retval >= 0) && fast_protocol) {
+        retval = loader.transport_layer()->set_fast_baudrate(fast_baudrate);
+    }
+
+    std::vector<uint8_t> key_vec;
+    if ((unlock_key != nullptr) && (unlock_key_len > 0u)) {
+        key_vec.assign(unlock_key, unlock_key + unlock_key_len);
+    }
+
+    mlx::LoaderPlatform cpp_platform = mlx::LoaderPlatform::unknown;
+    switch (platform) {
+        case MLXLDR_PLTF_MULAN2:
+            cpp_platform = mlx::LoaderPlatform::mulan2;
+            break;
+        case MLXLDR_PLTF_MULAN3:
+            cpp_platform = mlx::LoaderPlatform::mulan3;
+            break;
+        case MLXLDR_PLTF_CAMCU:
+            cpp_platform = mlx::LoaderPlatform::camcu;
+            break;
+        case MLXLDR_PLTF_812XY:
+            cpp_platform = mlx::LoaderPlatform::mlx812xy;
+            break;
+        default:
+            cpp_platform = mlx::LoaderPlatform::unknown;
+            break;
+    }
+
+    mlx::loader_pl_t pl = fast_protocol ? mlx::loader_pl_t::fast : mlx::loader_pl_t::lin;
+    if (retval >= 0) {
+        retval = loader.setup(nad, key_vec, pl, cpp_platform);
+    }
+
+    if (retval >= 0) {
+        intelhex::hex_data hexdata(ihex, false);
+        std::unique_ptr<intelhex::hex_data> ldr_hexdata;
+        if (ldr_ihex != nullptr) {
+            ldr_hexdata = std::make_unique<intelhex::hex_data>(ldr_ihex, false);
+        }
+        if (memory == MLXLDR_MEM_FLASH) {
+            if (action == MLXLDR_ACT_PROGRAM) {
+                retval = loader.write_flash(hexdata, ldr_hexdata.get());
+            } else if (action == MLXLDR_ACT_VERIFY) {
+                retval = loader.verify_flash(hexdata);
+            } else if (action == MLXLDR_ACT_VERIFY_CRC) {
+                retval = loader.verify_flash_by_crc(hexdata);
+            } else {
+                retval = ERR_BTL_MEMORY_ACTION_NOT_SUPPORTED;
+            }
+        } else if (memory == MLXLDR_MEM_NVRAM) {
+            if (action == MLXLDR_ACT_PROGRAM) {
+                retval = loader.write_nvram_from_hex(hexdata);
+            } else if ((action == MLXLDR_ACT_VERIFY) || (action == MLXLDR_ACT_VERIFY_CRC)) {
+                retval = loader.verify_nvmemory_by_hex(hexdata);
+            } else {
+                retval = ERR_BTL_MEMORY_ACTION_NOT_SUPPORTED;
+            }
+        } else {
+            retval = ERR_MLX_LOADER_WRONG_MEMORY_TYP;
+        }
+    }
+
+    (void)loader.teardown();
+    (void)mlxldr_disable();
+    mlxldr_chipPower(false);
+
+    return retval;
+}
+
+extern "C" void __attribute__((weak)) mlxldr_chipPower(bool enable) {
+    (void)enable;
+}
+
+extern "C" bool __attribute__((weak)) mlxldr_chipPowered(void) {
+    return false;
+}
+
+extern "C" int32_t __attribute__((weak)) mlxldr_getVSupply(void) {
+    return -1;
+}
+
+#endif  // ESP_PLATFORM

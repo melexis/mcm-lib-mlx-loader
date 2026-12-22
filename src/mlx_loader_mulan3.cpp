@@ -57,13 +57,11 @@ int CMlxLoaderMulan3::write_flash(uint8_t nad,
                                   intelhex::hex_data& hex_data,
                                   const intelhex::hex_data* ldr_hex) const {
     if (this->mlxchip == nullptr) {
-        set_last_error(ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL);
-        return constants::FAILURE;
+        return ERR_BTL_CHIP_NO_SUPPORT_PROTOCOL;
     }
 
     if (this->command() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
-        return constants::FAILURE;
+        return ERR_MLX_LOADER_CMD_OBJECT_EXPECTED;
     }
 
     const Flash* flash = this->mlxchip->memories.flash;
@@ -93,13 +91,11 @@ int CMlxLoaderMulan3::write_flash(uint8_t nad,
 
 int CMlxLoaderMulan3::write_prog_keys(uint8_t nad) const {
     if (this->command() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_CMD_OBJECT_EXPECTED);
-        return constants::FAILURE;
+        return ERR_MLX_LOADER_CMD_OBJECT_EXPECTED;
     }
 
     if (this->mlx_progress() == nullptr) {
-        set_last_error(ERR_MLX_LOADER_PROGRESS_OBJECT_EXPECTED);
-        return constants::FAILURE;
+        return ERR_MLX_LOADER_PROGRESS_OBJECT_EXPECTED;
     }
 
     this->mlx_progress()->update(0, 0, "transferring programming keys", 0, 10);
